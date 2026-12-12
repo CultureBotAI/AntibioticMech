@@ -10,6 +10,7 @@ import argparse
 import json
 import re
 from collections import Counter
+from functools import partial
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
@@ -215,9 +216,9 @@ def check_browser(site, states, screenshot_dir):
             for fault in ("invalid JSON", "unsupported version", "missing control", "unknown bookmark"):
                 damaged = chrome.new_page()
                 errors = []
-                damaged.on("pageerror", lambda error: errors.append(str(error)))
+                damaged.on("pageerror", errors.append)
                 if fault != "unknown bookmark":
-                    def change_document(route):
+                    def change_document(fault, route):
                         response = route.fetch()
                         html = response.text()
                         if fault == "missing control":
@@ -225,13 +226,15 @@ def check_browser(site, states, screenshot_dir):
                                                     '', html, count=1, flags=re.S)
                         else:
                             payload = '{' if fault == "invalid JSON" else '{"version":99,"features":[]}'
-                            html, changes = re.subn(r'(<script id="record-content-profile"[^>]*>).*?(</script>)',
-                                                    lambda m: m[1] + payload + m[2], html, count=1, flags=re.S)
+                            pattern = r'(<script id="record-content-profile"[^>]*>).*?(</script>)'
+                            html, changes = re.subn(pattern, lambda m: m[1] + payload + m[2],
+                                                    html, count=1, flags=re.S)
                         assert changes == 1
                         route.fulfill(response=response, body=html)
-                    damaged.route(address + "*", change_document)
+                    damaged.route(address + "*", partial(change_document, fault))
                 clean = address + "?ref=reader&content-layout=table"
-                signed = clean + "&content-aliases=" + ("future" if fault == "unknown bookmark" else "present")
+                state = "future" if fault == "unknown bookmark" else "present"
+                signed = clean + "&content-aliases=" + state
                 damaged.goto(signed)
                 expect(damaged.locator(status)).to_contain_text("Content-filtered results unavailable")
                 expect(damaged.locator(listing + ":visible")).to_have_count(0)
