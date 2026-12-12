@@ -135,7 +135,7 @@
   }
 
   function hasActiveFilter() {
-    if (controls.some(c => c.value) || box.value.trim() || fClass.value || fGround.value || fStatus.value || fSource.value) return true;
+    if (selected.size || box.value.trim() || fClass.value || fGround.value || fStatus.value || fSource.value) return true;
     if (fSort && fSort.value && fSort.value !== 'name-asc') return true;
     return checks.some(function (c) { return c.checked; });
   }
@@ -182,7 +182,7 @@
       out.textContent = '';
       return;
     }
-    if (!facets && controls.some(c => c.value)) { resultsWrap.hidden = true; out.textContent = 'Content-filtered results unavailable.'; return; }
+    if (contentUnavailable()) { resultsWrap.hidden = true; out.textContent = 'Content-filtered results unavailable. Reset filters to browse.'; return; }
     if (!index) {
       out.textContent = 'Loading compound index…';
       if (!loading) {
@@ -197,7 +197,7 @@
     var raw = box.value.trim().toLowerCase();
     var slugged = raw.replace(/[^a-z0-9]+/g, '-');
     var reqBits = checks.reduce(function (acc, c) { return c.checked ? (acc | parseInt(c.value, 10)) : acc; }, 0);
-    var matchesContent = facets && facets.matching(contentSelection());
+    var matchesContent = selected.size && facets.matching(Object.fromEntries(selected));
     var hits = sortHits(index.filter(function (r) {
       if (matchesContent && !matchesContent(r[10])) return false;
       // r = [label, slug, class_slug, class_name, structural_class, grounding, status, sources, identifiers, bits]

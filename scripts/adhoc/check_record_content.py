@@ -208,6 +208,41 @@ def check_browser(site, states, screenshot_dir):
         failed.goto(urljoin(site, f"class/{category}-2.html") + constraints)
         expect(failed.get_by_role("button", name="Retry")).to_be_visible()
         expect(failed.locator("#tbl tbody tr")).to_have_count(0)
+        for address, status, listing in (
+            (site, "#browse-count", "#browse-tbl tbody tr"),
+            (urljoin(site, f"class/{category}.html"), "#count", "#tbl tbody tr"),
+        ):
+            for fault in ("invalid JSON", "unsupported version", "missing control", "unknown bookmark"):
+                damaged = chrome.new_page()
+                errors = []
+                damaged.on("pageerror", lambda error: errors.append(str(error)))
+                if fault != "unknown bookmark":
+                    def change_document(route):
+                        response = route.fetch()
+                        html = response.text()
+                        if fault == "missing control":
+                            html, changes = re.subn(r'<label><span>Alternative names</span>.*?</label>',
+                                                    '', html, count=1, flags=re.S)
+                        else:
+                            payload = '{' if fault == "invalid JSON" else '{"version":99,"features":[]}'
+                            html, changes = re.subn(r'(<script id="record-content-profile"[^>]*>).*?(</script>)',
+                                                    lambda m: m[1] + payload + m[2], html, count=1, flags=re.S)
+                        assert changes == 1
+                        route.fulfill(response=response, body=html)
+                    damaged.route(address + "*", change_document)
+                clean = address + "?ref=reader&content-layout=table"
+                signed = clean + "&content-aliases=" + ("future" if fault == "unknown bookmark" else "present")
+                damaged.goto(signed)
+                expect(damaged.locator(status)).to_contain_text("Content-filtered results unavailable")
+                expect(damaged.locator(listing + ":visible")).to_have_count(0)
+                expect(damaged).to_have_url(signed)
+                damaged.get_by_role("button", name="Reset filters").click()
+                expect(damaged).to_have_url(clean)
+                expect(damaged.locator(status)).to_be_empty()
+                damaged.locator("#q").fill("no-documentary-matches-for-this-query")
+                expect(damaged.locator(status)).to_contain_text("0 of ")
+                assert not errors, errors
+                damaged.close()
         offline = chrome.new_page(java_script_enabled=False)
         offline.goto(urljoin(site, f"class/{category}.html"))
         expect(offline.locator("tr[data-vector] .vector-text").first).to_be_visible()

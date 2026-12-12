@@ -176,10 +176,10 @@
       if (sortVal && sortVal !== 'name-asc') url.searchParams.set('sort', sortVal); else url.searchParams.delete('sort');
       window.history.replaceState(null, '', url);
     }
-    var activeContent = controls.some(c => c.value);
+    var activeContent = selected.size > 0;
     document.querySelectorAll('.pager, #class-unfiltered-count').forEach(el => { el.hidden = activeContent; });
     if (!activeContent && !raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc') { body.innerHTML = original; out.textContent = ''; return; }
-    if (!facets && activeContent) { body.innerHTML = ''; out.textContent = 'Content-filtered results unavailable.'; return; }
+    if (contentUnavailable()) { body.innerHTML = ''; out.textContent = 'Content-filtered results unavailable. Reset filters to browse.'; return; }
     const rows = index || (!activeContent && nativeRows);
     if (!rows) {
       body.innerHTML = '';
@@ -191,7 +191,7 @@
         .catch(() => { loading = false; if (out.textContent === 'Loading class index…') retryIndex(out, apply); });
       return;
     }
-    var matchesContent = activeContent && facets.matching(contentSelection());
+    var matchesContent = activeContent && facets.matching(Object.fromEntries(selected));
     var slugged = raw.replace(/[^a-z0-9]+/g, '-');
     var hits = sortRows(rows.filter(function (r) {
       if (matchesContent && !matchesContent(r[7])) return false;
@@ -236,7 +236,7 @@
     if (params.get('status') && fStatus) fStatus.value = params.get('status');
     if (params.get('source') && fSource) fSource.value = params.get('source');
     if (params.get('sort') && fSort) fSort.value = params.get('sort');
-    if (controls.some(c => c.value) || params.get('q') || params.get('grounding') || params.get('status') || params.get('source') || params.get('sort')) {
+    if (selected.size || params.get('q') || params.get('grounding') || params.get('status') || params.get('source') || params.get('sort')) {
       triggerFilter();
     }
   }

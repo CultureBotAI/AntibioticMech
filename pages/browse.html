@@ -189,40 +189,74 @@
   var resultsWrap = document.getElementById('browse-results');
   var body = document.querySelector('#browse-tbl tbody');
   var index = null, loading = false;
-const profileElement = document.getElementById('record-content-profile');
-const profile = profileElement && JSON.parse(profileElement.textContent);
-const facets = profile && window.MechContentFacets && window.MechContentFacets.create(profile);
+const profile = {"features": [{"key": "aliases", "label": "Alternative names", "short": "Alias"}, {"key": "registry", "label": "Drug registry identifiers", "short": "Reg"}, {"key": "documents", "label": "Patent or article references", "short": "Doc"}], "version": 1};
+const totals = {"aliases": {"inapplicable": 0, "missing": 337, "present": 2788, "unassessed": 0}, "documents": {"inapplicable": 0, "missing": 2142, "present": 983, "unassessed": 0}, "registry": {"inapplicable": 0, "missing": 2368, "present": 757, "unassessed": 0}};
+const keys = profile ? profile.features.map(feature => feature.key) : [];
 const controls = [...document.querySelectorAll('[data-content-filter]')];
+const selected = new Map();
+const contentParams = new URLSearchParams(location.search);
+for (const key of keys) {
+  const requested = contentParams.get('content-' + key);
+  if (requested) selected.set(key, requested);
+}
+function readContent() {
+  if (!profile || controls.length !== keys.length ||
+      !keys.every(key => controls.some(c => c.dataset.contentFilter === key))) return null;
+  try {
+    const published = JSON.parse(document.getElementById('record-content-profile').textContent);
+    if (published.version !== profile.version || published.features.length !== keys.length ||
+        !published.features.every((feature, i) => feature.key === keys[i] &&
+          feature.short === profile.features[i].short && feature.label === profile.features[i].label)) return null;
+    return window.MechContentFacets.create(published);
+  }
+  catch { return null; }
+}
+const facets = readContent();
 const more = document.getElementById('content-more');
 let visibleLimit = 500;
 more.addEventListener('click', () => { visibleLimit += 500; apply(); });
 for (const event of ['input','change','reset']) form.addEventListener(event, () => { visibleLimit = 500; });
 function contentPage(hits) {
-  more.hidden = !controls.some(c => c.value) || visibleLimit >= hits.length;
+  more.hidden = !selected.size || visibleLimit >= hits.length;
   return hits.slice(0, visibleLimit);
 }
 const states = {present:'Recorded', missing:'Not recorded', unassessed:'Not assessed', inapplicable:'Inapplicable'};
 const unavailable = document.getElementById('content-unavailable');
 if (unavailable) unavailable.hidden = Boolean(facets);
 for (const control of controls) {
-  const state = new URLSearchParams(location.search).get(control.name);
-  if (Object.hasOwn(states, state)) {
+  const key = control.dataset.contentFilter;
+  const state = selected.get(key);
+  if (!facets) for (const option of control.options) {
+    if (Object.hasOwn(states, option.value)) option.textContent = states[option.value];
+  }
+  if (state) {
     if (![...control.options].some(option => option.value === state)) {
-      const option = new Option(states[state] + ' (0)', state);
-      option.disabled = true;
+      const known = Object.hasOwn(states, state);
+      const label = known ? states[state] : 'Unsupported content state';
+      const count = facets && known ? totals[key][state] : 'count unavailable';
+      const option = new Option(label + ' (' + count + ')', state);
+      option.dataset.bookmark = '';
       control.add(option);
     }
     control.value = state;
   }
   control.disabled = !facets;
+  control.addEventListener('change', () => {
+    if (control.value) selected.set(key, control.value);
+    else selected.delete(key);
+  });
 }
-function contentSelection() {
-  return Object.fromEntries(controls.filter(c => c.value).map(c => [c.dataset.contentFilter, c.value]));
+form.addEventListener('reset', () => selected.clear());
+function contentUnavailable() {
+  return selected.size > 0 && (!facets || [...selected.values()].some(state => !Object.hasOwn(states, state)));
 }
 function syncContent(url) {
-  for (const c of controls) {
-    if (c.value) url.searchParams.set(c.name, c.value);
-    else url.searchParams.delete(c.name);
+  for (const control of controls) {
+    control.querySelectorAll('option[data-bookmark]:not(:checked)').forEach(option => option.remove());
+  }
+  for (const key of keys) {
+    if (selected.has(key)) url.searchParams.set('content-' + key, selected.get(key));
+    else url.searchParams.delete('content-' + key);
   }
 }
 function validVector(vector) {
@@ -261,7 +295,7 @@ function retryIndex(status, callback) {
   }
 
   function hasActiveFilter() {
-    if (controls.some(c => c.value) || box.value.trim() || fClass.value || fGround.value || fStatus.value || fSource.value) return true;
+    if (selected.size || box.value.trim() || fClass.value || fGround.value || fStatus.value || fSource.value) return true;
     if (fSort && fSort.value && fSort.value !== 'name-asc') return true;
     return checks.some(function (c) { return c.checked; });
   }
@@ -308,7 +342,7 @@ function retryIndex(status, callback) {
       out.textContent = '';
       return;
     }
-    if (!facets && controls.some(c => c.value)) { resultsWrap.hidden = true; out.textContent = 'Content-filtered results unavailable.'; return; }
+    if (contentUnavailable()) { resultsWrap.hidden = true; out.textContent = 'Content-filtered results unavailable. Reset filters to browse.'; return; }
     if (!index) {
       out.textContent = 'Loading compound index…';
       if (!loading) {
@@ -323,7 +357,7 @@ function retryIndex(status, callback) {
     var raw = box.value.trim().toLowerCase();
     var slugged = raw.replace(/[^a-z0-9]+/g, '-');
     var reqBits = checks.reduce(function (acc, c) { return c.checked ? (acc | parseInt(c.value, 10)) : acc; }, 0);
-    var matchesContent = facets && facets.matching(contentSelection());
+    var matchesContent = selected.size && facets.matching(Object.fromEntries(selected));
     var hits = sortHits(index.filter(function (r) {
       if (matchesContent && !matchesContent(r[10])) return false;
       // r = [label, slug, class_slug, class_name, structural_class, grounding, status, sources, identifiers, bits]
