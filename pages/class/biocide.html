@@ -343,7 +343,9 @@ const facets = readContent();
 const more = document.getElementById('content-more');
 let visibleLimit = 500;
 more.addEventListener('click', () => { visibleLimit += 500; apply(); });
-for (const event of ['input','change','reset']) form.addEventListener(event, () => { visibleLimit = 500; });
+for (const event of ['input','change','reset']) {
+  form.addEventListener(event, () => { visibleLimit = 500; }, {capture: true});
+}
 function contentPage(hits) {
   more.hidden = !selected.size || visibleLimit >= hits.length;
   return hits.slice(0, visibleLimit);
@@ -481,8 +483,9 @@ function retryIndex(status, callback) {
       window.history.replaceState(null, '', url);
     }
     var activeContent = selected.size > 0;
-    document.querySelectorAll('.pager, #class-unfiltered-count').forEach(el => { el.hidden = activeContent; });
-    if (!activeContent && !raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc') { body.innerHTML = original; out.textContent = ''; return; }
+    var initialSlice = !activeContent && !raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc';
+    document.querySelectorAll('.pager, #class-unfiltered-count').forEach(el => { el.hidden = !initialSlice; });
+    if (initialSlice) { body.innerHTML = original; out.textContent = ''; return; }
     if (contentUnavailable()) { body.innerHTML = ''; out.textContent = 'Content-filtered results unavailable. Reset filters to browse.'; return; }
     const rows = index || (!activeContent && nativeRows);
     if (!rows) {

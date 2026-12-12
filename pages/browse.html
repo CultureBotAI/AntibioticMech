@@ -215,7 +215,9 @@ const facets = readContent();
 const more = document.getElementById('content-more');
 let visibleLimit = 500;
 more.addEventListener('click', () => { visibleLimit += 500; apply(); });
-for (const event of ['input','change','reset']) form.addEventListener(event, () => { visibleLimit = 500; });
+for (const event of ['input','change','reset']) {
+  form.addEventListener(event, () => { visibleLimit = 500; }, {capture: true});
+}
 function contentPage(hits) {
   more.hidden = !selected.size || visibleLimit >= hits.length;
   return hits.slice(0, visibleLimit);

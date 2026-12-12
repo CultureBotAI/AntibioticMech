@@ -177,8 +177,9 @@
       window.history.replaceState(null, '', url);
     }
     var activeContent = selected.size > 0;
-    document.querySelectorAll('.pager, #class-unfiltered-count').forEach(el => { el.hidden = activeContent; });
-    if (!activeContent && !raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc') { body.innerHTML = original; out.textContent = ''; return; }
+    var initialSlice = !activeContent && !raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc';
+    document.querySelectorAll('.pager, #class-unfiltered-count').forEach(el => { el.hidden = !initialSlice; });
+    if (initialSlice) { body.innerHTML = original; out.textContent = ''; return; }
     if (contentUnavailable()) { body.innerHTML = ''; out.textContent = 'Content-filtered results unavailable. Reset filters to browse.'; return; }
     const rows = index || (!activeContent && nativeRows);
     if (!rows) {

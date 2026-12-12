@@ -148,6 +148,14 @@ def check_browser(site, states, screenshot_dir):
             while more.is_visible():
                 more.click()
             assert set(keys(rows)) == mixed
+            if width == 1280:
+                page.locator("#q").fill("a")
+                expect(rows).to_have_count(500)
+                expect(page.locator("#browse-count")).to_contain_text("first 500 shown")
+                more.click()
+                expect(rows).to_have_count(1000)
+                page.locator("#q").fill("")
+                expect(rows).to_have_count(500)
             page.select_option("#facet-sort", "name-desc")
             expect(rows).to_have_count(500)
             assert rows.locator("td:first-child a").evaluate_all(
@@ -182,6 +190,15 @@ def check_browser(site, states, screenshot_dir):
             while more.is_visible():
                 more.click()
             assert set(keys(scoped)) == subset
+            if width == 1280:
+                page.locator("#q").fill("no-matching-entry-in-the-catalogue")
+                page.locator('[name="content-aliases"]').select_option("")
+                page.locator('[name="content-registry"]').select_option("")
+                expect(page.locator("#count")).to_contain_text("0 of ")
+                expect(page.locator("#class-unfiltered-count")).to_be_hidden()
+                expect(page.locator(".pager:visible")).to_have_count(0)
+                page.get_by_role("button", name="Reset filters").click()
+                expect(page.locator("#class-unfiltered-count")).to_be_visible()
             assert not errors, errors
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             print(width, len(mixed), "global mixed matches;", len(subset), "class matches")
@@ -209,6 +226,10 @@ def check_browser(site, states, screenshot_dir):
         failed.goto(urljoin(site, f"class/{category}-2.html") + constraints)
         expect(failed.get_by_role("button", name="Retry")).to_be_visible()
         expect(failed.locator("#tbl tbody tr")).to_have_count(0)
+        failed.goto(urljoin(site, f"class/{category}-2.html?q=catalogue-test"))
+        expect(failed.get_by_role("button", name="Retry")).to_be_visible()
+        expect(failed.locator("#class-unfiltered-count")).to_be_hidden()
+        expect(failed.locator(".pager:visible")).to_have_count(0)
         for address, status, listing in (
             (site, "#browse-count", "#browse-tbl tbody tr"),
             (urljoin(site, f"class/{category}.html"), "#count", "#tbl tbody tr"),

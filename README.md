@@ -16,10 +16,10 @@ AntibioticMech is the antimicrobial-compound counterpart of
 ontology-grounded, evidence-backed, schema-validated, curated incrementally.
 
 **[Browse the corpus online →](https://culturebotai.github.io/AntibioticMech/)**
-
-The catalogue and class lists can filter records by alternative names, drug registry identifiers, and patent or article references. Each result shows which of these sections its detail page contains. [Catalogue content fields](docs/record-content.md)
 — every record, browsable by antimicrobial class, with structures, sources,
 CARD targets and resistance determinants.
+
+The catalogue and class lists can filter records by alternative names, drug registry identifiers, and patent or article references. Each result shows which of these sections its detail page contains. [Catalogue content fields](docs/record-content.md)
 
 ## One record is one chemical structure
 
