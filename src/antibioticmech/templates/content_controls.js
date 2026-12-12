@@ -1,5 +1,6 @@
-const profile = JSON.parse(document.getElementById('record-content-profile').textContent);
-const facets = window.MechContentFacets && window.MechContentFacets.create(profile);
+const profileElement = document.getElementById('record-content-profile');
+const profile = profileElement && JSON.parse(profileElement.textContent);
+const facets = profile && window.MechContentFacets && window.MechContentFacets.create(profile);
 const controls = [...document.querySelectorAll('[data-content-filter]')];
 const more = document.getElementById('content-more');
 let visibleLimit = 500;
@@ -10,7 +11,8 @@ function contentPage(hits) {
   return hits.slice(0, visibleLimit);
 }
 const states = {present:'Recorded', missing:'Not recorded', unassessed:'Not assessed', inapplicable:'Inapplicable'};
-document.getElementById('content-unavailable').hidden = Boolean(facets);
+const unavailable = document.getElementById('content-unavailable');
+if (unavailable) unavailable.hidden = Boolean(facets);
 for (const control of controls) {
   const state = new URLSearchParams(location.search).get(control.name);
   if (Object.hasOwn(states, state)) {
@@ -33,17 +35,24 @@ function syncContent(url) {
   }
 }
 function contentStrip(vector) {
+  if (!profile) return '';
   if (facets) return facets.strip(vector);
   const fallback = document.createElement('small');
   fallback.textContent = profile.features.map((f, i) => (vector[i] === '-' ? '−' : vector[i]) + f.short).join(' ');
   return fallback.outerHTML;
 }
-function readIndex(response, column) {
+function readIndex(response, vectorColumn, requiredColumns) {
   if (!response.ok) throw new Error('HTTP ' + response.status);
   return response.json().then(rows => {
-    if (!Array.isArray(rows) || rows.length !== Number(box.dataset.total) || !rows.every(r =>
-      Array.isArray(r) && typeof r[column] === 'string' && r[column].length === profile.features.length &&
-      /^[+?/-]+$/.test(r[column]))) throw new Error('Incomplete catalogue index');
+    function validRow(row) {
+      if (!Array.isArray(row) || row.length < requiredColumns) return false;
+      if (!profile) return true;
+      const vector = row[vectorColumn];
+      return typeof vector === 'string' && vector.length === profile.features.length && /^[+?/-]+$/.test(vector);
+    }
+    if (!Array.isArray(rows) || rows.length !== Number(box.dataset.total) || !rows.every(validRow)) {
+      throw new Error('Incomplete catalogue index');
+    }
     return rows;
   });
 }

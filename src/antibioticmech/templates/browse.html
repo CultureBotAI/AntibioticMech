@@ -188,7 +188,7 @@
         loading = true;
         out.textContent = 'Loading compound index…';
         fetch(box.getAttribute('data-index'))
-          .then(function (r) { return readIndex(r, 10); })
+          .then(function (r) { return readIndex(r, 10, 8); })
           .then(function (data) { index = data; loading = false; apply(); })
           .catch(function () { loading = false; if (hasActiveFilter()) retryIndex(out, apply); });
       }

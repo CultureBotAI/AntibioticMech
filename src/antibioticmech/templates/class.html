@@ -79,8 +79,9 @@
       <thead><tr><th scope="col">Compound</th><th scope="col">Structural class</th><th scope="col">Grounding</th><th scope="col">Curation</th><th scope="col">Sources</th></tr></thead>
       <tbody>
       {% for r in records %}
-      <tr data-identifiers="{{ r.identifiers|select|join(' ') }}" data-vector="{{ r.vector }}">
-        <td><a href="../{{ slug }}/{{ r.slug }}.html">{{ r.label }}</a><br><small class="vector-text">{% for f in content_profile.features %}{{ r.vector[loop.index0] | replace('-', '−') }}{{ f.short }}{{ ' ' if not loop.last }}{% endfor %}</small></td>
+      {% set has_vector = content_profile is defined and r.vector is defined %}
+      <tr data-identifiers="{{ r.identifiers|select|join(' ') }}"{% if has_vector %} data-vector="{{ r.vector }}"{% endif %}>
+        <td><a href="../{{ slug }}/{{ r.slug }}.html">{{ r.label }}</a>{% if has_vector %}<br><small class="vector-text">{% for f in content_profile.features %}{{ r.vector[loop.index0] | replace('-', '−') }}{{ f.short }}{{ ' ' if not loop.last }}{% endfor %}</small>{% endif %}</td>
         <td class="meta">{{ r.structural_class }}</td>
         <td><span class="pill{{ ' warn' if r.grounding != 'EXACT' else '' }}">{{ r.grounding }}</span></td>
         <td><span class="pill{{ ' plain' if r.status == 'SEEDED' else '' }}">{{ r.status }}</span></td>
@@ -178,7 +179,7 @@
       body.innerHTML = '';
       if (loading) return;
       loading = true; out.textContent = 'Loading class index…';
-      fetch(box.dataset.index).then(r => readIndex(r, 7))
+      fetch(box.dataset.index).then(r => readIndex(r, 7, 6))
         .then(data => { index = data; loading = false; apply(); })
         .catch(() => { loading = false; if (out.textContent) retryIndex(out, apply); });
       return;

@@ -22,6 +22,32 @@ FIELDS = (
 )
 
 
+def check_legacy_class(chrome, site):
+    from jinja2 import Environment, FileSystemLoader, select_autoescape
+    from playwright.sync_api import expect
+
+    # Direct template callers can still paginate and search their pre-facet rows (#1378).
+    templates = ROOT / "src/antibioticmech/templates"
+    env = Environment(loader=FileSystemLoader(templates), autoescape=select_autoescape(["html"]))
+    rows = [[name, name.lower(), "example", "EXACT", "REVIEWED", "ChEBI"] for name in ("One", "Two")]
+    first = {"label": "One", "slug": "one", "structural_class": "example", "grounding": "EXACT",
+             "status": "REVIEWED", "sources": ["ChEBI"]}
+    html = env.get_template("class.html").render(label="Examples", total=2, slug="example", root="../",
+                                                  stats={}, records=[first], index_url="example.json")
+    page = chrome.new_page()
+    page.route("**/class/example.html", lambda route: route.fulfill(content_type="text/html", body=html))
+    page.route("**/class/example.json", lambda route: route.fulfill(json=rows))
+    page.goto(urljoin(site, "class/example.html"))
+    expect(page.locator("#tbl tbody a")).to_have_text("One")
+    page.locator("#q").fill("two")
+    expect(page.locator("#tbl tbody a")).to_have_text("Two")
+    expect(page.locator("#count")).to_contain_text("1 of 2 match")
+    expect(page.locator(".vector-text, .mech-content-strip, [data-content-filter]")).to_have_count(0)
+    page.get_by_role("button", name="Reset filters").click()
+    expect(page.locator("#tbl tbody a")).to_have_text("One")
+    page.close()
+
+
 def check_browser(site, states, screenshot_dir):
     from playwright.sync_api import expect, sync_playwright
 
@@ -37,6 +63,7 @@ def check_browser(site, states, screenshot_dir):
 
     with sync_playwright() as pw:
         chrome = pw.chromium.launch(channel="chrome")
+        check_legacy_class(chrome, site)
         for width in (1280, 390, 320):
             page = chrome.new_page(viewport={"width": width, "height": 844})
             errors = []
@@ -116,6 +143,15 @@ def check_browser(site, states, screenshot_dir):
         failed.get_by_role("button", name="Reset filters").click()
         expect(failed.locator('#browse-count')).to_be_empty()
         assert "content-" not in failed.url
+        # An index that declares a content profile must reject rows without their vectors.
+        failed.unroute("**/record-facets.js")
+        def drop_vectors(route):
+            rows = route.fetch().json()
+            route.fulfill(json=[row[:7] for row in rows])
+        failed.route(f"**/class/{category}.json", drop_vectors)
+        failed.goto(urljoin(site, f"class/{category}-2.html") + constraints)
+        expect(failed.get_by_role("button", name="Retry")).to_be_visible()
+        expect(failed.locator("#tbl tbody tr")).to_have_count(0)
         offline = chrome.new_page(java_script_enabled=False)
         offline.goto(urljoin(site, f"class/{category}.html"))
         expect(offline.locator("tr[data-vector] .vector-text").first).to_be_visible()
