@@ -114,6 +114,7 @@ target-version = "py310"
 # scope and drown the repo's own findings in third-party ones.
 extend-exclude = [
     "src/antibioticmech/schema/antibioticmech_dataclasses.py",
+    "src/antibioticmech/record_content/facets.py",
     # claw-governed vendored files: byte-identical to canon, linted there, not
     # here. Reformatting one would break check_vendored_sync, which is the point
     # of vendoring them. Matches CellStructureMech.

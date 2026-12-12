@@ -1,0 +1,156 @@
+"""Check the AntibioticMech documentation-facets pilot, 2026-12-12.
+
+Inputs are compound YAML, optional rendered pages and a local preview URL. Outputs
+are documentation coverage counts and per-record agreement with published sections.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+FIELDS = (
+    ("synonyms", "Also called"),
+    ("drug_xrefs", "Drug registries"),
+    ("document_xrefs", "Patents and articles"),
+)
+
+
+def check_browser(site, states, screenshot_dir):
+    from playwright.sync_api import expect, sync_playwright
+
+    mixed = {key for key, v in states.items() if v[0] == "+" and v[1] == "-"}
+    category = Counter(c for c, _ in mixed).most_common(1)[0][0]
+    subset = {item for item in mixed if item[0] == category}
+    assert len(mixed) > 500 and len(subset) > 500
+    constraints = "?content-aliases=present&content-registry=missing"
+
+    def keys(rows):
+        paths = rows.locator("td:first-child a").evaluate_all("links => links.map(a => a.pathname)")
+        return [(unquote(p.split("/")[-2]), unquote(Path(p).stem)) for p in paths]
+
+    with sync_playwright() as pw:
+        chrome = pw.chromium.launch(channel="chrome")
+        for width in (1280, 390, 320):
+            page = chrome.new_page(viewport={"width": width, "height": 844})
+            errors = []
+            page.on("pageerror", lambda err, errors=errors: errors.append(str(err)))
+            page.goto(site)
+            form = page.get_by_role("group", name="Record content")
+            form.get_by_label("Alternative names").select_option("present")
+            form.get_by_label("Drug registry identifiers").select_option("missing")
+            rows = page.locator("#browse-tbl tbody tr")
+            expect(page.locator("#browse-count")).to_contain_text(
+                f"{len(mixed)} of {len(states)} compounds match"
+            )
+            expect(rows).to_have_count(500)
+            for i, key in enumerate(keys(rows)[:5]):
+                cells = rows.nth(i).locator("[data-feature]")
+                assert (
+                    cells.evaluate_all("a=>a.map(c=>c.dataset.state==='present'?'+':'-').join('')")
+                    == states[key]
+                )
+            if screenshot_dir:
+                screenshot_dir.mkdir(parents=True, exist_ok=True)
+                rows.first.scroll_into_view_if_needed()
+                page.screenshot(path=screenshot_dir / f"antibiotic-cards-{width}.png")
+            more = page.get_by_role("button", name="Show more matching records")
+            while more.is_visible():
+                more.click()
+            assert set(keys(rows)) == mixed
+            page.select_option("#facet-sort", "name-desc")
+            expect(rows).to_have_count(500)
+            assert rows.locator("td:first-child a").evaluate_all(
+                "rows => rows.every((a,i) => !i || rows[i-1].textContent.localeCompare(a.textContent) >= 0)"
+            )
+            key = keys(rows)[0]
+            page.locator("#q").fill(key[1])
+            link = rows.locator(f'td:first-child a[href="{key[0]}/{key[1]}.html"]')
+            browse_url = page.url
+            link.click()
+            detail_path = f'/{key[0]}/{key[1]}.html'
+            page.wait_for_url(lambda url, wanted=detail_path: unquote(urlsplit(url).path).endswith(wanted),
+                              timeout=6000)
+            expect(page.locator('main h1')).to_be_visible()
+            assert (key[0], key[1]) == (page.url.split('/')[-2], unquote(Path(page.url).stem)), page.url
+            page.go_back()
+            assert page.url == browse_url, (page.url, browse_url)
+            expect(form.get_by_label("Drug registry identifiers")).to_have_value("missing")
+            page.reload()
+            expect(page.locator("#q")).to_have_value(key[1])
+            expect(link).to_be_visible()
+            page.goto(site + "?content-documents=unassessed")
+            expect(rows).to_have_count(0)
+            expect(page.locator("#browse-count")).to_contain_text(f"0 of {len(states)} compounds match")
+            expect(form.get_by_label("Patent or article references")).to_have_value("unassessed")
+            page.get_by_role("button", name="Reset filters").press("Enter")
+            expect(page.locator("#browse-results")).to_be_hidden()
+            assert "content-" not in page.url
+            page.goto(urljoin(site, f"class/{category}-2.html") + constraints)
+            scoped = page.locator("#tbl tbody tr")
+            expect(page.locator("#count")).to_contain_text(f"{len(subset)} of ")
+            while more.is_visible():
+                more.click()
+            assert set(keys(scoped)) == subset
+            assert not errors, errors
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            print(width, len(mixed), "global mixed matches;", len(subset), "class matches")
+            page.close()
+        failed = chrome.new_page()
+        failed.route("**/browse-index.json", lambda r: r.fulfill(json=[]), times=1)
+        failed.goto(site + constraints)
+        expect(failed.get_by_role("button", name="Retry")).to_be_visible()
+        expect(failed.locator("#browse-results")).to_be_hidden()
+        failed.get_by_role("button", name="Retry").click()
+        expect(failed.locator("#browse-count")).to_contain_text(f"{len(mixed)} of ")
+        failed.route("**/record-facets.js", lambda r: r.abort())
+        failed.reload()
+        expect(failed.locator("#content-unavailable")).to_be_visible()
+        expect(failed.locator("#browse-results")).to_be_hidden()
+        failed.get_by_role("button", name="Reset filters").click()
+        assert "content-" not in failed.url
+        offline = chrome.new_page(java_script_enabled=False)
+        offline.goto(urljoin(site, f"class/{category}.html"))
+        expect(offline.locator("tr[data-vector] .vector-text").first).to_be_visible()
+        chrome.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pages", type=Path)
+    parser.add_argument("--site", help="Preview browse.html URL for Chrome checks")
+    parser.add_argument("--screenshots", type=Path)
+    args = parser.parse_args()
+    states = {}
+    for path in sorted((ROOT / "data/antibiotics").rglob("*.yaml")):
+        doc = yaml.load(path.read_bytes(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+        key = (path.parent.name, path.stem)
+        assert key not in states
+        states[key] = "".join("+" if doc.get(field) else "-" for field, _ in FIELDS)
+    for i, (field, _title) in enumerate(FIELDS):
+        print(field, dict(Counter(v[i] for v in states.values())))
+    print("Records", len(states))
+    if args.pages:
+        global_rows = json.loads((args.pages / "browse-index.json").read_bytes())
+        assert {(r[2], r[1]): r[10] for r in global_rows} == states
+        scoped = {}
+        for path in (args.pages / "class").glob("*.json"):
+            for row in json.loads(path.read_bytes()):
+                scoped[(path.stem, row[1])] = row[7]
+        assert scoped == states
+        for (category, slug), vector in states.items():
+            detail = (args.pages / category / (slug + ".html")).read_text()
+            assert "".join("+" if f"<h2>{title}</h2>" in detail else "-" for _, title in FIELDS) == vector
+        print(f"All {len(states):,} records agree across source, both browse indexes, and detail HTML.")
+        if args.site:
+            check_browser(args.site, states, args.screenshots)
+
+
+if __name__ == "__main__":
+    main()

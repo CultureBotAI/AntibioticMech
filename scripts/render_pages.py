@@ -60,6 +60,15 @@ from activity_pages import render_activity_pages  # noqa: E402
 from seed_from_sources import CLASS_DIRS, class_parents, rollup_by_class  # noqa: E402
 
 from antibioticmech.activity_collections import load_record  # noqa: E402
+from antibioticmech.record_content.facets import Facets, verify  # noqa: E402
+
+CONTENT_DIR = TEMPLATES_DIR.parent / "record_content"
+CONTENT_PROFILE = {"version": 1, "features": [
+    {"key": "aliases", "short": "Alias", "label": "Alternative names"},
+    {"key": "registry", "short": "Reg", "label": "Drug registry identifiers"},
+    {"key": "documents", "short": "Doc", "label": "Patent or article references"},
+]}
+CONTENT = Facets(CONTENT_PROFILE)
 
 MANIFEST_PATH = REPO_ROOT / "data" / "raw" / "MANIFEST.yaml"
 
@@ -436,6 +445,7 @@ def class_hierarchy() -> dict[str, list[str]]:
 
 
 def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> None:
+    verify(CONTENT_DIR)
     records = load_records() if records is None else records
     chemical_map = load_chemical_map({doc["identifier"] for _, doc in records})
     if not records:
@@ -447,6 +457,8 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         trim_blocks=True,
         lstrip_blocks=True,
     )
+
+    env.globals.update(content=CONTENT, content_profile=CONTENT_PROFILE)
 
     # A CURIE referenced by another record (parent_compounds, xrefs,
     # activity_roles, a molecular target, a resistance determinant) is
@@ -531,6 +543,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         sources = sorted({c["source"] for c in (doc.get("source_concepts") or [])})
 
         record = build_record(path, doc, index, root="../")
+        vector = "".join("+" if record[key] else "-" for key in ("synonyms", "drug_xrefs", "document_xrefs"))
         publication = render_activity_pages(doc, path, out_dir, env, stats)
         activity_written.update(publication["written"])
         activity_pages.extend(publication["pages"])
@@ -553,6 +566,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
                 "label": doc["label"],
                 "identifier": doc["identifier"],
                 "identifiers": idents,
+                "vector": vector,
                 "slug": path.stem,
                 "structural_class": doc.get("structural_class") or "",
                 "grounding": doc.get("grounding_status", "?"),
@@ -578,6 +592,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
                 ", ".join(sources),
                 " ".join(filter(None, idents)),
                 bits,
+                vector,
             ]
         )
 
@@ -652,6 +667,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
             }
         )
         ordered = sorted(items, key=lambda r: r["label"])
+        content_counts = CONTENT.counts(row["vector"] for row in ordered)
         chunks = [ordered[i:i + CLASS_PAGE_SIZE] for i in range(0, len(ordered), CLASS_PAGE_SIZE)] or [[]]
         pager = [
             {"n": n, "href": f"{class_dir}.html" if n == 1 else f"{class_dir}-{n}.html"}
@@ -671,6 +687,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
                     page=n,
                     pager=pager if len(pager) > 1 else [],
                     index_url=f"{class_dir}.json",
+                    content_counts=content_counts,
                     root="../",
                     stats=stats,
                 ),
@@ -683,7 +700,8 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         (out_dir / "class" / f"{class_dir}.json").write_text(
             json.dumps(
                 [[r["label"], r["slug"], r["structural_class"], r["grounding"], r["status"],
-                  ", ".join(r["sources"]), " ".join(filter(None, r["identifiers"]))] for r in ordered],
+                  ", ".join(r["sources"]), " ".join(filter(None, r["identifiers"])), r["vector"]]
+                 for r in ordered],
                 separators=(",", ":"), ensure_ascii=False,
             ),
             encoding="utf-8",
@@ -696,7 +714,8 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         encoding="utf-8",
     )
     (out_dir / "browse.html").write_text(
-        env.get_template("browse.html").render(stats=stats, classes=classes, root=""),
+        env.get_template("browse.html").render(stats=stats, classes=classes, root="",
+                                               content_counts=CONTENT.counts(row[10] for row in browse_rows)),
         encoding="utf-8",
     )
     browse_rows.sort(key=lambda r: r[0])
@@ -760,6 +779,8 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     # Vendored byte-identical across all seven Mech sites: reads localStorage
     # "mech-theme", sets data-theme before paint, injects the toggle button.
     shutil.copyfile(TEMPLATES_DIR / "theme-toggle.js", out_dir / "theme-toggle.js")
+    for asset in ("record-facets.css", "record-facets.js"):
+        shutil.copyfile(CONTENT_DIR / asset, out_dir / asset)
     shutil.copyfile(TEMPLATES_DIR / "chemical_map.js", out_dir / "chemical-map.js")
     shutil.copyfile(TEMPLATES_DIR / "activity_browser.js", out_dir / "activity-browser.js")
     shutil.copyfile(TEMPLATES_DIR / "membership_browser.js", out_dir / "membership-browser.js")
@@ -809,6 +830,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         out_dir / "data" / "chemical-search.json",
         out_dir / "404.html", out_dir / "style.css", out_dir / "theme-toggle.js",
         out_dir / "activity-browser.js",
+        out_dir / "record-facets.css", out_dir / "record-facets.js",
         out_dir / "membership-browser.js",
         out_dir / ".nojekyll",
         out_dir / "sitemap.xml", out_dir / "robots.txt",
