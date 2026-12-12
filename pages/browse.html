@@ -310,9 +310,9 @@ function retryIndex(status, callback) {
     }
     if (!facets && controls.some(c => c.value)) { resultsWrap.hidden = true; out.textContent = 'Content-filtered results unavailable.'; return; }
     if (!index) {
+      out.textContent = 'Loading compound index…';
       if (!loading) {
         loading = true;
-        out.textContent = 'Loading compound index…';
         fetch(box.getAttribute('data-index'))
           .then(function (r) { return readIndex(r, 10, 8); })
           .then(function (data) { index = data; loading = false; apply(); })

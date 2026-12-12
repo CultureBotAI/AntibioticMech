@@ -67,7 +67,8 @@ def check_partial_inline_class(chrome, site, states):
         route.fulfill(response=response, body=html)
 
     page.route(f"**/class/{category}.html", damage_inline_rows)
-    page.route(f"**/class/{category}.json", lambda route: route.fulfill(status=503), times=1)
+    pending = []
+    page.route(f"**/class/{category}.json", lambda route: pending.append(route), times=1)
     page.goto(urljoin(site, f"class/{category}.html"))
     rows = page.locator("#tbl tbody tr")
     expect(rows).to_have_count(counts[category])
@@ -82,7 +83,16 @@ def check_partial_inline_class(chrome, site, states):
     page.get_by_role('button', name='Reset filters').click()
     expect(page.locator('#count')).to_be_empty()
     controls = page.get_by_role('group', name='Record content')
-    controls.get_by_label('Alternative names').select_option('present')
+    aliases = controls.get_by_label('Alternative names')
+    aliases.select_option('present')
+    expect(page.locator('#count')).to_have_text('Loading class index…')
+    page.get_by_role('button', name='Reset filters').click()
+    expect(rows).to_have_count(counts[category])
+    expect(page.locator('#count')).to_be_empty()
+    aliases.select_option('present')
+    expect(page.locator('#count')).to_have_text('Loading class index…')
+    assert len(pending) == 1
+    pending.pop().fulfill(status=503)
     expect(page.get_by_role('button', name='Retry')).to_be_visible()
     expect(rows).to_have_count(0)
     page.get_by_role('button', name='Retry').click()

@@ -786,8 +786,9 @@ function retryIndex(status, callback) {
     const rows = index || (!activeContent && nativeRows);
     if (!rows) {
       body.innerHTML = '';
+      out.textContent = 'Loading class index…';
       if (loading) return;
-      loading = true; out.textContent = 'Loading class index…';
+      loading = true;
       fetch(box.dataset.index).then(r => readIndex(r, 7, 6))
         .then(data => { index = data; loading = false; apply(); })
         .catch(() => { loading = false; if (out.textContent === 'Loading class index…') retryIndex(out, apply); });
