@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import scroll_table %}
 {% block wrapclass %} wide{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ root }}record-facets.css"><script src="{{ root }}record-facets.js"></script>{% endblock %}
 {% block title %}Browse — AntibioticMech{% endblock %}
 {% block content %}
 <h1>Browse</h1>
@@ -65,12 +66,14 @@
         <label class="facet-check"><input type="checkbox" id="facet-res" value="4"> Has resistance mechanism</label>
         <label class="facet-check"><input type="checkbox" id="facet-act" value="8"> Has activity spectrum</label>
       </fieldset>
+      {% include 'content_controls.html' %}
       <button type="reset" id="browse-reset">Reset filters</button>
     </form>
   </aside>
 
   <div class="results-main">
     <p class="meta" id="browse-count" role="status" aria-live="polite"></p>
+    <button type="button" id="content-more" hidden>Show more matching records</button>
     <div id="browse-results" hidden>
       {% call scroll_table("Matching compounds") %}
       <table id="browse-tbl">
@@ -123,6 +126,7 @@
   var resultsWrap = document.getElementById('browse-results');
   var body = document.querySelector('#browse-tbl tbody');
   var index = null, loading = false;
+  {% include 'content_controls.js' %}
 
   function esc(t) {
     return String(t).replace(/[&<>"]/g, function (c) {
@@ -131,7 +135,7 @@
   }
 
   function hasActiveFilter() {
-    if (box.value.trim() || fClass.value || fGround.value || fStatus.value || fSource.value) return true;
+    if (selected.size || box.value.trim() || fClass.value || fGround.value || fStatus.value || fSource.value) return true;
     if (fSort && fSort.value && fSort.value !== 'name-asc') return true;
     return checks.some(function (c) { return c.checked; });
   }
@@ -139,6 +143,7 @@
   function syncUrl() {
     if (!window.history || !window.history.replaceState) return;
     var url = new URL(window.location.href);
+    syncContent(url);
     var q = box.value.trim();
     if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
     if (fClass.value) url.searchParams.set('class', fClass.value); else url.searchParams.delete('class');
@@ -170,27 +175,31 @@
   }
 
   function apply() {
+    more.hidden = true;
     syncUrl();
     if (!hasActiveFilter()) {
       resultsWrap.hidden = true;
       out.textContent = '';
       return;
     }
+    if (contentUnavailable()) { resultsWrap.hidden = true; out.textContent = 'Content-filtered results unavailable. Reset filters to browse.'; return; }
     if (!index) {
+      out.textContent = 'Loading compound index…';
       if (!loading) {
         loading = true;
-        out.textContent = 'Loading compound index…';
         fetch(box.getAttribute('data-index'))
-          .then(function (r) { return r.json(); })
+          .then(function (r) { return readIndex(r, 10, 8); })
           .then(function (data) { index = data; loading = false; apply(); })
-          .catch(function () { loading = false; out.textContent = 'Filter index unavailable.'; });
+          .catch(function () { loading = false; if (hasActiveFilter()) retryIndex(out, apply); });
       }
       return;
     }
     var raw = box.value.trim().toLowerCase();
     var slugged = raw.replace(/[^a-z0-9]+/g, '-');
     var reqBits = checks.reduce(function (acc, c) { return c.checked ? (acc | parseInt(c.value, 10)) : acc; }, 0);
+    var matchesContent = selected.size && facets.matching(Object.fromEntries(selected));
     var hits = sortHits(index.filter(function (r) {
+      if (matchesContent && !matchesContent(r[10])) return false;
       // r = [label, slug, class_slug, class_name, structural_class, grounding, status, sources, identifiers, bits]
       if (fClass.value && r[2] !== fClass.value) return false;
       if (fGround.value && r[5] !== fGround.value) return false;
@@ -205,23 +214,23 @@
       return true;
     }));
     resultsWrap.hidden = false;
-    body.innerHTML = hits.slice(0, 500).map(function (r) {
+    body.innerHTML = contentPage(hits).map(function (r) {
       var warn = (r[5] !== 'EXACT') ? ' warn' : '';
       var plain = (r[6] === 'SEEDED') ? ' plain' : '';
       return '<tr><td><a href="' + esc(r[2]) + '/' + esc(r[1]) + '.html">' + esc(r[0]) +
-             '</a></td><td class="meta"><a href="class/' + esc(r[2]) + '.html">' + esc(r[3].replace(/_/g, ' ').toLowerCase()) +
+             '</a><br>' + contentStrip(r[10]) + '</td><td class="meta"><a href="class/' + esc(r[2]) + '.html">' + esc(r[3].replace(/_/g, ' ').toLowerCase()) +
              '</a></td><td class="meta">' + esc(r[4]) +
              '</td><td><span class="pill' + warn + '">' + esc(r[5]) +
              '</span></td><td><span class="pill' + plain + '">' + esc(r[6]) +
              '</span></td><td class="meta">' + esc(r[7]) + '</td></tr>';
     }).join('');
     out.textContent = hits.length + ' of ' + box.getAttribute('data-total') +
-      ' compounds match' + (hits.length > 500 ? ' (first 500 shown)' : '') + '.';
+      ' compounds match' + (hits.length > visibleLimit ? ' (first ' + visibleLimit + ' shown)' : '') + '.';
   }
 
   form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
-  form.addEventListener('input', apply);
-  form.addEventListener('change', apply);
+  box.addEventListener('input', apply);
+  form.addEventListener('change', function (event) { if (event.target !== box) apply(); });
   form.addEventListener('reset', function () { setTimeout(apply, 0); });
 
   if (window.location && window.location.search) {

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import scroll_table %}
 {% block wrapclass %} wide{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ root }}record-facets.css"><script src="{{ root }}record-facets.js"></script>{% endblock %}
 {% block title %}{{ label }} — AntibioticMech{% endblock %}
 {% block content %}
 <h1>{{ label }}</h1>
@@ -64,20 +65,23 @@
           <option value="grounding">Grounding status (EXACT first)</option>
         </select>
       </div>
+      {% include 'content_controls.html' %}
       <button type="reset" id="filter-reset">Reset filters</button>
     </form>
   </aside>
 
   <div class="results-main">
     <p class="meta" id="count" aria-live="polite"></p>
+    <button type="button" id="content-more" hidden>Show more matching records</button>
     {% call scroll_table(label ~ " compounds") %}
     <table id="tbl">
       <caption>{{ label }} compounds</caption>
       <thead><tr><th scope="col">Compound</th><th scope="col">Structural class</th><th scope="col">Grounding</th><th scope="col">Curation</th><th scope="col">Sources</th></tr></thead>
       <tbody>
       {% for r in records %}
-      <tr data-identifiers="{{ r.identifiers|select|join(' ') }}">
-        <td><a href="../{{ slug }}/{{ r.slug }}.html">{{ r.label }}</a></td>
+      {% set has_vector = content_profile is defined and r.vector is defined %}
+      <tr data-identifiers="{{ r.identifiers|select|join(' ') }}"{% if has_vector %} data-vector="{{ r.vector }}"{% endif %}>
+        <td><a href="../{{ slug }}/{{ r.slug }}.html">{{ r.label }}</a>{% if has_vector %}<br><small class="vector-text">{% for f in content_profile.features %}{{ r.vector[loop.index0] | replace('-', '−') }}{{ f.short }}{{ ' ' if not loop.last }}{% endfor %}</small>{% endif %}</td>
         <td class="meta">{{ r.structural_class }}</td>
         <td><span class="pill{{ ' warn' if r.grounding != 'EXACT' else '' }}">{{ r.grounding }}</span></td>
         <td><span class="pill{{ ' plain' if r.status == 'SEEDED' else '' }}">{{ r.status }}</span></td>
@@ -91,7 +95,7 @@
     <nav class="pager" aria-label="Pages">
       {% for pg in pager %}{% if pg.n == page %}<span class="pill plain" aria-current="page">{{ pg.n }}</span>{% else %}<a href="{{ pg.href }}">{{ pg.n }}</a>{% endif %} {% endfor %}
     </nav>
-    <p class="meta">Showing {{ records|length }} of {{ total }}. The filter searches all
+    <p class="meta" id="class-unfiltered-count">Showing {{ records|length }} of {{ total }}. The filter searches all
     {{ total }}, not just this page.</p>
     {% endif %}
   </div>
@@ -106,8 +110,18 @@
   var fSource = document.getElementById('filter-source');
   var fSort = document.getElementById('filter-sort');
   var body = document.querySelector('#tbl tbody');
+  {% include 'content_controls.js' %}
+  const staticRows = Array.from(body.rows);
+  if (profile) staticRows.forEach(function (tr) {
+    const text = tr.querySelector('.vector-text');
+    const strip = contentStrip(tr.dataset.vector);
+    if (text) text.outerHTML = strip;
+    else tr.cells[0].insertAdjacentHTML('beforeend', '<br>' + strip);
+  });
   var original = body.innerHTML;
   var index = null, pending = null;
+  var nativeRows = null;
+  var loading = false;
   var slugDir = {{ slug|tojson }};
 
   function esc(t) {
@@ -122,7 +136,7 @@
       var warn = (r[3] !== 'EXACT') ? ' warn' : '';
       var plain = (r[4] === 'SEEDED') ? ' plain' : '';
       return '<tr><td><a href="../' + slugDir + '/' + esc(r[1]) + '.html">' + esc(r[0]) +
-             '</a></td><td class="meta">' + esc(r[2]) +
+             '</a><br>' + contentStrip(r[7]) + '</td><td class="meta">' + esc(r[2]) +
              '</td><td><span class="pill' + warn + '">' + esc(r[3]) +
              '</span></td><td><span class="pill' + plain + '">' + esc(r[4]) +
              '</span></td><td class="meta">' + esc(r[5]) + '</td></tr>';
@@ -145,6 +159,7 @@
     });
   }
   function apply() {
+    more.hidden = true;
     pending = null;
     var raw = box.value.trim().toLowerCase();
     var gVal = fGround ? fGround.value : '';
@@ -153,6 +168,7 @@
     var sortVal = fSort ? fSort.value : 'name-asc';
     if (window.history && window.history.replaceState) {
       var url = new URL(window.location.href);
+      syncContent(url);
       if (raw) url.searchParams.set('q', box.value.trim()); else url.searchParams.delete('q');
       if (gVal) url.searchParams.set('grounding', gVal); else url.searchParams.delete('grounding');
       if (sVal) url.searchParams.set('status', sVal); else url.searchParams.delete('status');
@@ -160,9 +176,26 @@
       if (sortVal && sortVal !== 'name-asc') url.searchParams.set('sort', sortVal); else url.searchParams.delete('sort');
       window.history.replaceState(null, '', url);
     }
-    if (!raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc') { body.innerHTML = original; out.textContent = ''; return; }
+    var activeContent = selected.size > 0;
+    var initialSlice = !activeContent && !raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc';
+    document.querySelectorAll('.pager, #class-unfiltered-count').forEach(el => { el.hidden = !initialSlice; });
+    if (initialSlice) { body.innerHTML = original; out.textContent = ''; return; }
+    if (contentUnavailable()) { body.innerHTML = ''; out.textContent = 'Content-filtered results unavailable. Reset filters to browse.'; return; }
+    const rows = index || (!activeContent && nativeRows);
+    if (!rows) {
+      body.innerHTML = '';
+      out.textContent = 'Loading class index…';
+      if (loading) return;
+      loading = true;
+      fetch(box.dataset.index).then(r => readIndex(r, 7, 6))
+        .then(data => { index = data; loading = false; apply(); })
+        .catch(() => { loading = false; if (out.textContent === 'Loading class index…') retryIndex(out, apply); });
+      return;
+    }
+    var matchesContent = activeContent && facets.matching(Object.fromEntries(selected));
     var slugged = raw.replace(/[^a-z0-9]+/g, '-');
-    var hits = sortRows(index.filter(function (r) {
+    var hits = sortRows(rows.filter(function (r) {
+      if (matchesContent && !matchesContent(r[7])) return false;
       if (gVal && r[3] !== gVal) return false;
       if (sVal && r[4] !== sVal) return false;
       if (srcVal && r[5].indexOf(srcVal) === -1) return false;
@@ -172,38 +205,29 @@
       }
       return true;
     }));
-    draw(hits.slice(0, 500));
+    draw(contentPage(hits));
     out.textContent = hits.length + ' of ' + box.getAttribute('data-total') +
-      ' match' + (hits.length > 500 ? ' (first 500 shown)' : '');
+      ' match' + (hits.length > visibleLimit ? ' (first ' + visibleLimit + ' shown)' : '');
   }
-  // When the page already holds every record there is nothing to fetch, and
-  // fetching would make filtering depend on a network round trip that can fail.
-  var rendered = body.querySelectorAll('tr').length;
-  if (rendered >= parseInt(box.getAttribute('data-total'), 10)) {
-    index = [].slice.call(body.querySelectorAll('tr')).map(function (tr) {
+  // A complete class supports native search offline. Signed queries can reuse
+  // these rows only when all assessments are valid, or fetch the verified index.
+  if (staticRows.length === Number(box.dataset.total)) {
+    nativeRows = staticRows.map(function (tr) {
       var td = tr.querySelectorAll('td'), a = tr.querySelector('a');
-      return [td[0].textContent, a ? a.getAttribute('href').replace(/.*\/|\.html$/g, '') : '',
-              td[1].textContent, td[2].textContent, td[3].textContent, td[4].textContent, tr.getAttribute('data-identifiers') || ''];
+      return [a.textContent, a.getAttribute('href').replace(/.*\/|\.html$/g, ''),
+              td[1].textContent, td[2].textContent, td[3].textContent, td[4].textContent, tr.getAttribute('data-identifiers') || '', tr.dataset.vector];
     });
+    if (!profile || nativeRows.every(row => validVector(row[7]))) index = nativeRows;
   }
 
   function triggerFilter() {
-    if (index === null) {
-      // Fetched once, on the first keystroke — a reader who only browses never
-      // pays for it.
-      out.textContent = 'loading…';
-      fetch(box.getAttribute('data-index')).then(function (r) { return r.json(); })
-        .then(function (data) { index = data; apply(); })
-        .catch(function () { out.textContent = 'filter unavailable'; });
-      return;
-    }
     if (pending === null) { pending = requestAnimationFrame(apply); }
   }
 
   box.addEventListener('input', triggerFilter);
   if (form) {
     form.addEventListener('submit', function (e) { e.preventDefault(); triggerFilter(); });
-    form.addEventListener('change', triggerFilter);
+    form.addEventListener('change', function (event) { if (event.target !== box) triggerFilter(); });
     form.addEventListener('reset', function () { setTimeout(triggerFilter, 0); });
   }
   if (window.location && window.location.search) {
@@ -213,7 +237,7 @@
     if (params.get('status') && fStatus) fStatus.value = params.get('status');
     if (params.get('source') && fSource) fSource.value = params.get('source');
     if (params.get('sort') && fSort) fSort.value = params.get('sort');
-    if (params.get('q') || params.get('grounding') || params.get('status') || params.get('source') || params.get('sort')) {
+    if (selected.size || params.get('q') || params.get('grounding') || params.get('status') || params.get('source') || params.get('sort')) {
       triggerFilter();
     }
   }

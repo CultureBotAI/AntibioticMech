@@ -7,7 +7,7 @@
 <meta name="description" content="Individual chemical structures with antimicrobial activity, harmonized from ChEBI and CARD/ARO and grounded in chemistry and mechanism ontologies.">
 <link rel="stylesheet" href="style.css">
 <script src="theme-toggle.js"></script>
-</head>
+<link rel="stylesheet" href="record-facets.css"><script src="record-facets.js"></script></head>
 <body>
 <div class="wrap wide">
 <header class="site">
@@ -90,12 +90,17 @@
         <label class="facet-check"><input type="checkbox" id="facet-res" value="4"> Has resistance mechanism</label>
         <label class="facet-check"><input type="checkbox" id="facet-act" value="8"> Has activity spectrum</label>
       </fieldset>
+<script id="record-content-profile" type="application/json">{"features": [{"key": "aliases", "label": "Alternative names", "short": "Alias"}, {"key": "registry", "label": "Drug registry identifiers", "short": "Reg"}, {"key": "documents", "label": "Patent or article references", "short": "Doc"}], "version": 1}</script>
+<fieldset class="mech-content-filters"><legend>Record content</legend><label><span>Alternative names</span><select data-content-filter="aliases" name="content-aliases"><option value="">Any</option><option value="present">Recorded (2788)</option><option value="missing">Not recorded (337)</option></select></label><label><span>Drug registry identifiers</span><select data-content-filter="registry" name="content-registry"><option value="">Any</option><option value="present">Recorded (757)</option><option value="missing">Not recorded (2368)</option></select></label><label><span>Patent or article references</span><select data-content-filter="documents" name="content-documents"><option value="">Any</option><option value="present">Recorded (983)</option><option value="missing">Not recorded (2142)</option></select></label></fieldset>
+<p id="content-unavailable" hidden>Content filters could not load. Reload to retry or reset the filters.</p>
+<div class="mech-content-legend"><p>Alias = Alternative names · Reg = Drug registry identifiers · Doc = Patent or article references</p><p>+ Recorded · − Not recorded · ? Not assessed · / Inapplicable</p></div>
       <button type="reset" id="browse-reset">Reset filters</button>
     </form>
   </aside>
 
   <div class="results-main">
     <p class="meta" id="browse-count" role="status" aria-live="polite"></p>
+    <button type="button" id="content-more" hidden>Show more matching records</button>
     <div id="browse-results" hidden>
 <div class="table-scroll" role="region" aria-label="Matching compounds" tabindex="0">
       <table id="browse-tbl">
@@ -184,7 +189,107 @@
   var resultsWrap = document.getElementById('browse-results');
   var body = document.querySelector('#browse-tbl tbody');
   var index = null, loading = false;
-
+const profile = {"features": [{"key": "aliases", "label": "Alternative names", "short": "Alias"}, {"key": "registry", "label": "Drug registry identifiers", "short": "Reg"}, {"key": "documents", "label": "Patent or article references", "short": "Doc"}], "version": 1};
+const totals = {"aliases": {"inapplicable": 0, "missing": 337, "present": 2788, "unassessed": 0}, "documents": {"inapplicable": 0, "missing": 2142, "present": 983, "unassessed": 0}, "registry": {"inapplicable": 0, "missing": 2368, "present": 757, "unassessed": 0}};
+const keys = profile ? profile.features.map(feature => feature.key) : [];
+const controls = [...document.querySelectorAll('[data-content-filter]')];
+const selected = new Map();
+const contentParams = new URLSearchParams(location.search);
+for (const key of keys) {
+  const requested = contentParams.get('content-' + key);
+  if (requested) selected.set(key, requested);
+}
+function readContent() {
+  if (!profile || controls.length !== keys.length ||
+      !keys.every(key => controls.some(c => c.dataset.contentFilter === key))) return null;
+  try {
+    const published = JSON.parse(document.getElementById('record-content-profile').textContent);
+    if (published.version !== profile.version || published.features.length !== keys.length ||
+        !published.features.every((feature, i) => feature.key === keys[i] &&
+          feature.short === profile.features[i].short && feature.label === profile.features[i].label)) return null;
+    return window.MechContentFacets.create(published);
+  }
+  catch { return null; }
+}
+const facets = readContent();
+const more = document.getElementById('content-more');
+let visibleLimit = 500;
+more.addEventListener('click', () => { visibleLimit += 500; apply(); });
+for (const event of ['input','change','reset']) {
+  form.addEventListener(event, () => { visibleLimit = 500; }, {capture: true});
+}
+function contentPage(hits) {
+  more.hidden = !selected.size || visibleLimit >= hits.length;
+  return hits.slice(0, visibleLimit);
+}
+const states = {present:'Recorded', missing:'Not recorded', unassessed:'Not assessed', inapplicable:'Inapplicable'};
+const unavailable = document.getElementById('content-unavailable');
+if (unavailable) unavailable.hidden = Boolean(facets);
+for (const control of controls) {
+  const key = control.dataset.contentFilter;
+  const state = selected.get(key);
+  if (!facets) for (const option of control.options) {
+    if (Object.hasOwn(states, option.value)) option.textContent = states[option.value];
+  }
+  if (state) {
+    if (![...control.options].some(option => option.value === state)) {
+      const known = Object.hasOwn(states, state);
+      const label = known ? states[state] : 'Unsupported content state';
+      const count = facets && known ? totals[key][state] : 'count unavailable';
+      const option = new Option(label + ' (' + count + ')', state);
+      option.dataset.bookmark = '';
+      control.add(option);
+    }
+    control.value = state;
+  }
+  control.disabled = !facets;
+  control.addEventListener('change', () => {
+    if (control.value) selected.set(key, control.value);
+    else selected.delete(key);
+  });
+}
+form.addEventListener('reset', () => selected.clear());
+function contentUnavailable() {
+  return selected.size > 0 && (!facets || [...selected.values()].some(state => !Object.hasOwn(states, state)));
+}
+function syncContent(url) {
+  for (const control of controls) {
+    control.querySelectorAll('option[data-bookmark]:not(:checked)').forEach(option => option.remove());
+  }
+  for (const key of keys) {
+    if (selected.has(key)) url.searchParams.set('content-' + key, selected.get(key));
+    else url.searchParams.delete('content-' + key);
+  }
+}
+function validVector(vector) {
+  return typeof vector === 'string' && vector.length === profile.features.length && !/[^+?/-]/.test(vector);
+}
+function contentStrip(vector) {
+  if (!profile) return '';
+  if (!validVector(vector)) return '<small>Content assessment unavailable</small>';
+  if (facets) return facets.strip(vector);
+  const fallback = document.createElement('small');
+  fallback.textContent = profile.features.map((f, i) => (vector[i] === '-' ? '−' : vector[i]) + f.short).join(' ');
+  return fallback.outerHTML;
+}
+function readIndex(response, vectorColumn, requiredColumns) {
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json().then(rows => {
+    function validRow(row) {
+      if (!Array.isArray(row) || row.length < requiredColumns) return false;
+      return !profile || validVector(row[vectorColumn]);
+    }
+    if (!Array.isArray(rows) || rows.length !== Number(box.dataset.total) || !rows.every(validRow)) {
+      throw new Error('Incomplete catalogue index');
+    }
+    return rows;
+  });
+}
+function retryIndex(status, callback) {
+  status.textContent = 'Filter index unavailable. ';
+  const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry';
+  retry.addEventListener('click', callback); status.appendChild(retry);
+}
   function esc(t) {
     return String(t).replace(/[&<>"]/g, function (c) {
       return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c];
@@ -192,7 +297,7 @@
   }
 
   function hasActiveFilter() {
-    if (box.value.trim() || fClass.value || fGround.value || fStatus.value || fSource.value) return true;
+    if (selected.size || box.value.trim() || fClass.value || fGround.value || fStatus.value || fSource.value) return true;
     if (fSort && fSort.value && fSort.value !== 'name-asc') return true;
     return checks.some(function (c) { return c.checked; });
   }
@@ -200,6 +305,7 @@
   function syncUrl() {
     if (!window.history || !window.history.replaceState) return;
     var url = new URL(window.location.href);
+    syncContent(url);
     var q = box.value.trim();
     if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
     if (fClass.value) url.searchParams.set('class', fClass.value); else url.searchParams.delete('class');
@@ -231,27 +337,31 @@
   }
 
   function apply() {
+    more.hidden = true;
     syncUrl();
     if (!hasActiveFilter()) {
       resultsWrap.hidden = true;
       out.textContent = '';
       return;
     }
+    if (contentUnavailable()) { resultsWrap.hidden = true; out.textContent = 'Content-filtered results unavailable. Reset filters to browse.'; return; }
     if (!index) {
+      out.textContent = 'Loading compound index…';
       if (!loading) {
         loading = true;
-        out.textContent = 'Loading compound index…';
         fetch(box.getAttribute('data-index'))
-          .then(function (r) { return r.json(); })
+          .then(function (r) { return readIndex(r, 10, 8); })
           .then(function (data) { index = data; loading = false; apply(); })
-          .catch(function () { loading = false; out.textContent = 'Filter index unavailable.'; });
+          .catch(function () { loading = false; if (hasActiveFilter()) retryIndex(out, apply); });
       }
       return;
     }
     var raw = box.value.trim().toLowerCase();
     var slugged = raw.replace(/[^a-z0-9]+/g, '-');
     var reqBits = checks.reduce(function (acc, c) { return c.checked ? (acc | parseInt(c.value, 10)) : acc; }, 0);
+    var matchesContent = selected.size && facets.matching(Object.fromEntries(selected));
     var hits = sortHits(index.filter(function (r) {
+      if (matchesContent && !matchesContent(r[10])) return false;
       // r = [label, slug, class_slug, class_name, structural_class, grounding, status, sources, identifiers, bits]
       if (fClass.value && r[2] !== fClass.value) return false;
       if (fGround.value && r[5] !== fGround.value) return false;
@@ -266,23 +376,23 @@
       return true;
     }));
     resultsWrap.hidden = false;
-    body.innerHTML = hits.slice(0, 500).map(function (r) {
+    body.innerHTML = contentPage(hits).map(function (r) {
       var warn = (r[5] !== 'EXACT') ? ' warn' : '';
       var plain = (r[6] === 'SEEDED') ? ' plain' : '';
       return '<tr><td><a href="' + esc(r[2]) + '/' + esc(r[1]) + '.html">' + esc(r[0]) +
-             '</a></td><td class="meta"><a href="class/' + esc(r[2]) + '.html">' + esc(r[3].replace(/_/g, ' ').toLowerCase()) +
+             '</a><br>' + contentStrip(r[10]) + '</td><td class="meta"><a href="class/' + esc(r[2]) + '.html">' + esc(r[3].replace(/_/g, ' ').toLowerCase()) +
              '</a></td><td class="meta">' + esc(r[4]) +
              '</td><td><span class="pill' + warn + '">' + esc(r[5]) +
              '</span></td><td><span class="pill' + plain + '">' + esc(r[6]) +
              '</span></td><td class="meta">' + esc(r[7]) + '</td></tr>';
     }).join('');
     out.textContent = hits.length + ' of ' + box.getAttribute('data-total') +
-      ' compounds match' + (hits.length > 500 ? ' (first 500 shown)' : '') + '.';
+      ' compounds match' + (hits.length > visibleLimit ? ' (first ' + visibleLimit + ' shown)' : '') + '.';
   }
 
   form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
-  form.addEventListener('input', apply);
-  form.addEventListener('change', apply);
+  box.addEventListener('input', apply);
+  form.addEventListener('change', function (event) { if (event.target !== box) apply(); });
   form.addEventListener('reset', function () { setTimeout(apply, 0); });
 
   if (window.location && window.location.search) {

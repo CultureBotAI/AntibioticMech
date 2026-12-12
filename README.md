@@ -19,6 +19,8 @@ ontology-grounded, evidence-backed, schema-validated, curated incrementally.
 — every record, browsable by antimicrobial class, with structures, sources,
 CARD targets and resistance determinants.
 
+The catalogue and class lists can filter records by alternative names, drug registry identifiers, and patent or article references. Each result shows which of these sections its detail page contains. [Catalogue content fields](docs/record-content.md)
+
 ## One record is one chemical structure
 
 That constraint is the design. "Macrolide antibiotic" is not a record — it is a

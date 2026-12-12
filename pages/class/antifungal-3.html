@@ -7,7 +7,7 @@
 <meta name="description" content="Individual chemical structures with antimicrobial activity, harmonized from ChEBI and CARD/ARO and grounded in chemistry and mechanism ontologies.">
 <link rel="stylesheet" href="../style.css">
 <script src="../theme-toggle.js"></script>
-</head>
+<link rel="stylesheet" href="../record-facets.css"><script src="../record-facets.js"></script></head>
 <body>
 <div class="wrap wide">
 <header class="site">
@@ -68,131 +68,136 @@
           <option value="grounding">Grounding status (EXACT first)</option>
         </select>
       </div>
+<script id="record-content-profile" type="application/json">{"features": [{"key": "aliases", "label": "Alternative names", "short": "Alias"}, {"key": "registry", "label": "Drug registry identifiers", "short": "Reg"}, {"key": "documents", "label": "Patent or article references", "short": "Doc"}], "version": 1}</script>
+<fieldset class="mech-content-filters"><legend>Record content</legend><label><span>Alternative names</span><select data-content-filter="aliases" name="content-aliases"><option value="">Any</option><option value="present">Recorded (582)</option><option value="missing">Not recorded (35)</option></select></label><label><span>Drug registry identifiers</span><select data-content-filter="registry" name="content-registry"><option value="">Any</option><option value="present">Recorded (94)</option><option value="missing">Not recorded (523)</option></select></label><label><span>Patent or article references</span><select data-content-filter="documents" name="content-documents"><option value="">Any</option><option value="present">Recorded (226)</option><option value="missing">Not recorded (391)</option></select></label></fieldset>
+<p id="content-unavailable" hidden>Content filters could not load. Reload to retry or reset the filters.</p>
+<div class="mech-content-legend"><p>Alias = Alternative names · Reg = Drug registry identifiers · Doc = Patent or article references</p><p>+ Recorded · − Not recorded · ? Not assessed · / Inapplicable</p></div>
       <button type="reset" id="filter-reset">Reset filters</button>
     </form>
   </aside>
 
   <div class="results-main">
     <p class="meta" id="count" aria-live="polite"></p>
+    <button type="button" id="content-more" hidden>Show more matching records</button>
 <div class="table-scroll" role="region" aria-label="Antifungal compounds" tabindex="0">
     <table id="tbl">
       <caption>Antifungal compounds</caption>
       <thead><tr><th scope="col">Compound</th><th scope="col">Structural class</th><th scope="col">Grounding</th><th scope="col">Curation</th><th scope="col">Sources</th></tr></thead>
       <tbody>
-      <tr data-identifiers="CHEBI:90868 cas:102583-47-1 hmdb:HMDB0036593 metacyc.compound:CPD-18790 reaxys:5187663 QYKWCMVFBWGYRE-XROCGEGMSA-N CHEBI:90868">
-        <td><a href="../antifungal/validamycin-b.html">validamycin B</a></td>
+      <tr data-identifiers="CHEBI:90868 cas:102583-47-1 hmdb:HMDB0036593 metacyc.compound:CPD-18790 reaxys:5187663 QYKWCMVFBWGYRE-XROCGEGMSA-N CHEBI:90868" data-vector="+--">
+        <td><a href="../antifungal/validamycin-b.html">validamycin B</a><br><small class="vector-text">+Alias −Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:83610 cas:283159-90-0 pesticides:valifenalate ppdb:1659 reaxys:11327531 DBXFMOWZRXXBRN-LWKPJOBUSA-N CHEBI:83610">
-        <td><a href="../antifungal/valifenalate.html">valifenalate</a></td>
+      <tr data-identifiers="CHEBI:83610 cas:283159-90-0 pesticides:valifenalate ppdb:1659 reaxys:11327531 DBXFMOWZRXXBRN-LWKPJOBUSA-N CHEBI:83610" data-vector="+--">
+        <td><a href="../antifungal/valifenalate.html">valifenalate</a><br><small class="vector-text">+Alias −Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:17098 cas:120-14-9 hmdb:HMDB0032138 kegg.compound:C02201 reaxys:473899 WJUFSDZVCOTFON-UHFFFAOYSA-N CHEBI:17098">
-        <td><a href="../antifungal/veratraldehyde.html">veratraldehyde</a></td>
+      <tr data-identifiers="CHEBI:17098 cas:120-14-9 hmdb:HMDB0032138 kegg.compound:C02201 reaxys:473899 WJUFSDZVCOTFON-UHFFFAOYSA-N CHEBI:17098" data-vector="+-+">
+        <td><a href="../antifungal/veratraldehyde.html">veratraldehyde</a><br><small class="vector-text">+Alias −Reg +Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:10023 ARO:3007512 beilstein:7694998 cas:137234-62-9 kegg.compound:C07622 lincs.smallmolecule:LSM-5244 chembl:CHEMBL638 pubchem.compound:71616 BCEHBSKCWLPMDN-MGPLVRAMSA-N ARO:3007512 CHEBI:10023">
-        <td><a href="../antifungal/voriconazole.html">voriconazole</a></td>
+      <tr data-identifiers="CHEBI:10023 ARO:3007512 beilstein:7694998 cas:137234-62-9 kegg.compound:C07622 lincs.smallmolecule:LSM-5244 chembl:CHEMBL638 pubchem.compound:71616 BCEHBSKCWLPMDN-MGPLVRAMSA-N ARO:3007512 CHEBI:10023" data-vector="+++">
+        <td><a href="../antifungal/voriconazole.html">voriconazole</a><br><small class="vector-text">+Alias +Reg +Doc</small></td>
         <td class="meta">triazole antifungal</td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">ARO, CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:10038 cas:51225-30-0 kegg.compound:C10542 knapsack:C00002586 lipidmaps:LMPK12050188 reaxys:1265128 KIMDVVKVNNSHGZ-UHFFFAOYSA-N CHEBI:10038">
-        <td><a href="../antifungal/wighteone.html">wighteone</a></td>
+      <tr data-identifiers="CHEBI:10038 cas:51225-30-0 kegg.compound:C10542 knapsack:C00002586 lipidmaps:LMPK12050188 reaxys:1265128 KIMDVVKVNNSHGZ-UHFFFAOYSA-N CHEBI:10038" data-vector="+-+">
+        <td><a href="../antifungal/wighteone.html">wighteone</a><br><small class="vector-text">+Alias −Reg +Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:133841 reaxys:8741127 NIBXHVDVUJEQPO-MHVGILDJSA-N CHEBI:133841">
-        <td><a href="../antifungal/yanuthone-d.html">yanuthone D</a></td>
+      <tr data-identifiers="CHEBI:133841 reaxys:8741127 NIBXHVDVUJEQPO-MHVGILDJSA-N CHEBI:133841" data-vector="+--">
+        <td><a href="../antifungal/yanuthone-d.html">yanuthone D</a><br><small class="vector-text">+Alias −Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:133035 reaxys:27991879 DOKAHTTXUSOTHL-YVCJEVKHSA-N CHEBI:133035">
-        <td><a href="../antifungal/yanuthone-k.html">yanuthone K</a></td>
+      <tr data-identifiers="CHEBI:133035 reaxys:27991879 DOKAHTTXUSOTHL-YVCJEVKHSA-N CHEBI:133035" data-vector="+--">
+        <td><a href="../antifungal/yanuthone-k.html">yanuthone K</a><br><small class="vector-text">+Alias −Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:133034 reaxys:27991880 ULUIYCOUZXIMPX-XXMQOAAMSA-N CHEBI:133034">
-        <td><a href="../antifungal/yanuthone-l.html">yanuthone L</a></td>
+      <tr data-identifiers="CHEBI:133034 reaxys:27991880 ULUIYCOUZXIMPX-XXMQOAAMSA-N CHEBI:133034" data-vector="+--">
+        <td><a href="../antifungal/yanuthone-l.html">yanuthone L</a><br><small class="vector-text">+Alias −Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:133036 reaxys:27991881 UDCFQVYVEMPFKM-CTPBMWBYSA-N CHEBI:133036">
-        <td><a href="../antifungal/yanuthone-m.html">yanuthone M</a></td>
+      <tr data-identifiers="CHEBI:133036 reaxys:27991881 UDCFQVYVEMPFKM-CTPBMWBYSA-N CHEBI:133036" data-vector="+--">
+        <td><a href="../antifungal/yanuthone-m.html">yanuthone M</a><br><small class="vector-text">+Alias −Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:133037 URXBIEAAUGXNIJ-ITGDQCKOSA-N CHEBI:133037">
-        <td><a href="../antifungal/yanuthone-x2.html">yanuthone X2</a></td>
+      <tr data-identifiers="CHEBI:133037 URXBIEAAUGXNIJ-ITGDQCKOSA-N CHEBI:133037" data-vector="+--">
+        <td><a href="../antifungal/yanuthone-x2.html">yanuthone X2</a><br><small class="vector-text">+Alias −Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:66499 ALKMFECERUDLEI-UBXCSCSKSA-N CHEBI:66499">
-        <td><a href="../antifungal/yuccalan.html">yuccalan</a></td>
+      <tr data-identifiers="CHEBI:66499 ALKMFECERUDLEI-UBXCSCSKSA-N CHEBI:66499" data-vector="+--">
+        <td><a href="../antifungal/yuccalan.html">yuccalan</a><br><small class="vector-text">+Alias −Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:144323 BOXSVZNGTQTENJ-UHFFFAOYSA-L CHEBI:144323">
-        <td><a href="../antifungal/zinc-dibutyldithiocarbamate.html">zinc dibutyldithiocarbamate</a></td>
+      <tr data-identifiers="CHEBI:144323 BOXSVZNGTQTENJ-UHFFFAOYSA-L CHEBI:144323" data-vector="+--">
+        <td><a href="../antifungal/zinc-dibutyldithiocarbamate.html">zinc dibutyldithiocarbamate</a><br><small class="vector-text">+Alias −Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:144351 beilstein:1747741 cas:14324-55-1 RKQOSDAEEGPRER-UHFFFAOYSA-L CHEBI:144351">
-        <td><a href="../antifungal/zinc-diethyldithiocarbamate.html">zinc diethyldithiocarbamate</a></td>
+      <tr data-identifiers="CHEBI:144351 beilstein:1747741 cas:14324-55-1 RKQOSDAEEGPRER-UHFFFAOYSA-L CHEBI:144351" data-vector="++-">
+        <td><a href="../antifungal/zinc-diethyldithiocarbamate.html">zinc diethyldithiocarbamate</a><br><small class="vector-text">+Alias +Reg −Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:52498 cas:12122-67-7 kegg.compound:C15232 pesticides:zineb ppdb:683 reaxys:4165797 AMHNZOICSMBGDH-UHFFFAOYSA-L CHEBI:52498">
-        <td><a href="../antifungal/zineb.html">zineb</a></td>
+      <tr data-identifiers="CHEBI:52498 cas:12122-67-7 kegg.compound:C15232 pesticides:zineb ppdb:683 reaxys:4165797 AMHNZOICSMBGDH-UHFFFAOYSA-L CHEBI:52498" data-vector="+-+">
+        <td><a href="../antifungal/zineb.html">zineb</a><br><small class="vector-text">+Alias −Reg +Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:79736 cas:137-30-4 kegg.compound:C15229 pesticides:ziram reaxys:3707008 DUBNHZYBDBBJHD-UHFFFAOYSA-L CHEBI:79736">
-        <td><a href="../antifungal/ziram.html">ziram</a></td>
+      <tr data-identifiers="CHEBI:79736 cas:137-30-4 kegg.compound:C15229 pesticides:ziram reaxys:3707008 DUBNHZYBDBBJHD-UHFFFAOYSA-L CHEBI:79736" data-vector="+-+">
+        <td><a href="../antifungal/ziram.html">ziram</a><br><small class="vector-text">+Alias −Reg +Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:132905 cas:481-34-5 knapsack:C00020065 reaxys:2048004 LHYHMMRYTDARSZ-BYNSBNAKSA-N CHEBI:132905">
-        <td><a href="../antifungal/α-cadinol.html">α-cadinol</a></td>
+      <tr data-identifiers="CHEBI:132905 cas:481-34-5 knapsack:C00020065 reaxys:2048004 LHYHMMRYTDARSZ-BYNSBNAKSA-N CHEBI:132905" data-vector="+-+">
+        <td><a href="../antifungal/α-cadinol.html">α-cadinol</a><br><small class="vector-text">+Alias −Reg +Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
         <td class="meta">CHEBI</td>
       </tr>
-      <tr data-identifiers="CHEBI:16363 cas:481-06-1 kegg.compound:C02206 knapsack:C00003364 lincs.smallmolecule:LSM-6627 lipidmaps:LMPR0103190001 metacyc.compound:ALPHA-SANTONIN reaxys:89489 XJHDMGJURBVLLE-BOCCBSBMSA-N CHEBI:16363">
-        <td><a href="../antifungal/α-santonin.html">α-santonin</a></td>
+      <tr data-identifiers="CHEBI:16363 cas:481-06-1 kegg.compound:C02206 knapsack:C00003364 lincs.smallmolecule:LSM-6627 lipidmaps:LMPR0103190001 metacyc.compound:ALPHA-SANTONIN reaxys:89489 XJHDMGJURBVLLE-BOCCBSBMSA-N CHEBI:16363" data-vector="+++">
+        <td><a href="../antifungal/α-santonin.html">α-santonin</a><br><small class="vector-text">+Alias +Reg +Doc</small></td>
         <td class="meta"></td>
         <td><span class="pill">EXACT</span></td>
         <td><span class="pill plain">SEEDED</span></td>
@@ -204,7 +209,7 @@
 </div>
     <nav class="pager" aria-label="Pages">
 <a href="antifungal.html">1</a> <a href="antifungal-2.html">2</a> <span class="pill plain" aria-current="page">3</span>     </nav>
-    <p class="meta">Showing 17 of 617. The filter searches all
+    <p class="meta" id="class-unfiltered-count">Showing 17 of 617. The filter searches all
     617, not just this page.</p>
   </div>
 </div>
@@ -218,8 +223,117 @@
   var fSource = document.getElementById('filter-source');
   var fSort = document.getElementById('filter-sort');
   var body = document.querySelector('#tbl tbody');
+const profile = {"features": [{"key": "aliases", "label": "Alternative names", "short": "Alias"}, {"key": "registry", "label": "Drug registry identifiers", "short": "Reg"}, {"key": "documents", "label": "Patent or article references", "short": "Doc"}], "version": 1};
+const totals = {"aliases": {"inapplicable": 0, "missing": 35, "present": 582, "unassessed": 0}, "documents": {"inapplicable": 0, "missing": 391, "present": 226, "unassessed": 0}, "registry": {"inapplicable": 0, "missing": 523, "present": 94, "unassessed": 0}};
+const keys = profile ? profile.features.map(feature => feature.key) : [];
+const controls = [...document.querySelectorAll('[data-content-filter]')];
+const selected = new Map();
+const contentParams = new URLSearchParams(location.search);
+for (const key of keys) {
+  const requested = contentParams.get('content-' + key);
+  if (requested) selected.set(key, requested);
+}
+function readContent() {
+  if (!profile || controls.length !== keys.length ||
+      !keys.every(key => controls.some(c => c.dataset.contentFilter === key))) return null;
+  try {
+    const published = JSON.parse(document.getElementById('record-content-profile').textContent);
+    if (published.version !== profile.version || published.features.length !== keys.length ||
+        !published.features.every((feature, i) => feature.key === keys[i] &&
+          feature.short === profile.features[i].short && feature.label === profile.features[i].label)) return null;
+    return window.MechContentFacets.create(published);
+  }
+  catch { return null; }
+}
+const facets = readContent();
+const more = document.getElementById('content-more');
+let visibleLimit = 500;
+more.addEventListener('click', () => { visibleLimit += 500; apply(); });
+for (const event of ['input','change','reset']) {
+  form.addEventListener(event, () => { visibleLimit = 500; }, {capture: true});
+}
+function contentPage(hits) {
+  more.hidden = !selected.size || visibleLimit >= hits.length;
+  return hits.slice(0, visibleLimit);
+}
+const states = {present:'Recorded', missing:'Not recorded', unassessed:'Not assessed', inapplicable:'Inapplicable'};
+const unavailable = document.getElementById('content-unavailable');
+if (unavailable) unavailable.hidden = Boolean(facets);
+for (const control of controls) {
+  const key = control.dataset.contentFilter;
+  const state = selected.get(key);
+  if (!facets) for (const option of control.options) {
+    if (Object.hasOwn(states, option.value)) option.textContent = states[option.value];
+  }
+  if (state) {
+    if (![...control.options].some(option => option.value === state)) {
+      const known = Object.hasOwn(states, state);
+      const label = known ? states[state] : 'Unsupported content state';
+      const count = facets && known ? totals[key][state] : 'count unavailable';
+      const option = new Option(label + ' (' + count + ')', state);
+      option.dataset.bookmark = '';
+      control.add(option);
+    }
+    control.value = state;
+  }
+  control.disabled = !facets;
+  control.addEventListener('change', () => {
+    if (control.value) selected.set(key, control.value);
+    else selected.delete(key);
+  });
+}
+form.addEventListener('reset', () => selected.clear());
+function contentUnavailable() {
+  return selected.size > 0 && (!facets || [...selected.values()].some(state => !Object.hasOwn(states, state)));
+}
+function syncContent(url) {
+  for (const control of controls) {
+    control.querySelectorAll('option[data-bookmark]:not(:checked)').forEach(option => option.remove());
+  }
+  for (const key of keys) {
+    if (selected.has(key)) url.searchParams.set('content-' + key, selected.get(key));
+    else url.searchParams.delete('content-' + key);
+  }
+}
+function validVector(vector) {
+  return typeof vector === 'string' && vector.length === profile.features.length && !/[^+?/-]/.test(vector);
+}
+function contentStrip(vector) {
+  if (!profile) return '';
+  if (!validVector(vector)) return '<small>Content assessment unavailable</small>';
+  if (facets) return facets.strip(vector);
+  const fallback = document.createElement('small');
+  fallback.textContent = profile.features.map((f, i) => (vector[i] === '-' ? '−' : vector[i]) + f.short).join(' ');
+  return fallback.outerHTML;
+}
+function readIndex(response, vectorColumn, requiredColumns) {
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json().then(rows => {
+    function validRow(row) {
+      if (!Array.isArray(row) || row.length < requiredColumns) return false;
+      return !profile || validVector(row[vectorColumn]);
+    }
+    if (!Array.isArray(rows) || rows.length !== Number(box.dataset.total) || !rows.every(validRow)) {
+      throw new Error('Incomplete catalogue index');
+    }
+    return rows;
+  });
+}
+function retryIndex(status, callback) {
+  status.textContent = 'Filter index unavailable. ';
+  const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry';
+  retry.addEventListener('click', callback); status.appendChild(retry);
+}  const staticRows = Array.from(body.rows);
+  if (profile) staticRows.forEach(function (tr) {
+    const text = tr.querySelector('.vector-text');
+    const strip = contentStrip(tr.dataset.vector);
+    if (text) text.outerHTML = strip;
+    else tr.cells[0].insertAdjacentHTML('beforeend', '<br>' + strip);
+  });
   var original = body.innerHTML;
   var index = null, pending = null;
+  var nativeRows = null;
+  var loading = false;
   var slugDir = "antifungal";
 
   function esc(t) {
@@ -234,7 +348,7 @@
       var warn = (r[3] !== 'EXACT') ? ' warn' : '';
       var plain = (r[4] === 'SEEDED') ? ' plain' : '';
       return '<tr><td><a href="../' + slugDir + '/' + esc(r[1]) + '.html">' + esc(r[0]) +
-             '</a></td><td class="meta">' + esc(r[2]) +
+             '</a><br>' + contentStrip(r[7]) + '</td><td class="meta">' + esc(r[2]) +
              '</td><td><span class="pill' + warn + '">' + esc(r[3]) +
              '</span></td><td><span class="pill' + plain + '">' + esc(r[4]) +
              '</span></td><td class="meta">' + esc(r[5]) + '</td></tr>';
@@ -257,6 +371,7 @@
     });
   }
   function apply() {
+    more.hidden = true;
     pending = null;
     var raw = box.value.trim().toLowerCase();
     var gVal = fGround ? fGround.value : '';
@@ -265,6 +380,7 @@
     var sortVal = fSort ? fSort.value : 'name-asc';
     if (window.history && window.history.replaceState) {
       var url = new URL(window.location.href);
+      syncContent(url);
       if (raw) url.searchParams.set('q', box.value.trim()); else url.searchParams.delete('q');
       if (gVal) url.searchParams.set('grounding', gVal); else url.searchParams.delete('grounding');
       if (sVal) url.searchParams.set('status', sVal); else url.searchParams.delete('status');
@@ -272,9 +388,26 @@
       if (sortVal && sortVal !== 'name-asc') url.searchParams.set('sort', sortVal); else url.searchParams.delete('sort');
       window.history.replaceState(null, '', url);
     }
-    if (!raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc') { body.innerHTML = original; out.textContent = ''; return; }
+    var activeContent = selected.size > 0;
+    var initialSlice = !activeContent && !raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc';
+    document.querySelectorAll('.pager, #class-unfiltered-count').forEach(el => { el.hidden = !initialSlice; });
+    if (initialSlice) { body.innerHTML = original; out.textContent = ''; return; }
+    if (contentUnavailable()) { body.innerHTML = ''; out.textContent = 'Content-filtered results unavailable. Reset filters to browse.'; return; }
+    const rows = index || (!activeContent && nativeRows);
+    if (!rows) {
+      body.innerHTML = '';
+      out.textContent = 'Loading class index…';
+      if (loading) return;
+      loading = true;
+      fetch(box.dataset.index).then(r => readIndex(r, 7, 6))
+        .then(data => { index = data; loading = false; apply(); })
+        .catch(() => { loading = false; if (out.textContent === 'Loading class index…') retryIndex(out, apply); });
+      return;
+    }
+    var matchesContent = activeContent && facets.matching(Object.fromEntries(selected));
     var slugged = raw.replace(/[^a-z0-9]+/g, '-');
-    var hits = sortRows(index.filter(function (r) {
+    var hits = sortRows(rows.filter(function (r) {
+      if (matchesContent && !matchesContent(r[7])) return false;
       if (gVal && r[3] !== gVal) return false;
       if (sVal && r[4] !== sVal) return false;
       if (srcVal && r[5].indexOf(srcVal) === -1) return false;
@@ -284,38 +417,29 @@
       }
       return true;
     }));
-    draw(hits.slice(0, 500));
+    draw(contentPage(hits));
     out.textContent = hits.length + ' of ' + box.getAttribute('data-total') +
-      ' match' + (hits.length > 500 ? ' (first 500 shown)' : '');
+      ' match' + (hits.length > visibleLimit ? ' (first ' + visibleLimit + ' shown)' : '');
   }
-  // When the page already holds every record there is nothing to fetch, and
-  // fetching would make filtering depend on a network round trip that can fail.
-  var rendered = body.querySelectorAll('tr').length;
-  if (rendered >= parseInt(box.getAttribute('data-total'), 10)) {
-    index = [].slice.call(body.querySelectorAll('tr')).map(function (tr) {
+  // A complete class supports native search offline. Signed queries can reuse
+  // these rows only when all assessments are valid, or fetch the verified index.
+  if (staticRows.length === Number(box.dataset.total)) {
+    nativeRows = staticRows.map(function (tr) {
       var td = tr.querySelectorAll('td'), a = tr.querySelector('a');
-      return [td[0].textContent, a ? a.getAttribute('href').replace(/.*\/|\.html$/g, '') : '',
-              td[1].textContent, td[2].textContent, td[3].textContent, td[4].textContent, tr.getAttribute('data-identifiers') || ''];
+      return [a.textContent, a.getAttribute('href').replace(/.*\/|\.html$/g, ''),
+              td[1].textContent, td[2].textContent, td[3].textContent, td[4].textContent, tr.getAttribute('data-identifiers') || '', tr.dataset.vector];
     });
+    if (!profile || nativeRows.every(row => validVector(row[7]))) index = nativeRows;
   }
 
   function triggerFilter() {
-    if (index === null) {
-      // Fetched once, on the first keystroke — a reader who only browses never
-      // pays for it.
-      out.textContent = 'loading…';
-      fetch(box.getAttribute('data-index')).then(function (r) { return r.json(); })
-        .then(function (data) { index = data; apply(); })
-        .catch(function () { out.textContent = 'filter unavailable'; });
-      return;
-    }
     if (pending === null) { pending = requestAnimationFrame(apply); }
   }
 
   box.addEventListener('input', triggerFilter);
   if (form) {
     form.addEventListener('submit', function (e) { e.preventDefault(); triggerFilter(); });
-    form.addEventListener('change', triggerFilter);
+    form.addEventListener('change', function (event) { if (event.target !== box) triggerFilter(); });
     form.addEventListener('reset', function () { setTimeout(triggerFilter, 0); });
   }
   if (window.location && window.location.search) {
@@ -325,7 +449,7 @@
     if (params.get('status') && fStatus) fStatus.value = params.get('status');
     if (params.get('source') && fSource) fSource.value = params.get('source');
     if (params.get('sort') && fSort) fSort.value = params.get('sort');
-    if (params.get('q') || params.get('grounding') || params.get('status') || params.get('source') || params.get('sort')) {
+    if (selected.size || params.get('q') || params.get('grounding') || params.get('status') || params.get('source') || params.get('sort')) {
       triggerFilter();
     }
   }
