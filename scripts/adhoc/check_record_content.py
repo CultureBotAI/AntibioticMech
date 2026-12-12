@@ -114,6 +114,7 @@ def check_browser(site, states, screenshot_dir):
         expect(failed.locator("#content-unavailable")).to_be_visible()
         expect(failed.locator("#browse-results")).to_be_hidden()
         failed.get_by_role("button", name="Reset filters").click()
+        expect(failed.locator('#browse-count')).to_be_empty()
         assert "content-" not in failed.url
         offline = chrome.new_page(java_script_enabled=False)
         offline.goto(urljoin(site, f"class/{category}.html"))
