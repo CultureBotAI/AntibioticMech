@@ -225,8 +225,12 @@ function syncContent(url) {
     else url.searchParams.delete(c.name);
   }
 }
+function validVector(vector) {
+  return typeof vector === 'string' && vector.length === profile.features.length && !/[^+?/-]/.test(vector);
+}
 function contentStrip(vector) {
   if (!profile) return '';
+  if (!validVector(vector)) return '<small>Content assessment unavailable</small>';
   if (facets) return facets.strip(vector);
   const fallback = document.createElement('small');
   fallback.textContent = profile.features.map((f, i) => (vector[i] === '-' ? '−' : vector[i]) + f.short).join(' ');
@@ -237,9 +241,7 @@ function readIndex(response, vectorColumn, requiredColumns) {
   return response.json().then(rows => {
     function validRow(row) {
       if (!Array.isArray(row) || row.length < requiredColumns) return false;
-      if (!profile) return true;
-      const vector = row[vectorColumn];
-      return typeof vector === 'string' && vector.length === profile.features.length && /^[+?/-]+$/.test(vector);
+      return !profile || validVector(row[vectorColumn]);
     }
     if (!Array.isArray(rows) || rows.length !== Number(box.dataset.total) || !rows.every(validRow)) {
       throw new Error('Incomplete catalogue index');

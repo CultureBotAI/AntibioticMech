@@ -353,8 +353,12 @@ function syncContent(url) {
     else url.searchParams.delete(c.name);
   }
 }
+function validVector(vector) {
+  return typeof vector === 'string' && vector.length === profile.features.length && !/[^+?/-]/.test(vector);
+}
 function contentStrip(vector) {
   if (!profile) return '';
+  if (!validVector(vector)) return '<small>Content assessment unavailable</small>';
   if (facets) return facets.strip(vector);
   const fallback = document.createElement('small');
   fallback.textContent = profile.features.map((f, i) => (vector[i] === '-' ? '−' : vector[i]) + f.short).join(' ');
@@ -365,9 +369,7 @@ function readIndex(response, vectorColumn, requiredColumns) {
   return response.json().then(rows => {
     function validRow(row) {
       if (!Array.isArray(row) || row.length < requiredColumns) return false;
-      if (!profile) return true;
-      const vector = row[vectorColumn];
-      return typeof vector === 'string' && vector.length === profile.features.length && /^[+?/-]+$/.test(vector);
+      return !profile || validVector(row[vectorColumn]);
     }
     if (!Array.isArray(rows) || rows.length !== Number(box.dataset.total) || !rows.every(validRow)) {
       throw new Error('Incomplete catalogue index');
@@ -379,11 +381,16 @@ function retryIndex(status, callback) {
   status.textContent = 'Filter index unavailable. ';
   const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry';
   retry.addEventListener('click', callback); status.appendChild(retry);
-}  body.querySelectorAll('tr[data-vector]').forEach(function (tr) {
-    tr.querySelector('.vector-text').outerHTML = contentStrip(tr.dataset.vector);
+}  const staticRows = Array.from(body.rows);
+  if (profile) staticRows.forEach(function (tr) {
+    const text = tr.querySelector('.vector-text');
+    const strip = contentStrip(tr.dataset.vector);
+    if (text) text.outerHTML = strip;
+    else tr.cells[0].insertAdjacentHTML('beforeend', '<br>' + strip);
   });
   var original = body.innerHTML;
   var index = null, pending = null;
+  var nativeRows = null;
   var loading = false;
   var slugDir = "biocide";
 
@@ -443,18 +450,19 @@ function retryIndex(status, callback) {
     document.querySelectorAll('.pager, #class-unfiltered-count').forEach(el => { el.hidden = activeContent; });
     if (!activeContent && !raw && !gVal && !sVal && !srcVal && sortVal === 'name-asc') { body.innerHTML = original; out.textContent = ''; return; }
     if (!facets && activeContent) { body.innerHTML = ''; out.textContent = 'Content-filtered results unavailable.'; return; }
-    if (index === null) {
+    const rows = index || (!activeContent && nativeRows);
+    if (!rows) {
       body.innerHTML = '';
       if (loading) return;
       loading = true; out.textContent = 'Loading class index…';
       fetch(box.dataset.index).then(r => readIndex(r, 7, 6))
         .then(data => { index = data; loading = false; apply(); })
-        .catch(() => { loading = false; if (out.textContent) retryIndex(out, apply); });
+        .catch(() => { loading = false; if (out.textContent === 'Loading class index…') retryIndex(out, apply); });
       return;
     }
-    var matchesContent = facets && facets.matching(contentSelection());
+    var matchesContent = activeContent && facets.matching(contentSelection());
     var slugged = raw.replace(/[^a-z0-9]+/g, '-');
-    var hits = sortRows(index.filter(function (r) {
+    var hits = sortRows(rows.filter(function (r) {
       if (matchesContent && !matchesContent(r[7])) return false;
       if (gVal && r[3] !== gVal) return false;
       if (sVal && r[4] !== sVal) return false;
@@ -469,15 +477,15 @@ function retryIndex(status, callback) {
     out.textContent = hits.length + ' of ' + box.getAttribute('data-total') +
       ' match' + (hits.length > visibleLimit ? ' (first ' + visibleLimit + ' shown)' : '');
   }
-  // When the page already holds every record there is nothing to fetch, and
-  // fetching would make filtering depend on a network round trip that can fail.
-  var rendered = body.querySelectorAll('tr').length;
-  if (rendered >= parseInt(box.getAttribute('data-total'), 10)) {
-    index = [].slice.call(body.querySelectorAll('tr')).map(function (tr) {
+  // A complete class supports native search offline. Signed queries can reuse
+  // these rows only when all assessments are valid, or fetch the verified index.
+  if (staticRows.length === Number(box.dataset.total)) {
+    nativeRows = staticRows.map(function (tr) {
       var td = tr.querySelectorAll('td'), a = tr.querySelector('a');
       return [a.textContent, a.getAttribute('href').replace(/.*\/|\.html$/g, ''),
               td[1].textContent, td[2].textContent, td[3].textContent, td[4].textContent, tr.getAttribute('data-identifiers') || '', tr.dataset.vector];
     });
+    if (!profile || nativeRows.every(row => validVector(row[7]))) index = nativeRows;
   }
 
   function triggerFilter() {

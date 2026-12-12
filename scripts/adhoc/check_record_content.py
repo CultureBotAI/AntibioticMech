@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -48,6 +49,50 @@ def check_legacy_class(chrome, site):
     page.close()
 
 
+def check_partial_inline_class(chrome, site, states):
+    from playwright.sync_api import expect
+
+    counts = Counter(category for category, _ in states)
+    category = min((name for name in counts if counts[name] >= 3), key=counts.get)
+    page = chrome.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def damage_inline_rows(route):
+        response = route.fetch()
+        replacements = iter(['', ' data-vector="invalid"', ' data-vector="?--"'])
+        html, changed = re.subn(r' data-vector="[+?/-]+"', lambda _: next(replacements),
+                                response.text(), count=3)
+        assert changed == 3
+        route.fulfill(response=response, body=html)
+
+    page.route(f"**/class/{category}.html", damage_inline_rows)
+    page.route(f"**/class/{category}.json", lambda route: route.fulfill(status=503), times=1)
+    page.goto(urljoin(site, f"class/{category}.html"))
+    rows = page.locator("#tbl tbody tr")
+    expect(rows).to_have_count(counts[category])
+    for i in (0, 1):
+        expect(rows.nth(i)).to_contain_text("Content assessment unavailable")
+        expect(rows.nth(i).locator('[data-state]')).to_have_count(0)
+    expect(rows.nth(2).locator('[data-state="unassessed"]')).to_have_count(1)
+    name = rows.first.locator('a').inner_text()
+    page.locator("#q").fill(name)
+    expect(rows.get_by_role('link', name=name, exact=True)).to_be_visible()
+    expect(page.locator('#count')).to_contain_text('match')
+    page.get_by_role('button', name='Reset filters').click()
+    expect(page.locator('#count')).to_be_empty()
+    controls = page.get_by_role('group', name='Record content')
+    controls.get_by_label('Alternative names').select_option('present')
+    expect(page.get_by_role('button', name='Retry')).to_be_visible()
+    expect(rows).to_have_count(0)
+    page.get_by_role('button', name='Retry').click()
+    expected = sum(v[0] == '+' for (c, _), v in states.items() if c == category)
+    expect(page.locator('#count')).to_contain_text(f'{expected} of {counts[category]} match')
+    expect(rows).to_have_count(expected)
+    assert not errors, errors
+    page.close()
+
+
 def check_browser(site, states, screenshot_dir):
     from playwright.sync_api import expect, sync_playwright
 
@@ -64,6 +109,7 @@ def check_browser(site, states, screenshot_dir):
     with sync_playwright() as pw:
         chrome = pw.chromium.launch(channel="chrome")
         check_legacy_class(chrome, site)
+        check_partial_inline_class(chrome, site, states)
         for width in (1280, 390, 320):
             page = chrome.new_page(viewport={"width": width, "height": 844})
             errors = []
