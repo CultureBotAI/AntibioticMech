@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Compound tree · AntibioticMech{% endblock %}
 {% block head %}
-<!-- Shared Mech viewer from CultureBotAI/ProteinTraitsMech at 837b033a5b4e941263944fc7a6e529e8969546ca.
+<!-- Shared Mech viewer from CultureBotAI/ProteinTraitsMech at 9352c9602571c3e74a8eecfc0b5a45dbd8f11bc5.
 {% include "mech_tree/LICENSE-CODE" %}
 -->
 <style>{% include "mech_tree/mech-tree.css" %}</style>
@@ -30,6 +30,7 @@
     return catalogue.groups();
   }
   MechTree.mount(document.getElementById("catalogue-tree"), {
+    title: "Compound tree overview",
     groups, groupsPartitionRecords: true,
     records: (...args) => catalogue.records(...args), record: id => catalogue.record(id),
     relationshipsNote: "This tree shows catalogue classifications. Open the full record for its annotations and links.",

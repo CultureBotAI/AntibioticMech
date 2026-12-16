@@ -811,7 +811,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         "index.html", "browse.html", "chemical-map.html", "catalogue-tree.html", "404.html", *class_pages,
     ]
     if seq_map_rendered:
-        listed.insert(3, "sequence-map.html")
+        listed.insert(listed.index("chemical-map.html") + 1, "sequence-map.html")
     listed += [f"{path.parent.name}/{path.stem}.html" for path, _ in records] + activity_pages
     urls = "\n".join(f"  <url><loc>{SITE_BASE}{page}</loc></url>" for page in listed)
     (out_dir / "sitemap.xml").write_text(

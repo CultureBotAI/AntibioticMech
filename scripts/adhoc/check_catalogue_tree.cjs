@@ -25,6 +25,7 @@ async function check(browser, base, width, checkLocalFiles) {
     await page.goto(new URL("index.html", base).href);
     await page.getByRole("link", {name: "Explore the compound tree"}).click();
     await page.locator(".mt-chart-link").first().waitFor();
+    await page.getByRole("link", {name: "Compound tree overview", exact: true}).focus();
     const actual = await page.locator(".mt-category").evaluateAll(links => links.map(link => [
       link.hash.slice(1), Number(link.querySelector(".mt-count").textContent.replaceAll(",", "")),
     ]));
@@ -43,7 +44,7 @@ async function check(browser, base, width, checkLocalFiles) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const [nativeResponse] = await Promise.all([
       page.waitForResponse(response => response.url() === target && response.request().isNavigationRequest()),
-      page.waitForURL(target), full.click(),
+      page.waitForURL(url => url.href === target), full.click(),
     ]);
     assert.ok(nativeResponse.ok(), target);
     assert.ok((await page.locator("h1").textContent()).includes(row.label));
@@ -54,15 +55,32 @@ async function check(browser, base, width, checkLocalFiles) {
     await full.waitFor();
     assert.equal(await page.locator(".mt-primary-id").textContent(), row.id);
     assert.deepEqual(errors, []);
+    const [category, size] = [...counts].find(([, count]) => count > 50) || counts.entries().next().value;
+    const route = new URL("catalogue-tree.html#" + category + (size > 50 ? "&page=2" : ""), base);
+    await page.goto(route.href + "&record=missing");
+    await page.getByRole("link", {name: "Return to category"}).click();
+    await page.locator(".mt-record").first().waitFor();
+    assert.equal(page.url(), route.href);
     console.log(width + "px: " + records.length + " indexed records, " + counts.size
       + " category counts and " + row.id + " HTTP navigation verified."
       + (checkLocalFiles ? " All indexed files exist in the local build." : ""));
   } finally { await page.close(); }
 }
 async function main() {
-  const base = new URL(process.argv[2]);
+  const {parseArgs} = require("node:util");
+  const {values, positionals} = parseArgs({
+    options: {"local-files": {type: "boolean"}}, allowPositionals: true,
+  });
+  if (positionals.length !== 1) throw new Error("Pass one Pages directory or tree page URL.");
+  const base = new URL(positionals[0]);
+  if (base.pathname.endsWith(".html")) base.pathname = new URL(".", base).pathname;
   if (!base.pathname.endsWith("/")) base.pathname += "/";
-  const checkLocalFiles = process.argv.includes("--local-files");
+  base.search = "";
+  base.hash = "";
+  const checkLocalFiles = values["local-files"];
+  if (checkLocalFiles && !["localhost", "127.0.0.1", "[::1]"].includes(base.hostname)) {
+    throw new Error("--local-files requires the URL of the local preview.");
+  }
   const browser = await chromium.launch({channel: "chrome"});
   try { for (const width of [320, 1280]) await check(browser, base, width, checkLocalFiles); }
   finally { await browser.close(); }
