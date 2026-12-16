@@ -808,7 +808,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
     listed = [
-        "index.html", "browse.html", "catalogue-tree.html", "chemical-map.html", "404.html", *class_pages,
+        "index.html", "browse.html", "chemical-map.html", "catalogue-tree.html", "404.html", *class_pages,
     ]
     if seq_map_rendered:
         listed.insert(3, "sequence-map.html")
