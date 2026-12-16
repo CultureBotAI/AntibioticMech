@@ -5,6 +5,7 @@
 {% block title %}Browse — AntibioticMech{% endblock %}
 {% block content %}
 <h1>Browse</h1>
+{% if not root %}<p><a href="{{ root }}catalogue-tree.html">Explore the compound tree</a></p>{% endif %}
 <p class="lede">{{ stats.total }} compound records across {{ classes|length }} antimicrobial classes. <a href="browse-index.json" download="antibioticmech-browse-index.json">Download browse index (JSON)</a>.</p>
 
 <div class="page-with-sidebar">

@@ -718,6 +718,9 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
                                                content_counts=CONTENT.counts(row[10] for row in browse_rows)),
         encoding="utf-8",
     )
+    (out_dir / "catalogue-tree.html").write_text(
+        env.get_template("catalogue-tree.html").render(root="", stats=stats), encoding="utf-8"
+    )
     browse_rows.sort(key=lambda r: r[0])
     (out_dir / "browse-index.json").write_text(
         json.dumps(browse_rows, separators=(",", ":"), ensure_ascii=False),
@@ -804,7 +807,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     # path beginning with an underscore — a 404 rather than a visible error.
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    listed = ["index.html", "browse.html", "chemical-map.html", "404.html"] + class_pages
+    listed = ["index.html", "browse.html", "catalogue-tree.html", "chemical-map.html", "404.html"] + class_pages
     if seq_map_rendered:
         listed.insert(3, "sequence-map.html")
     listed += [f"{path.parent.name}/{path.stem}.html" for path, _ in records] + activity_pages
@@ -825,6 +828,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     # stale page forever and --check would have nothing to catch it with.
     written = {
         out_dir / "index.html", out_dir / "browse.html", out_dir / "browse-index.json",
+        out_dir / "catalogue-tree.html",
         out_dir / "chemical-map.html",
         out_dir / "chemical-map.js", out_dir / "data" / "chemical-structure-map.json",
         out_dir / "data" / "chemical-search.json",
