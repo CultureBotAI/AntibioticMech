@@ -54,13 +54,15 @@ async function check(browser, base, width, checkLocalFiles) {
     await page.reload();
     await full.waitFor();
     assert.equal(await page.locator(".mt-primary-id").textContent(), row.id);
-    assert.deepEqual(errors, []);
     const [category, size] = [...counts].find(([, count]) => count > 50) || counts.entries().next().value;
     const route = new URL("catalogue-tree.html#" + category + (size > 50 ? "&page=2" : ""), base);
-    await page.goto(route.href + "&record=missing");
+    await page.goto("about:blank");
+    const coldPage = await page.goto(route.href + "&record=missing");
+    assert.ok(coldPage?.ok(), "Expected a fresh tree document for the missing identifier.");
     await page.getByRole("link", {name: "Return to category"}).click();
     await page.locator(".mt-record").first().waitFor();
     assert.equal(page.url(), route.href);
+    assert.deepEqual(errors, []);
     console.log(width + "px: " + records.length + " indexed records, " + counts.size
       + " category counts and " + row.id + " HTTP navigation verified."
       + (checkLocalFiles ? " All indexed files exist in the local build." : ""));
