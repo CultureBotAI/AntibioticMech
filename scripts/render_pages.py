@@ -807,7 +807,9 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     # path beginning with an underscore — a 404 rather than a visible error.
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    listed = ["index.html", "browse.html", "catalogue-tree.html", "chemical-map.html", "404.html"] + class_pages
+    listed = [
+        "index.html", "browse.html", "catalogue-tree.html", "chemical-map.html", "404.html", *class_pages,
+    ]
     if seq_map_rendered:
         listed.insert(3, "sequence-map.html")
     listed += [f"{path.parent.name}/{path.stem}.html" for path, _ in records] + activity_pages
