@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Compound tree · AntibioticMech{% endblock %}
+{% block head %}
+<!-- Shared Mech viewer from CultureBotAI/ProteinTraitsMech at 9352c9602571c3e74a8eecfc0b5a45dbd8f11bc5.
+{% include "mech_tree/LICENSE-CODE" %}
+-->
+<style>{% include "mech_tree/mech-tree.css" %}</style>
+{% endblock %}
+{% block content %}
+<h1>Compound tree</h1>
+<p>Browse compounds by curation status and structural class. Compounds without a recorded structural class have a separate entry within each status.</p>
+<p><a href="browse.html">Browse the full catalogue</a></p>
+<div id="catalogue-tree"></div>
+<noscript><p>The interactive tree requires JavaScript. <a href="browse.html">Use the catalogue</a>.</p></noscript>
+<script>{% include "mech_tree/mech-tree.js" %}</script>
+<script>{% include "mech_tree/portable-adapter.js" %}</script>
+<script>
+(() => {
+  let catalogue;
+  async function groups() {
+    const response = await fetch("browse-index.json");
+    if (!response.ok) throw new Error("Could not read the catalogue");
+    const rows = await response.json();
+    catalogue = createPortableTree({title: "Compound tree", records: rows.map(row => ({
+        // The native browser stores label, slug and directory first; the identifier list starts with the canonical ID.
+        id: row[8].split(" ")[0], label: row[0], group: row[6].toLowerCase().replaceAll("_", " "),
+        categories: [row[4] === "—" ? "Unassigned structural class" : row[4]],
+        url: row[2] + "/" + row[1] + ".html",
+    }))});
+    return catalogue.groups();
+  }
+  MechTree.mount(document.getElementById("catalogue-tree"), {
+    title: "Compound tree overview",
+    groups, groupsPartitionRecords: true,
+    records: (...args) => catalogue.records(...args), record: id => catalogue.record(id),
+    relationshipsNote: "This tree shows catalogue classifications. Open the full record for its annotations and links.",
+  });
+})();
+</script>
+{% endblock %}
