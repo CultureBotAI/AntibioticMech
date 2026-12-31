@@ -106,10 +106,11 @@ def _link(value: str, kind: str) -> str:
     valid record through this path whichever way the caller writes it
     (CellStructureMech#296).
     """
-    value = value.strip()
-    if value.startswith(("http://", "https://")):
-        return value
-    return f"{REPO_URL}/{kind}/{value.lstrip('#')}"
+    number = value.removeprefix("#")
+    if number.isascii() and number.isdecimal():
+        return f"{REPO_URL}/{kind}/{number}"
+    # Keep every other input intact for the same check used by both history gates.
+    return value
 
 
 def build(args: argparse.Namespace, timestamp: str) -> tuple[dict, Path]:

@@ -170,6 +170,33 @@ def test_bare_issue_numbers_become_uris(given, expected):
     assert _link(given, "issues") == expected
 
 
+@pytest.mark.parametrize("option,field,value", [
+    ("--issue", "issues", "HTTPS://:443/205"),
+    ("--pr", "prs", "hTtP://:80/298"),
+    ("--issue", "issues", "##205"),
+    ("--pr", "prs", "298x"),
+])
+def test_writer_does_not_disguise_invalid_links_as_numbers(tmp_path, capsys, option, field, value):
+    errors = history_link_errors({"links": {field: [value]}})
+    assert len(errors) == 1
+    with pytest.raises(SystemExit, match="failed validation"):
+        main(BASE + ["--history-root", str(tmp_path), option, value])
+    assert errors[0] in capsys.readouterr().err
+    assert not list(tmp_path.rglob("*.yaml"))
+
+
+def test_writer_preserves_mixed_case_links_and_expands_only_numbers(tmp_path):
+    issue = "HTTPS://ExAmPlE.org/Issues/205"
+    pr = "hTtP://Example.ORG/Pull/298"
+    record, path = _run(tmp_path, "--issue", issue, "--pr", pr, "--issue", "205", "--pr", "#298")
+    assert record["links"] == {
+        "issues": [issue, _link("205", "issues")],
+        "prs": [pr, _link("298", "pull")],
+    }
+    assert record["links"]["prs"][1].endswith("/pull/298")
+    assert not history_validation_errors(path)
+
+
 def test_bare_history_links_fail_explicit_uri_validation():
     instance = {"links": {"issues": ["423"], "prs": ["#529"]}}
 
