@@ -321,7 +321,7 @@ checks:
   summary: Catalog inspected before protein web follow-up.
   target_ids:
   - CHEBI:3393
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/197-imodulondb-datasets.txt
   exit_code: 0
   expected_exit_code: 0
@@ -334,7 +334,7 @@ checks:
   summary: No gene or component hit; no negative inference.
   target_ids:
   - CHEBI:3393
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism p_aeruginosa --dataset precise364 --query
     PvrR > /private/tmp/am-review-session/197-imodulondb-pvrr.txt
   exit_code: 0
@@ -348,7 +348,7 @@ checks:
   summary: No gene or component hit; no negative inference.
   target_ids:
   - CHEBI:3393
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism a_baumannii --dataset precise139 --query
     AbuO > /private/tmp/am-review-session/197-imodulondb-abuo.txt
   exit_code: 0
@@ -362,7 +362,7 @@ checks:
   summary: One E.coli gene hit,no component hit;context only.
   target_ids:
   - CHEBI:3393
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query penicillin
     > /private/tmp/am-review-session/197-imodulondb-pbp.txt
   exit_code: 0

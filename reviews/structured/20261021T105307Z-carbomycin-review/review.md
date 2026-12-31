@@ -330,7 +330,7 @@ checks:
     four source species is covered.
   target_ids:
   - antibioticmech:aro-27630f7c54
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/198-imodulondb-datasets.txt
   exit_code: 0
   expected_exit_code: 0
