@@ -133,7 +133,7 @@ Preserve the hydrate boundary in maintained synonym mapping.
 | gyrase | PMID:1329626; DOI:10.1128/AAC.36.8.1708;147-core.json; complete indexed abstract | partial | Q-35 activity and supercoiling assays for S. aureus, E. coli and P. aeruginosa support the native drug-level definition. Full Methods and material stereochemistry were not retrieved, so these results do not prove isolated R-balofloxacin activity. |
 | staphylococci | PMID:7492097; DOI:10.1128/AAC.39.7.1522;147-core.json; complete indexed abstract | partial | The selected resistant-staphylococcal strains and gyrA context support a bounded bactericidal comparison. These results do not imply universal susceptibility or an enantiomer-specific target interaction. |
 | lamb-primary | PMID:24412198; DOI:10.1016/j.jprot.2013.12.024;147-lamb.pdf; Methods2.1/2.5, Results3.2/3.3/3.6, Table2 | partial | E. coli BW25113 deletion experiments show improved growth of the lamB mutant under balofloxacin. The BLFX reagent is identified by supplier, without form or stereochemistry. Direct accumulation measurements use chlortetracycline, not balofloxacin. The study supports a drug-context reduced-permeability interpretation but does not directly measure BLFX influx or establish a clinical resistance breakpoint. |
-| aro-cache | ARO:3004126; 147-aro-lamb-stanza.txt;original cache /Users/marcin/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo | context_only | The cached ontology describes LamB absence/downregulation as resistance-associated and lists three publication leads. Its ancestry includes a gene-conferring-resistance-via-absence concept. The native reduced-permeability type is database-scoped; ordinary LamB presence should not be rewritten as the causal resistant state. |
+| aro-cache | ARO:3004126; 147-aro-lamb-stanza.txt;original cache $HOME/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo | context_only | The cached ontology describes LamB absence/downregulation as resistance-associated and lists three publication leads. Its ancestry includes a gene-conferring-resistance-via-absence concept. The native reduced-permeability type is database-scoped; ordinary LamB presence should not be rewritten as the causal resistant state. |
 | leads | Nine adopted publication records and one supplemental pharmacokinetic source; 147-core.json;147-lamb-core.json;147-lead-dispositions.json | context_only | Eight adopted records have complete indexed abstracts; the liver-injury bibliography has metadata only. All were inspected. The tetracycline LamB study is drug-distinct; the prophage-sequence study is not balofloxacin evidence. Hybrid/derivative activity remains distinct from the parent. The extra pharmacokinetic abstract explicitly concerns dihydrate. |
 | owners | Source extraction and seeding owners; data/raw/chebi_antimicrobials.tsv;data/raw/aro_antibiotics.tsv;data/raw/aro_resistance_edges.tsv;scripts/seed_from_sources.py SYNONYM_TYPE/build_concepts | context_only | The ChEBI row supplies the R graph and hydrate SYNONYM; SYNONYM is emitted as EXACT_SYNONYM. The ARO row supplies generic-drug xrefs and definition. Current OLS calls the hydrate name a related synonym. Fixing only generated YAML would not correct these maintained inputs. |
 | adapter | Native iModulonDB; 147-imodulondb-datasets.txt;147-imodulondb-gyra.txt;147-imodulondb-lamb.txt | context_only | Catalog and exact gene-context searches returned gyrase-related genes and lamB, with zero matching iModulons. No summary call applies and no expression association is used as target proof. |
@@ -320,7 +320,7 @@ checks:
   summary: Exit 0; native catalog read before web source research.
   target_ids:
   - CHEBI:34553
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets
   exit_code: 0
   expected_exit_code: 0
@@ -333,7 +333,7 @@ checks:
   summary: Exit 0; gene context and zero iModulons.
   target_ids:
   - CHEBI:34553
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query gyrA
   exit_code: 0
   expected_exit_code: 0
@@ -346,7 +346,7 @@ checks:
   summary: Exit 0; b4036 lamB and zero iModulons.
   target_ids:
   - CHEBI:34553
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query lamB
   exit_code: 0
   expected_exit_code: 0
@@ -564,7 +564,7 @@ evidence:
 - evidence_id: aro-cache
   kind: database
   reference: ARO:3004126
-  locator: 147-aro-lamb-stanza.txt;original cache /Users/marcin/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo
+  locator: 147-aro-lamb-stanza.txt;original cache $HOME/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo
   accessed_at: '2026-10-21T09:45:52Z'
   support: context_only
   summary: The cached ontology describes LamB absence/downregulation as resistance-associated
