@@ -355,7 +355,7 @@ checks:
   - antibioticmech:aro-6407ce57f1
 - check_id: adapter-catalog
   name: Structured source catalog
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/496-imodulon-datasets.json
     2> /private/tmp/am-review-session/496-imodulon-datasets.err
   status: passed
@@ -367,7 +367,7 @@ checks:
   - antibioticmech:aro-6407ce57f1
 - check_id: adapter-rrsB
   name: Structured rrsB query
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query rrsB
     > /private/tmp/am-review-session/496-imodulon-rrsB.json 2> /private/tmp/am-review-session/496-imodulon-rrsB.err
   status: passed
@@ -380,7 +380,7 @@ checks:
   - antibioticmech:aro-6407ce57f1
 - check_id: adapter-mexC
   name: Structured mexC query
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism p_aeruginosa --dataset precise364 --query
     mexC > /private/tmp/am-review-session/496-imodulon-mexC.json 2> /private/tmp/am-review-session/496-imodulon-mexC.err
   status: passed
