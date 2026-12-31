@@ -326,7 +326,7 @@ checks:
   - CHEBI:35720
   evidence_ids:
   - adapter
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets; exact search commands in 398400-adapter-results.json
   exit_code: 0
   expected_exit_code: 0
