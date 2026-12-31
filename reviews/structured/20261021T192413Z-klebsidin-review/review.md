@@ -303,7 +303,7 @@ checks:
   status: passed
   required: false
   summary: Actual exit0; annotation context does not establish drug action or susceptibility.
-  command: /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets
   exit_code: 0
   expected_exit_code: 0
@@ -314,7 +314,7 @@ checks:
   status: passed
   required: false
   summary: Actual exit0; annotation context does not establish drug action or susceptibility.
-  command: /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query rpoB
   exit_code: 0
   expected_exit_code: 0
@@ -325,7 +325,7 @@ checks:
   status: passed
   required: false
   summary: Actual exit0; annotation context does not establish drug action or susceptibility.
-  command: /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query rpoC
   exit_code: 0
   expected_exit_code: 0
