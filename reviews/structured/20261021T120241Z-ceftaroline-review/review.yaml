@@ -170,7 +170,7 @@ checks:
   summary: Exit 0.
   target_ids:
   - CHEBI:70729
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/253-imodulondb-datasets.txt
   exit_code: 0
   expected_exit_code: 0
@@ -183,7 +183,7 @@ checks:
   summary: Exit 0; two gene hits with different products and no components.
   target_ids:
   - CHEBI:70729
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism s_aureus --dataset staph_precise108
     --query mecA > /private/tmp/am-review-session/253-imodulondb-mecA.txt
   exit_code: 0
@@ -197,7 +197,7 @@ checks:
   summary: Exit 0; one ftsI gene and no components.
   target_ids:
   - CHEBI:70729
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query ftsI
     > /private/tmp/am-review-session/253-imodulondb-ftsI.txt
   exit_code: 0
