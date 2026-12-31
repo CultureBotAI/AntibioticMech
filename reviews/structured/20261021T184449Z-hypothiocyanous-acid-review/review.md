@@ -301,7 +301,7 @@ checks:
   - CHEBI:133907
 - check_id: adapter-0
   name: Structured bacterial protein discovery
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query gapA
     > /private/tmp/am-review-session/544-adapter-e_coli-gapA.txt 2>&1
   status: passed
@@ -314,7 +314,7 @@ checks:
   - CHEBI:133907
 - check_id: adapter-1
   name: Structured bacterial protein discovery
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query trxB
     > /private/tmp/am-review-session/544-adapter-e_coli-trxB.txt 2>&1
   status: passed
@@ -327,7 +327,7 @@ checks:
   - CHEBI:133907
 - check_id: adapter-2
   name: Structured bacterial protein discovery
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism p_aeruginosa --dataset precise364 --query
     gor > /private/tmp/am-review-session/544-adapter-p_aeruginosa-gor.txt 2>&1
   status: passed

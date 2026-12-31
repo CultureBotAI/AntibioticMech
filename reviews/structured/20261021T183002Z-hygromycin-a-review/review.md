@@ -325,7 +325,7 @@ checks:
     component summarization resolved the returned dataset-local hit.
   target_ids:
   - CHEBI:69414
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets
   exit_code: 0
   expected_exit_code: 0
@@ -338,7 +338,7 @@ checks:
     component summarization resolved the returned dataset-local hit.
   target_ids:
   - CHEBI:69414
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism b_subtilis --dataset modulome --query
     vmlR
   exit_code: 0
@@ -352,7 +352,7 @@ checks:
     component summarization resolved the returned dataset-local hit.
   target_ids:
   - CHEBI:69414
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query ribosome
   exit_code: 0
   expected_exit_code: 0
@@ -365,7 +365,7 @@ checks:
     component summarization resolved the returned dataset-local hit.
   target_ids:
   - CHEBI:69414
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 summarize --organism e_coli --dataset precise1k --k 1
     --limit 10
   exit_code: 0
