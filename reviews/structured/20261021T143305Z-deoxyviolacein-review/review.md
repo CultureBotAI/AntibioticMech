@@ -91,7 +91,7 @@ The source mint and four SEEDED/reseeded events reconcile. All seven adopted lea
 
 ### F1: The indole SMILES omits its required pyrrolic hydrogen
 
-major / open / confirmed; issue key: deoxyviolacein-indole-smiles-missing-pyrrolic-hydrogen.
+blocker / open / confirmed; issue key: deoxyviolacein-indole-smiles-missing-pyrrolic-hydrogen.
 
 The native ChEBI-derived aromatic n fails kekulization. A scratch-only [nH] correction reproduces the stored full InChI/key, formula, charge and E geometry, independently matching valid ChEBI molfile, PubChem and KEGG encodings. Repair the maintained source string while preserving the supported exact structure.
 
@@ -647,7 +647,7 @@ findings:
 - finding_id: F1
   issue_key: deoxyviolacein-indole-smiles-missing-pyrrolic-hydrogen
   category: identity
-  severity: major
+  severity: blocker
   status: open
   certainty: confirmed
   title: The indole SMILES omits its required pyrrolic hydrogen
