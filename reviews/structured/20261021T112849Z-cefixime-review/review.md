@@ -318,7 +318,7 @@ checks:
     retried successfully with network access.
   target_ids:
   - CHEBI:472657
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/225-imodulondb-datasets.txt
   exit_code: 2
   expected_exit_code: 0
@@ -332,7 +332,7 @@ checks:
     web research.
   target_ids:
   - CHEBI:472657
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/225-imodulondb-datasets.txt
   exit_code: 0
   expected_exit_code: 0
@@ -345,7 +345,7 @@ checks:
   summary: Found e_coli/modulome/b0084, with no component hits.
   target_ids:
   - CHEBI:472657
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query ftsI
     > /private/tmp/am-review-session/225-imodulondb-ftsi.txt
   exit_code: 0
@@ -360,7 +360,7 @@ checks:
     PDC-3/PDC-5 evidence.
   target_ids:
   - CHEBI:472657
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism p_aeruginosa --dataset precise364 --query
     ampC > /private/tmp/am-review-session/225-imodulondb-ampc.txt
   exit_code: 0
@@ -374,7 +374,7 @@ checks:
   summary: No hit; not negative biological evidence.
   target_ids:
   - CHEBI:472657
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query CTX-M
     > /private/tmp/am-review-session/225-imodulondb-ctxm.txt
   exit_code: 0
