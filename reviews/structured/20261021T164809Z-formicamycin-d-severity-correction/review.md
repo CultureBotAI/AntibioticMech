@@ -134,10 +134,10 @@ source:
     sha256: 452a19ab688276747b7c4308523a14d4d99c1c39ef6909ae8a90b85b7a9b3e9b
     role: context
   - path: reviews/structured/20261021T164032Z-formicamycin-d-review/review.md
-    sha256: 475014f2b5983f8f2bff44f0bc78d0e84d74b3231af43cd456094585fa67d65f
+    sha256: 338e76720ca9889d903651e65aa7f794e8cb231a964d62cd6f558069848f4815
     role: context
   - path: reviews/structured/20261021T164032Z-formicamycin-d-review/review.yaml
-    sha256: 59a364295b093d82b6e05e574a5b9aac8a9650241ffa747cc084ce3f2649b310
+    sha256: 81cb81ecf12c5853618d3025f643bae6f3f48a705859129f2fb3506458b79cfb
     role: context
   - path: schema/record_review.yaml
     sha256: 229baf9b69118a1fe318e4c31085c0820e4e3d1365e7b04d6ace451b7c35f9bb
@@ -235,7 +235,7 @@ evidence:
     constitutional regioisomer is encoded, yet its severity and native_severity say
     major. This observation uses that established conclusion for normalization without
     rereading or expanding its scientific scope.
-  snapshot_sha256: 59a364295b093d82b6e05e574a5b9aac8a9650241ffa747cc084ce3f2649b310
+  snapshot_sha256: 81cb81ecf12c5853618d3025f643bae6f3f48a705859129f2fb3506458b79cfb
 - evidence_id: rubric
   kind: record_content
   reference: docs/record-reviews.md; .claude/skills/review-yaml-record/SKILL.md
