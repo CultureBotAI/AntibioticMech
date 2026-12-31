@@ -107,7 +107,7 @@ No findings recorded within this review's declared scope.
 | Evidence | Reference / locator | Support | Observation |
 | --- | --- | --- | --- |
 | native | data/antibiotics/antibacterial/cellocidin.yaml; Entire YAML | supports | Read all identity/status/grounding fields, definition, nine synonyms, three parents, two roles, structure and masses, four chemical cross-references, documentary reference, source concept and four history events. |
-| owners | data/raw/chebi_antimicrobials.tsv; scripts/extract_source_inventory.py; scripts/seed_from_sources.py; ChEBI row 9464 and source extraction/seed ownership | supports | The source row supplies the full graph and four PMID leads. Initial 13 input hashes remain unchanged; no curator-owned scientific assertions or source overrides were discovered in the ignored-inclusive bounded search. |
+| owners | data/raw/chebi_antimicrobials.tsv; scripts/extract_source_inventory.py; scripts/seed_from_sources.py; ChEBI row 946 and source extraction/seed ownership | supports | The source row supplies the full graph and four PMID leads. Initial 13 input hashes remain unchanged; no curator-owned scientific assertions or source overrides were discovered in the ignored-inclusive bounded search. |
 | chemistry | Independent RDKit 2026.03.5 native comparison; 268-chemistry.json | supports | SMILES and InChI independently reproduce JBTGHKUTYAMZEZ-UHFFFAOYSA-N, C4H4N2O2, one neutral component, no stereocentres, masses and source mint. |
 | chebi | https://www.ebi.ac.uk/chebi/CHEBI:51763; Current OLS complete identity and annotations | supports | Current ChEBI agrees with the native complete graph, producer wording, names and roles. |
 | pubchem | https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/543-21-5/property/InChI,InChIKey,MolecularFormula,SMILES,IUPACName/JSON; CAS lookup; CID 10971 | supports | CAS resolution yields the exact native structure. Independent parsing of both PubChem and ChEBI SMILES/InChI confirms the full key; CAS Registry itself was not accessed. |
@@ -403,7 +403,7 @@ evidence:
   kind: record_content
   reference: data/raw/chebi_antimicrobials.tsv; scripts/extract_source_inventory.py;
     scripts/seed_from_sources.py
-  locator: ChEBI row 9464 and source extraction/seed ownership
+  locator: ChEBI row 946 and source extraction/seed ownership
   accessed_at: '2026-10-21T12:21:17Z'
   support: supports
   summary: The source row supplies the full graph and four PMID leads. Initial 13
