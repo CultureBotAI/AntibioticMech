@@ -79,7 +79,7 @@ All 14 captured input hashes remain unchanged, including the initial thirteen. F
 
 ### F1: SMILES omits the indole N–H
 
-major / open / confirmed; issue key: etrasimod-invalid-indole-smiles.
+blocker / open / confirmed; issue key: etrasimod-invalid-indole-smiles.
 
 Repair the maintained structure source or supported extraction override so the generated SMILES represents [nH]. The stored/current ChEBI string fails parsing; the valid InChI, molfile and original drawing consistently specify N–H.
 
@@ -592,7 +592,7 @@ findings:
 - finding_id: F1
   issue_key: etrasimod-invalid-indole-smiles
   category: identity
-  severity: major
+  severity: blocker
   status: open
   certainty: confirmed
   title: SMILES omits the indole N–H
