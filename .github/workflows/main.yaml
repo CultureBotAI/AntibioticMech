@@ -10,6 +10,7 @@ on:  # yamllint disable-line rule:truthy
 
 permissions:
   contents: read
+  actions: read
 
 # New PR commits may supersede older PR runs; preserve every queue verdict.
 concurrency:
@@ -29,6 +30,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Check for successful merge group QC
+        id: reuse
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/reuse_merge_group.py
+
+      # Keep the main-branch uv cache warm, including the chemical-map extra.
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
@@ -42,12 +52,14 @@ jobs:
       # raw-data provenance, tests, closed-schema validation, corpus
       # reproduction, generated site, and the corpus report.
       - name: Validate structured review contract
+        if: steps.reuse.outcome != 'success' || steps.reuse.outputs.reused != 'true'
         run: |
           test -n "$RECORD_REVIEW_BASE"
           git cat-file -e "$RECORD_REVIEW_BASE^{commit}"
           uv run pytest -q tests/test_record_review_contract.py
 
       - name: Run the authoritative quality gate
+        if: steps.reuse.outcome != 'success' || steps.reuse.outputs.reused != 'true'
         run: uv run --extra chemical-map python scripts/run_qc.py
 
       - name: Upload validation failures
