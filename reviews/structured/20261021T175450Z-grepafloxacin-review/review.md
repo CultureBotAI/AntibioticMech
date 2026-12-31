@@ -334,7 +334,7 @@ checks:
   expected_exit_code: 0
 - check_id: adapter-datasets
   name: Structured iModulonDB discovery
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets
   status: passed
   required: false
@@ -346,7 +346,7 @@ checks:
   - CHEBI:5543
 - check_id: adapter-gyrA
   name: Structured iModulonDB discovery
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query gyrA
   status: passed
   required: false
@@ -358,7 +358,7 @@ checks:
   - CHEBI:5543
 - check_id: adapter-parC
   name: Structured iModulonDB discovery
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query parC
   status: passed
   required: false
