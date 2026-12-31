@@ -390,17 +390,17 @@ checks:
     execution; no component summaries were applicable.
   target_ids:
   - CHEBI:3479
-  command: 'env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: 'env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets
 
-    env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+    env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query penicillin
 
-    env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+    env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism s_aureus --dataset staph_precise108
     --query penicillin
 
-    env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+    env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query peptidoglycan'
   exit_code: 0
   expected_exit_code: 0

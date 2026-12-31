@@ -331,7 +331,7 @@ checks:
   summary: Catalog inspected before protein follow-up.
   target_ids:
   - CHEBI:124991
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/208-imodulondb-datasets.txt
   exit_code: 0
   expected_exit_code: 0
@@ -344,7 +344,7 @@ checks:
   summary: Gene annotation hit; no iModulon component hit.
   target_ids:
   - CHEBI:124991
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query AcrB
     > /private/tmp/am-review-session/208-imodulondb-acrb.txt
   exit_code: 0
@@ -358,7 +358,7 @@ checks:
   summary: Gene annotation hit; no iModulon component hit.
   target_ids:
   - CHEBI:124991
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism m_tuberculosis --dataset modulome --query
     blaC > /private/tmp/am-review-session/208-imodulondb-blac.txt
   exit_code: 0
@@ -372,7 +372,7 @@ checks:
   summary: Gene annotation hit; no iModulon component hit.
   target_ids:
   - CHEBI:124991
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism p_aeruginosa --dataset precise364 --query
     ampC > /private/tmp/am-review-session/208-imodulondb-ampc.txt
   exit_code: 0
@@ -386,7 +386,7 @@ checks:
   summary: Gene annotation hit; no iModulon component hit.
   target_ids:
   - CHEBI:124991
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query penicillin
     > /private/tmp/am-review-session/208-imodulondb-pbp.txt
   exit_code: 0
