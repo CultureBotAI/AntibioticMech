@@ -352,7 +352,7 @@ checks:
   - CHEBI:156451
 - check_id: adapter-datasets
   name: Structured public dataset discovery
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/536-adapter-datasets.txt
     2>&1
   status: passed
@@ -364,7 +364,7 @@ checks:
   - CHEBI:156451
 - check_id: adapter-first
   name: Initial RelA structured lookup
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1 --query relA
     > /private/tmp/am-review-session/536-adapter-relA.txt 2>&1
   status: failed
@@ -377,7 +377,7 @@ checks:
   - CHEBI:156451
 - check_id: adapter-relA
   name: Catalogue-key RelA structured lookup
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query relA
     > /private/tmp/am-review-session/536-adapter-relA-modulome.txt 2>&1
   status: failed
