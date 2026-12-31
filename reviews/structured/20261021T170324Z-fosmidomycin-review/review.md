@@ -336,7 +336,7 @@ checks:
   - CHEBI:443725
 - check_id: adapter-catalog
   name: Structured source catalog
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/475-imodulon-datasets.json
     2> /private/tmp/am-review-session/475-imodulon-datasets.err
   status: passed
@@ -348,7 +348,7 @@ checks:
   - CHEBI:443725
 - check_id: adapter-search
   name: Structured dxr source search
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query dxr
     > /private/tmp/am-review-session/475-imodulon-search.json 2> /private/tmp/am-review-session/475-imodulon-search.err
   status: passed

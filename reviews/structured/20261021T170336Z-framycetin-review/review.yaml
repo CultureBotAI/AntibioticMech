@@ -175,7 +175,7 @@ checks:
   - CHEBI:7508
 - check_id: adapter-catalog
   name: Structured source catalog
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/476-imodulon-datasets.json
     2> /private/tmp/am-review-session/476-imodulon-datasets.err
   status: passed
@@ -188,7 +188,7 @@ checks:
   - CHEBI:7508
 - check_id: adapter-acrD
   name: Structured acrD search
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query acrD
     > /private/tmp/am-review-session/476-imodulon-acrD.json 2> /private/tmp/am-review-session/476-imodulon-acrD.err
   status: passed
@@ -200,7 +200,7 @@ checks:
   - CHEBI:7508
 - check_id: adapter-rrsB
   name: Structured rrsB search
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset precise1k --query rrsB
     > /private/tmp/am-review-session/476-imodulon-rrsB.json 2> /private/tmp/am-review-session/476-imodulon-rrsB.err
   status: passed
@@ -212,7 +212,7 @@ checks:
   - CHEBI:7508
 - check_id: adapter-PmpM
   name: Structured PmpM search
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism p_aeruginosa --dataset precise364 --query
     PmpM > /private/tmp/am-review-session/476-imodulon-PmpM.json 2> /private/tmp/am-review-session/476-imodulon-PmpM.err
   status: passed
