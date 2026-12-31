@@ -186,6 +186,30 @@ def test_history_link_validation_rejects_whitespace_in_urls():
     ]
 
 
+@pytest.mark.parametrize("option, value", [
+    ("--issue", "https://:443/205"),
+    ("--pr", "http://:80/298"),
+    ("--url", "https://:443/info"),
+])
+def test_writer_rejects_port_without_hostname(tmp_path, option, value):
+    with pytest.raises(SystemExit, match="failed validation"):
+        main(BASE + ["--history-root", str(tmp_path), option, value])
+    assert not list(tmp_path.rglob("*.yaml"))
+
+
+@pytest.mark.parametrize("gate", ["validate_history_links.py", "validate_history.py"])
+def test_history_gates_reject_port_without_hostname(tmp_path, gate):
+    record, path = _run(tmp_path, "--issue", "205")
+    record["links"]["issues"][0] = "https://:443/205"
+    path.write_text(yaml.safe_dump(record), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / gate), str(path)],
+        cwd=REPO_ROOT, capture_output=True, text=True,
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "links.issues[0]" in result.stderr
+
+
 def test_general_history_urls_accept_non_http_absolute_uris():
     assert history_link_errors({"links": {"urls": ["doi:10.1000/example"]}}) == []
 

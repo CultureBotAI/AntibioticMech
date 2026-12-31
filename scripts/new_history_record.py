@@ -205,7 +205,7 @@ def history_link_errors(instance: object) -> list[str]:
                 invalid = (
                     parsed is None
                     or parsed.scheme not in {"http", "https"}
-                    or not parsed.netloc
+                    or not parsed.hostname
                     or has_whitespace
                 )
                 requirement = "an absolute HTTP(S) URL"
@@ -213,7 +213,7 @@ def history_link_errors(instance: object) -> list[str]:
                 invalid = (
                     parsed is None
                     or not parsed.scheme
-                    or (parsed.scheme in {"http", "https"} and not parsed.netloc)
+                    or (parsed.scheme in {"http", "https"} and not parsed.hostname)
                     or has_whitespace
                 )
                 requirement = "an absolute URI"
