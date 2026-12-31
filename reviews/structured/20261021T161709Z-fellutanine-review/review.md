@@ -106,7 +106,7 @@ Invalid text is traceable to the adopted ChEBI row and unchanged current upstrea
 
 ### F1: Both indole nitrogens omit [nH], making the SMILES invalid
 
-major / open / confirmed; issue key: chebi-70168-invalid-smiles-two-missing-indole-hydrogens.
+blocker / open / confirmed; issue key: chebi-70168-invalid-smiles-two-missing-indole-hydrogens.
 
 The source-derived SMILES contains two bare aromatic indole n atoms and fails kekulization. Valid native InChI, current ChEBI molfile and PubChem agree on the neutral meso structure. A scratch-only two-[nH] repair reproduces the same key, formula and configured centers. Current ChEBI JSON still contains the defect, so unchanged source refresh is insufficient.
 
@@ -740,7 +740,7 @@ findings:
 - finding_id: F1
   issue_key: chebi-70168-invalid-smiles-two-missing-indole-hydrogens
   category: consistency
-  severity: major
+  severity: blocker
   status: open
   certainty: confirmed
   title: Both indole nitrogens omit [nH], making the SMILES invalid
