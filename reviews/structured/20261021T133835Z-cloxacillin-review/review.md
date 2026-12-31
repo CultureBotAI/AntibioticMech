@@ -386,7 +386,7 @@ checks:
   name: Initial structured mdtE query
   status: failed
   required: false
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query mdtE
     > /private/tmp/am-review-session/315-adapter-mdtE.txt
   exit_code: 2
@@ -400,7 +400,7 @@ checks:
   name: Structured mdtE retry
   status: passed
   required: false
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query mdtE
     > /private/tmp/am-review-session/315-adapter-mdtE.txt
   exit_code: 0
@@ -414,7 +414,7 @@ checks:
   name: Structured PBP context
   status: passed
   required: false
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism e_coli --dataset modulome --query 'penicillin-binding'
     > /private/tmp/am-review-session/315-adapter-pbp.txt
   exit_code: 0
