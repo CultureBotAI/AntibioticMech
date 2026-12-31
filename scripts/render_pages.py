@@ -57,6 +57,7 @@ CHEMICAL_MAP_ARTIFACT = REPO_ROOT / "data" / "embeddings" / "chemical-structure-
 # had to be threaded through four separate enumerations by hand.
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from activity_pages import render_activity_pages  # noqa: E402
+from mechanism_graph import graph_svg  # noqa: E402
 from seed_from_sources import CLASS_DIRS, class_parents, rollup_by_class  # noqa: E402
 
 from antibioticmech.activity_collections import load_record  # noqa: E402
@@ -458,6 +459,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         lstrip_blocks=True,
     )
 
+    env.filters["graph_svg"] = graph_svg
     env.globals.update(content=CONTENT, content_profile=CONTENT_PROFILE)
 
     # A CURIE referenced by another record (parent_compounds, xrefs,

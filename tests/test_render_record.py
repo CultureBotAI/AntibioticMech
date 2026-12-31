@@ -1,13 +1,49 @@
 from __future__ import annotations
 
+import json
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import render_pages  # noqa: E402
 from render_pages import TEMPLATES_DIR  # noqa: E402
+
+
+def test_record_build_renders_directed_graph_and_evidence_tables(tmp_path, monkeypatch):
+    path = render_pages.CORPUS_DIR / "antibacterial/widget.yaml"
+    record = {
+        "identifier": "antibioticmech:widget",
+        "label": "Widget",
+        "antimicrobial_class": "ANTIBACTERIAL",
+        "causal_graphs": [{
+            "graph_id": "example",
+            "nodes": [{"node_id": "a", "label": "Source"}, {"node_id": "b", "label": "Target"}],
+            "edges": [{
+                "subject": "a", "predicate": "activates", "object": "b",
+                "evidence": [{"reference": "DOI:10.1000/widget"}],
+            }],
+        }],
+    }
+    # Only the corpus-wide map check needs a substitute for a one-record build.
+    chemical_map = json.loads(render_pages.CHEMICAL_MAP_ARTIFACT.read_text(encoding="utf-8"))
+    monkeypatch.setattr(render_pages, "load_chemical_map", lambda ids: chemical_map)
+    render_pages.build(tmp_path, records=[(path, record)])
+    html = (tmp_path / "antibacterial/widget.html").read_text(encoding="utf-8")
+
+    nodes = html.split("<caption>Nodes — example</caption>")[1].split("</table>")[0]
+    edges = html.split("<caption>Edges — example</caption>")[1].split("</table>")[0]
+    assert "Source" in nodes and "Target" in nodes
+    assert "activates" in edges and "DOI:10.1000/widget" in edges
+    assert '<figure class="mechanism-diagram"' in html
+    figure = html.split('<figure class="mechanism-diagram"', 1)[1].split("</figure>", 1)[0]
+    svg = ET.fromstring(figure[figure.index("<svg "):figure.index("</svg>") + 6])
+    edge = svg.find(".//{*}g[@data-subject='a'][@data-object='b']")
+    assert edge is not None
+    assert edge.find("{*}path").get("marker-end") == f"url(#{svg.find('.//{*}marker').get('id')})"
 
 
 def test_record_page_renders_source_concept_evidence():

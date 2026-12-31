@@ -310,6 +310,9 @@ or death.</p>
 <h3>{{ cg.title or cg.graph_id }}{% if cg.scope_status %} <span class="pill{{ ' warn' if cg.scope_status != 'MECHANISTIC' else '' }}">{{ cg.scope_status }}</span>{% endif %}</h3>
 {% if cg.description %}<p>{{ cg.description }}</p>{% endif %}
 {% if cg.scope_notes %}<p class="meta">{{ cg.scope_notes }}</p>{% endif %}
+{% if 'graph_svg' is filter and (cg.nodes or cg.edges) %}
+{{ cg | graph_svg(loop.index) }}
+{% endif %}
 {% if cg.nodes %}
 {% call scroll_table("Nodes: " ~ cg.graph_id) %}
 <table>
