@@ -126,7 +126,7 @@ Add a source-backed per-compound antifungal classification adjudication and rege
 | producer | PMID:7662298; DOI:10.1007/BF01570006;168-extra-core.json complete abstract | supports | The original fermentation paper describes production of7(S)-brefeldin A by Eupenicillium brefeldianum ATCC58665. It supports the source-definition producer context at abstract depth; no raw fermentation/strain archive was independently inspected. |
 | early-identity | PMID:13541371; DOI:10.1038/1811072a0;168-decumbin.html;publisher abstract | partial | The original decumbin report describes a Penicillium metabolite and C16H24O4 dihydroxy unsaturated lactone. It supports early compound provenance but does not itself establish every stereocenter or the complete modern synonym relationship. |
 | leads | All six adopted/native/class PMID records; 168-core.json;168-lead-dispositions.json | context_only | All six resolved and abstracts/source summaries were inspected. Two old records lacked Europe PMC abstracts but their publisher summaries were accessible. Three broader macrolide-parent leads concern other drugs/class reviews and cannot supply an exact brefeldin ribosome mechanism. |
-| aro-cache | External ARO cache; /Users/marcin/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo;168-aro-cache-hash.json;168-aro-stanzas.txt | context_only | Relevant compound and parent stanzas inspected after cache hashing; cache rechecked unchanged. |
+| aro-cache | External ARO cache; $HOME/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo;168-aro-cache-hash.json;168-aro-stanzas.txt | context_only | Relevant compound and parent stanzas inspected after cache hashing; cache rechecked unchanged. |
 | adapter | Native iModulonDB catalog; 168-imodulondb-datasets.txt | context_only | Initial network-resolution failure exit2 was followed by a successful retry before open-ended protein follow-up. No Candida or matching eukaryotic system was covered, so no gene search or module summary applied. Absence is not negative evidence. |
 | validation | Focused native schema and strict gates; 168-strict.tsv | supports | Both documented focused checks and supplemental chemistry/source assertions pass. Generic classifier consistency does not establish scientific classification correctness. |
 
@@ -319,7 +319,7 @@ checks:
   summary: 'Exit2: sandbox network name resolution failed before data retrieval.'
   target_ids:
   - CHEBI:48080
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets
   exit_code: 2
   expected_exit_code: 0
@@ -333,7 +333,7 @@ checks:
     gene search applicable.
   target_ids:
   - CHEBI:48080
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets > /private/tmp/am-review-session/168-imodulondb-datasets.txt
   exit_code: 0
   expected_exit_code: 0
@@ -593,7 +593,7 @@ evidence:
 - evidence_id: aro-cache
   kind: database
   reference: External ARO cache
-  locator: /Users/marcin/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo;168-aro-cache-hash.json;168-aro-stanzas.txt
+  locator: $HOME/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo;168-aro-cache-hash.json;168-aro-stanzas.txt
   accessed_at: '2026-10-21T10:18:18Z'
   support: context_only
   summary: Relevant compound and parent stanzas inspected after cache hashing; cache

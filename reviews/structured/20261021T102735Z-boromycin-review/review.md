@@ -123,7 +123,7 @@ Correct or suppress the ARO-derived same-structure PubChem mapping through its m
 | adopted-leads | Fourteen adopted compound and class PMID records; 162-core.json;162-lead-dispositions.json | context_only | All fourteen records resolved. Nine had complete Europe PMC abstracts; the original1971 structure report additionally had its publisher abstract read. Four remaining records were metadata-only. Host calcium transport, checkpoint effects, analytical chemistry and broader macrolide studies were not transferred into exact microbial mechanism claims. |
 | patents | EP0002893;GB2012167;US3864479;US4102997;US4225593; 162 patent HTML/text artifacts; abstracts and relevant description passages | context_only | All five document references resolve. Three concern rumen/growth-promotion uses and derivative scope; US3864479 concerns poultry coccidiosis. US4102997 concerns an acid-degradation mixture. These are document cross-references, not exact-compound quantitative mechanism evidence; mixture/derivative outcomes were not imported. |
 | aro | ARO:3007793;ARO:0000000; 162-aro-stanzas.txt;data/raw/aro_antibiotics.tsv | partial | Adopted ARO boromycin mapping emits CID6436027, explaining the native mismatch. The macrolide parent is a broad chemical/class linkage; its ribosome mechanism and other-drug citations do not establish a boromycin 50S target. |
-| aro-cache | External ARO cache; /Users/marcin/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo;162-aro-cache-hash.json | context_only | Hashed before relevant stanza inspection and rechecked; not a repository input. |
+| aro-cache | External ARO cache; $HOME/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo;162-aro-cache-hash.json | context_only | Hashed before relevant stanza inspection and rechecked; not a repository input. |
 | adapter | Native iModulonDB CLI; 162-imodulondb-datasets.txt | context_only | Catalog inspection preceded detailed pathway research. H. pylori futalosine follow-up lacked a matching dataset; no absence was interpreted as negative biology. The native record contains no protein claim needing a target crosswalk. |
 | validation | Focused schema and strict gates; 162-strict.tsv | supports | Documented focused gates and supplemental graph assertions all passed. These passes do not test scientific correctness of same-structure cross-references. |
 
@@ -296,7 +296,7 @@ checks:
     required a search.
   target_ids:
   - CHEBI:77880
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets
   exit_code: 0
   expected_exit_code: 0
@@ -541,7 +541,7 @@ evidence:
 - evidence_id: aro-cache
   kind: database
   reference: External ARO cache
-  locator: /Users/marcin/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo;162-aro-cache-hash.json
+  locator: $HOME/Documents/VIMSS/ontology/Mechs/AntibioticMech/downloads/aro.obo;162-aro-cache-hash.json
   accessed_at: '2026-10-21T10:14:03Z'
   support: context_only
   summary: Hashed before relevant stanza inspection and rechecked; not a repository
