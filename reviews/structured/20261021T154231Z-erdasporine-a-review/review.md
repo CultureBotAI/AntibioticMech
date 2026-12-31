@@ -82,7 +82,7 @@ Every native field and the sole adopted primary lead were assessed. Actual sourc
 
 ### F1: Repair the imported pyrrolic nitrogen encoding in SMILES
 
-major / open / confirmed; issue key: erdasporine-a-invalid-aromatic-nh-smiles.
+blocker / open / confirmed; issue key: erdasporine-a-invalid-aromatic-nh-smiles.
 
 The native SMILES uses bare aromatic n at all three pyrrolic nitrogens and fails RDKit kekulization. The native InChI, current official ChEBI molfile, adopted MIBiG graph and original Figure 2 consistently require three N–H groups. The same invalid textual SMILES remains in current ChEBI. Correct the maintained source representation with an auditable equivalence check; do not change the supported exact identity or substitute a sibling congener.
 
@@ -660,7 +660,7 @@ findings:
 - finding_id: F1
   issue_key: erdasporine-a-invalid-aromatic-nh-smiles
   category: identity
-  severity: major
+  severity: blocker
   status: open
   certainty: confirmed
   title: Repair the imported pyrrolic nitrogen encoding in SMILES
