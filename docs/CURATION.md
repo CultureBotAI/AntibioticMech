@@ -208,7 +208,7 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   which the experiment followed. Nor are those compounds necessarily congeners:
   one MIBiG entry lists a tripeptide precursor, an intermediate and a finished
   penicillin under a single enzymatic-assay grading. `link_evidence_scope` records which case a claim is in, and
-  22 of the 64 seeded assertions are the weaker one. Read it before trusting
+  99 of the 184 seeded assertions are the weaker one. Read it before trusting
   `link_evidence` about a particular molecule.
 - *How the link was established matters, and is separate from who reviewed it.*
   `link_evidence` carries the source's own grading of the compound-to-producer
@@ -270,6 +270,21 @@ The raw source inventory is unchanged; normal seeding and corpus reproduction
 apply the review. Missing subject IDs remain unresolved, not inferred from a
 reference organism. This does not constitute whole-record review or a new AST
 observation.
+
+CARD evidence-scope qualifications live in `curation/card_evidence_reviews.json`.
+They pin the adopted resistance inventory, each source row, and the destination
+record identifier and InChIKey. The seeder adds only a `note`, preserving the
+original mechanism, determinant, ARO evidence and CARD ownership. Primary
+references in that note support the qualification, not an upgrade of the
+database assertion. Conflicting functional contexts and derivative-versus-parent
+compound limits must remain explicit. This lane cannot assign experimental
+proteins, organisms, alleles, genomes or AST observations, or suppress source
+claims. Unknown fields, stale pins, ambiguous source ownership and changed
+chemical bindings fail closed. Use the normal dry run, validated-writer canary,
+seeding, reproduction and rendering checks. Full experimental grounding remains
+separate work; a qualification is not a whole-record scientific signoff.
+Duplicate JSON keys are rejected at every level. Evidence URLs must be valid
+HTTPS locations without embedded credentials; validation makes no network requests.
 
 **An activity claim** is the strictest of the three: an `ActivityObservation`
 requires evidence, and a reported MIC or disk-diffusion diameter requires its
@@ -362,7 +377,12 @@ that an unread natural product is.
   restore the link, move it to `parent_compounds`, or agree it was wrong.
 - **A protein target should be taxon-agnostic.** Prefer a family, complex or
   function term (GO, InterPro, ComplexPortal); a UniProt accession is an example
-  of the target in one organism, and belongs in `protein_examples`.
+  of the target in one organism, and belongs in `protein_examples` on
+  `MolecularTarget` (`source: PRIMARY_LITERATURE`) or `CausalNode`
+  (`node_type: GENE_OR_PROTEIN`). Reviewed UniProtKB protein examples and
+  explicitly held non-protein or multi-paralog targets are maintained in
+  `curation/uniprot_protein_examples.yaml` and applied through
+  `scripts/curate_uniprot_protein_examples.py`.
 - **A producer organism claim needs a citation or a MIBiG BGC accession.** "This
   compound is made by *Streptomyces*" is a biological claim like any other.
 - **Do not read a mode of action off a drug class.** Most macrolides inhibit

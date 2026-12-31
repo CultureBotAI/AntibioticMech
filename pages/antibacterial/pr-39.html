@@ -17,10 +17,20 @@
     <a href="../browse.html">Browse</a>
     <a href="../map.html">Map</a>
     <a href="../chemical-map.html">Chemical map</a>
+    <a href="../sequence-map.html">Sequence map (pLM)</a>
+    <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">Schema</a>
     <a href="https://github.com/CultureBotAI/AntibioticMech">Source</a>
+    <a href="https://culturebotai.github.io/mechs/">All Mech projects</a>
   </nav>
 </header>
 <main>
+<div class="record-topbar">
+  <p class="meta"><a href="../browse.html">Browse</a> <span class="sep">&middot;</span> <a href="../class/antibacterial.html">ANTIBACTERIAL</a></p>
+  <form class="record-search" action="../browse.html" method="get" role="search">
+    <input type="search" name="q" placeholder="Search all compounds…" aria-label="Search all compounds">
+    <button type="submit">Search</button>
+  </form>
+</div>
 <h1>PR-39</h1>
 <p class="meta">
   <code class="curie">CHEBI:131850</code>
@@ -128,6 +138,7 @@ with ARO grounding where reported. Grouped by reported mechanism type.</p>
       <td class="meta"><ul class="plain evidence">
   <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/18519732">PMID:18519732</a></span> <span class="meta">(Primary PR-39 resistance selection, genetic analysis, and fitness study.)</span></li>
   <li><span class="meta"><a href="https://rest.uniprot.org/taxonomy/28901">https://rest.uniprot.org/taxonomy/28901</a></span> <span class="meta">(Taxonomic identity only: active species, UniProt release 2026_03; retrieved 2026-10-08 UTC.)</span></li>
+  <li><span class="meta"><a href="https://www.uniprot.org/uniprotkb/Q8ZRF5/entry">https://www.uniprot.org/uniprotkb/Q8ZRF5/entry</a></span> <span class="meta">(Reference-only UniProtKB:Q8ZRF5 (sbmA); UniProtKB unreviewed (TrEMBL), entry version 106, sequence version 1, release 2026_03; retrieved 2026-10-08. Reference organism NCBITaxon:99287, not an experimental subject assignment. Not an exact tested allele, altered protein, strain or genome identifier, and not independent phenotype or mechanism evidence. A component reference does not assign the effect of a combined genotype to that component. UniProt Consortium, CC BY 4.0.)</span></li>
 </ul>
 </td>
     </tr>
@@ -174,19 +185,32 @@ with ARO grounding where reported. Grouped by reported mechanism type.</p>
     <span class="meta">2026-10-08 · codex · LLM-assisted</span>
     <p>Grounded the existing aggregate claim to a verified species and clarified experimental versus reference context. No exact mutant protein, strain TaxID, genome, variant normalization or quantitative endpoint added.</p>
   </li>
+  <li>
+    <span class="pill">GROUNDED_RESISTANCE_REFERENCE_CITATIONS</span>
+    <span class="meta">2026-10-14 · codex · LLM-assisted</span>
+    <p>Added qualified UniProt evidence citations for reference proteins already verified in the research dossier. Preserved all biological assertions, experimental identity fields, activities and existing evidence. Reference citations are not tested alleles, altered proteins or independent resistance evidence; no strain TaxID, genome, variant or quantitative endpoint added. Whole-record review remains open.</p>
+  </li>
 </ol>
 
 <h2>Provenance</h2>
 <p class="meta">
   Seeded by <code>scripts/seed_from_sources.py</code> from the committed
   inventories in <code>data/raw/</code>.
-  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/pr-39.yaml">View the record</a>.
+  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/pr-39.yaml">View the record (YAML)</a>.
+</p>
+<p class="meta">
+  <strong>Explore across X-Mech:</strong>
+  <a href="https://culturebotai.github.io/MediaIngredientMech/app.html?q=PR-39">MediaIngredientMech (PR-39)</a>
+  &middot; <a href="https://culturebotai.github.io/CultureMech/?q=PR-39">CultureMech</a>
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q=PR-39">NaturalProductMech</a>
+  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q=PR-39">PathwayMech</a>
+  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q=PR-39">TraitMech</a>
 </p>
 </main>
 <footer class="site">
   <p>
     Generated from <a href="https://www.ebi.ac.uk/chebi/">ChEBI</a> and
-    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
+    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30 (corpus digest <code>04a931dcbfed</code>, 3125 records). <a href="../browse-index.json" download="antibioticmech-browse-index.json">Download index (JSON)</a> · <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">LinkML schema</a>. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
   </p>
   <p>
     <strong>Workflow status does not establish human review.</strong>

@@ -199,9 +199,15 @@ def test_mixed_and_uncultured_nodes_remain_ranked_but_not_identified_experimenta
         assert not node["experimental_subject_assignment"]
 
 
-def test_offline_native_replay(dossier, monkeypatch, capsys):
+def test_offline_native_replay(dossier, monkeypatch, capsys, pre_card_qualification_root):
     if not (ROOT / audit.PLAN).exists():
         pytest.skip("optional native research cache not available")
+
+    census_path = audit.reference.check_pin(ROOT, dossier["inputs"]["census"])
+    with census_path.open() as stream:
+        census = list(csv.DictReader(stream, delimiter="\t"))
+    for row in census:
+        audit.checkpoint_path(pre_card_qualification_root, row)
 
     def denied(*args, **kwargs):
         raise AssertionError("offline taxonomy audit attempted network access")
@@ -209,7 +215,7 @@ def test_offline_native_replay(dossier, monkeypatch, capsys):
     monkeypatch.setattr(requests.sessions.Session, "request", denied)
     monkeypatch.setattr(socket.socket, "connect", denied)
     monkeypatch.setattr(socket, "create_connection", denied)
-    monkeypatch.chdir(ROOT)
+    monkeypatch.chdir(pre_card_qualification_root)
     monkeypatch.setattr(sys, "argv", [audit.__name__, "--check", "--historical-records"])
     audit.main()
     assert json.loads(capsys.readouterr().out) == dossier["summary"]

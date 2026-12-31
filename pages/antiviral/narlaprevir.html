@@ -17,10 +17,20 @@
     <a href="../browse.html">Browse</a>
     <a href="../map.html">Map</a>
     <a href="../chemical-map.html">Chemical map</a>
+    <a href="../sequence-map.html">Sequence map (pLM)</a>
+    <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">Schema</a>
     <a href="https://github.com/CultureBotAI/AntibioticMech">Source</a>
+    <a href="https://culturebotai.github.io/mechs/">All Mech projects</a>
   </nav>
 </header>
 <main>
+<div class="record-topbar">
+  <p class="meta"><a href="../browse.html">Browse</a> <span class="sep">&middot;</span> <a href="../class/antiviral.html">ANTIVIRAL</a></p>
+  <form class="record-search" action="../browse.html" method="get" role="search">
+    <input type="search" name="q" placeholder="Search all compounds…" aria-label="Search all compounds">
+    <button type="submit">Search</button>
+  </form>
+</div>
 <h1>narlaprevir</h1>
 <p class="meta">
   <code class="curie">CHEBI:173104</code>
@@ -115,6 +125,19 @@ the product: this is what shows ChEBI and CARD are describing the same structure
 carries evidence — this is a mechanistic claim, not a classification.</p>
 <h3>hepatitis C virus NS3/4A serine protease <span class="pill plain">VIRAL_PROTEIN</span> <span class="pill">MEASURED_TARGET_ASSOCIATION</span></h3>
 <p class="meta">Compound-discovery enzyme-potency and antiviral optimization; the inspected abstract identifies the target but does not establish a direct compound-bound structure. Evidence status: PRIMARY_EVIDENCE. Source: PRIMARY_LITERATURE 2010-02 (retrieved 2026-09-02).</p>
+<div class="table-scroll" role="region" aria-label="hepatitis C virus NS3/4A serine protease organism-specific examples" tabindex="0">
+<table>
+  <caption>Organism-specific examples</caption>
+  <thead><tr><th scope="col">Protein</th><th scope="col">Gene</th><th scope="col">Organism</th><th scope="col">Entry</th></tr></thead>
+  <tr>
+    <td>Genome polyprotein <a href="https://www.uniprot.org/uniprotkb/P26662"><code class="curie">UniProtKB:P26662</code></a><br><span class="meta">Reference HCV genotype 1b polyprotein encoding the NS3/4A serine protease inhibited by narlaprevir (SCH 900518) during discovery and potency optimization (PMID:24900178; genotype 1b reference isolate BK context).</span></td>
+    <td>—</td>
+    <td><em>Hepatitis C virus genotype 1b (isolate BK)</em> <a href="http://purl.obolibrary.org/obo/NCBITaxon_11108"><code class="curie">NCBITaxon:11108</code></a></td>
+    <td><span class="pill">REVIEWED</span></td>
+  </tr>
+</table>
+
+</div>
 <ul class="plain evidence">
   <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/24900178">PMID:24900178</a></span> <span class="meta">(Primary medicinal-chemistry discovery and target-potency report.)</span></li>
 </ul>
@@ -152,6 +175,76 @@ with ARO grounding where reported. Grouped by reported mechanism type.</p>
 </details>
 
 
+<h2>Causal graphs</h2>
+<p class="meta">Evidence-backed mechanism graphs: how the compound reaches its
+target, what the target does, and how the effect propagates to growth inhibition
+or death.</p>
+<h3>Narlaprevir inhibits hepatitis C virus NS3/4A serine protease <span class="pill">MECHANISTIC</span></h3>
+<p>Narlaprevir (SCH 900518) potently inhibits the hepatitis C virus NS3/4A serine protease and suppresses HCV replication in replicon and clinical settings.</p><div class="table-scroll" role="region" aria-label="Nodes: narlaprevir_hcv_ns3_4a_protease_inhibition" tabindex="0">
+<table>
+  <caption>Nodes — narlaprevir_hcv_ns3_4a_protease_inhibition</caption>
+  <thead><tr><th scope="col">Node</th><th scope="col">Label</th><th scope="col">Type</th><th scope="col">Grounding</th></tr></thead>
+  <tr>
+    <td><code class="curie">narlaprevir</code></td>
+    <td>narlaprevir</td>
+    <td class="meta">COMPOUND</td>
+    <td> <a href="../antiviral/narlaprevir.html"><code class="curie">CHEBI:173104</code></a></td>
+  </tr>
+  <tr>
+    <td><code class="curie">hcv_ns3_4a_serine_protease</code></td>
+    <td>hepatitis C virus NS3/4A serine protease<br><span class="meta">Examples: Genome polyprotein <a href="https://www.uniprot.org/uniprotkb/P26662"><code class="curie">UniProtKB:P26662</code></a>, <em>Hepatitis C virus genotype 1b (isolate BK)</em> <a href="http://purl.obolibrary.org/obo/NCBITaxon_11108"><code class="curie">NCBITaxon:11108</code></a> <span class="pill">REVIEWED</span> — Reference HCV genotype 1b polyprotein encoding the NS3/4A serine protease inhibited by narlaprevir (SCH 900518) during discovery and potency optimization (PMID:24900178; genotype 1b reference isolate BK context).</span></td>
+    <td class="meta">GENE_OR_PROTEIN</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+  <tr>
+    <td><code class="curie">ns3_4a_proteolytic_cleavage</code></td>
+    <td>HCV NS3/4A serine protease catalytic cleavage</td>
+    <td class="meta">MOLECULAR_FUNCTION</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+  <tr>
+    <td><code class="curie">hcv_viral_replication</code></td>
+    <td>hepatitis C virus RNA replication</td>
+    <td class="meta">BIOLOGICAL_PROCESS</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+</table>
+
+</div>
+<div class="table-scroll" role="region" aria-label="Edges: narlaprevir_hcv_ns3_4a_protease_inhibition" tabindex="0">
+<table>
+  <caption>Edges — narlaprevir_hcv_ns3_4a_protease_inhibition</caption>
+  <thead><tr><th scope="col">Subject</th><th scope="col">Predicate</th><th scope="col">Object</th><th scope="col">Evidence</th></tr></thead>
+  <tr>
+    <td><code class="curie">narlaprevir</code></td>
+    <td>inhibits</td>
+    <td><code class="curie">ns3_4a_proteolytic_cleavage</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/24900178">PMID:24900178</a></span> <span class="meta">(Medicinal-chemistry discovery and enzyme-potency assays established narlaprevir (SCH 900518) as a potent HCV NS3/4A serine protease inhibitor.)</span></li>
+</ul>
+</td>
+  </tr>
+  <tr>
+    <td><code class="curie">hcv_ns3_4a_serine_protease</code></td>
+    <td>enables</td>
+    <td><code class="curie">ns3_4a_proteolytic_cleavage</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/24900178">PMID:24900178</a></span> <span class="meta">(Enzyme kinetics characterized NS3/4A serine protease inhibition by narlaprevir.)</span></li>
+</ul>
+</td>
+  </tr>
+  <tr>
+    <td><code class="curie">ns3_4a_proteolytic_cleavage</code></td>
+    <td>supports</td>
+    <td><code class="curie">hcv_viral_replication</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/24900178">PMID:24900178</a></span> <span class="meta">(Potent NS3/4A enzyme inhibition by narlaprevir translated to strong cellular HCV antiviral activity.)</span></li>
+</ul>
+</td>
+  </tr>
+</table>
+
+</div>
 
 
 
@@ -194,19 +287,37 @@ with ARO grounding where reported. Grouped by reported mechanism type.</p>
     <span class="meta">2026-10-08 · codex · LLM-assisted</span>
     <p>Grounded the existing HCV clinical association to an active species TaxID; retained the original claim without assigning patient-specific proteins, strains, genomes or allele coordinates.</p>
   </li>
+  <li>
+    <span class="pill">CURATED_UNIPROT_PROTEIN_EXAMPLES</span>
+    <span class="meta">2026-10-18 · antigravity · LLM-assisted</span>
+    <p>Added curated HCV genotype 1b isolate BK genome polyprotein (P26662) UniProtKB protein example on the PRIMARY_LITERATURE hepatitis C virus NS3/4A serine protease molecular target.</p>
+  </li>
+  <li>
+    <span class="pill">CURATED_CAUSAL_GRAPHS</span>
+    <span class="meta">2026-10-23 · antigravity · LLM-assisted</span>
+    <p>Added evidence-backed MECHANISTIC causal graph narlaprevir_hcv_ns3_4a_protease_inhibition (4 nodes, 3 edges) grounded to curated UniProtKB protein_examples and primary literature (PMID:24900178).</p>
+  </li>
 </ol>
 
 <h2>Provenance</h2>
 <p class="meta">
   Seeded by <code>scripts/seed_from_sources.py</code> from the committed
   inventories in <code>data/raw/</code>.
-  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antiviral/narlaprevir.yaml">View the record</a>.
+  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antiviral/narlaprevir.yaml">View the record (YAML)</a>.
+</p>
+<p class="meta">
+  <strong>Explore across X-Mech:</strong>
+  <a href="https://culturebotai.github.io/MediaIngredientMech/app.html?q=narlaprevir">MediaIngredientMech (narlaprevir)</a>
+  &middot; <a href="https://culturebotai.github.io/CultureMech/?q=narlaprevir">CultureMech</a>
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q=narlaprevir">NaturalProductMech</a>
+  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q=narlaprevir">PathwayMech</a>
+  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q=narlaprevir">TraitMech</a>
 </p>
 </main>
 <footer class="site">
   <p>
     Generated from <a href="https://www.ebi.ac.uk/chebi/">ChEBI</a> and
-    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
+    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30 (corpus digest <code>04a931dcbfed</code>, 3125 records). <a href="../browse-index.json" download="antibioticmech-browse-index.json">Download index (JSON)</a> · <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">LinkML schema</a>. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
   </p>
   <p>
     <strong>Workflow status does not establish human review.</strong>

@@ -17,10 +17,20 @@
     <a href="../browse.html">Browse</a>
     <a href="../map.html">Map</a>
     <a href="../chemical-map.html">Chemical map</a>
+    <a href="../sequence-map.html">Sequence map (pLM)</a>
+    <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">Schema</a>
     <a href="https://github.com/CultureBotAI/AntibioticMech">Source</a>
+    <a href="https://culturebotai.github.io/mechs/">All Mech projects</a>
   </nav>
 </header>
 <main>
+<div class="record-topbar">
+  <p class="meta"><a href="../browse.html">Browse</a> <span class="sep">&middot;</span> <a href="../class/antibacterial.html">ANTIBACTERIAL</a></p>
+  <form class="record-search" action="../browse.html" method="get" role="search">
+    <input type="search" name="q" placeholder="Search all compounds…" aria-label="Search all compounds">
+    <button type="submit">Search</button>
+  </form>
+</div>
 <h1>mupirocin</h1>
 <p class="meta">
   <code class="curie">CHEBI:7025</code>
@@ -133,7 +143,20 @@ carries evidence — this is a mechanistic claim, not a classification.</p>
 
 <h3>isoleucyl-tRNA synthetase-tRNA(Ile) complex <span class="pill plain">PROTEIN_COMPLEX</span> <span class="pill">DIRECT_BINDING_TARGET</span></h3>
 <p class="meta">A 2.2-angstrom S. aureus IleRS-tRNA(Ile)-mupirocin crystal structure directly observed the antibiotic-bound aminoacyl-tRNA-synthetase complex. Evidence status: PRIMARY_EVIDENCE. Source: PRIMARY_LITERATURE 1999-08 (retrieved 2026-09-02).</p>
-<p><em>Staphylococcus aureus</em> <code class="curie">NCBITaxon:1280</code></p><ul class="plain evidence">
+<p><em>Staphylococcus aureus</em> <code class="curie">NCBITaxon:1280</code></p><div class="table-scroll" role="region" aria-label="isoleucyl-tRNA synthetase-tRNA(Ile) complex organism-specific examples" tabindex="0">
+<table>
+  <caption>Organism-specific examples</caption>
+  <thead><tr><th scope="col">Protein</th><th scope="col">Gene</th><th scope="col">Organism</th><th scope="col">Entry</th></tr></thead>
+  <tr>
+    <td>Isoleucine--tRNA ligase <a href="https://www.uniprot.org/uniprotkb/P41972"><code class="curie">UniProtKB:P41972</code></a><br><span class="meta">Staphylococcus aureus isoleucyl-tRNA synthetase catalytic component crystallized with tRNA(Ile) and mupirocin at the Rossmann-fold active site (PMID:10446055, PDB 1QU2).</span></td>
+    <td>ileS</td>
+    <td><em>Staphylococcus aureus</em> <a href="http://purl.obolibrary.org/obo/NCBITaxon_1280"><code class="curie">NCBITaxon:1280</code></a></td>
+    <td><span class="pill">REVIEWED</span></td>
+  </tr>
+</table>
+
+</div>
+<ul class="plain evidence">
   <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/10446055">PMID:10446055</a></span> <span class="meta">(Primary mupirocin-bound S. aureus IleRS-tRNA(Ile) structure.)</span></li>
 </ul>
 
@@ -227,6 +250,76 @@ intermediate, a precursor and a finished antibiotic side by side.</p>
 
 </div>
 
+<h2>Causal graphs</h2>
+<p class="meta">Evidence-backed mechanism graphs: how the compound reaches its
+target, what the target does, and how the effect propagates to growth inhibition
+or death.</p>
+<h3>Mupirocin binds the IleRS-tRNA(Ile) complex to block isoleucyl-tRNA synthesis <span class="pill">MECHANISTIC</span></h3>
+<p>Mupirocin binds the Rossmann-fold catalytic site of the Staphylococcus aureus isoleucyl-tRNA synthetase (IleRS)-tRNA(Ile) complex, preventing isoleucyl-tRNA charging and inhibiting bacterial protein synthesis.</p><div class="table-scroll" role="region" aria-label="Nodes: mupirocin_ilers_isoleucyl_trna_inhibition" tabindex="0">
+<table>
+  <caption>Nodes — mupirocin_ilers_isoleucyl_trna_inhibition</caption>
+  <thead><tr><th scope="col">Node</th><th scope="col">Label</th><th scope="col">Type</th><th scope="col">Grounding</th></tr></thead>
+  <tr>
+    <td><code class="curie">mupirocin</code></td>
+    <td>mupirocin</td>
+    <td class="meta">COMPOUND</td>
+    <td> <a href="../antibacterial/mupirocin.html"><code class="curie">CHEBI:7025</code></a></td>
+  </tr>
+  <tr>
+    <td><code class="curie">ilers_trna_complex</code></td>
+    <td>isoleucyl-tRNA synthetase-tRNA(Ile) complex<br><span class="meta">Examples: Isoleucine--tRNA ligase (ileS) <a href="https://www.uniprot.org/uniprotkb/P41972"><code class="curie">UniProtKB:P41972</code></a>, <em>Staphylococcus aureus</em> <a href="http://purl.obolibrary.org/obo/NCBITaxon_1280"><code class="curie">NCBITaxon:1280</code></a> <span class="pill">REVIEWED</span> — Staphylococcus aureus isoleucyl-tRNA synthetase catalytic component crystallized with tRNA(Ile) and mupirocin at the Rossmann-fold active site (PMID:10446055, PDB 1QU2).</span></td>
+    <td class="meta">GENE_OR_PROTEIN</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+  <tr>
+    <td><code class="curie">mupirocin_bound_ilers_active_site</code></td>
+    <td>mupirocin-bound IleRS Rossmann-fold catalytic site</td>
+    <td class="meta">STATE</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+  <tr>
+    <td><code class="curie">isoleucyl_trna_aminoacylation</code></td>
+    <td>bacterial isoleucyl-tRNA aminoacylation and protein synthesis</td>
+    <td class="meta">BIOLOGICAL_PROCESS</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+</table>
+
+</div>
+<div class="table-scroll" role="region" aria-label="Edges: mupirocin_ilers_isoleucyl_trna_inhibition" tabindex="0">
+<table>
+  <caption>Edges — mupirocin_ilers_isoleucyl_trna_inhibition</caption>
+  <thead><tr><th scope="col">Subject</th><th scope="col">Predicate</th><th scope="col">Object</th><th scope="col">Evidence</th></tr></thead>
+  <tr>
+    <td><code class="curie">mupirocin</code></td>
+    <td>binds</td>
+    <td><code class="curie">mupirocin_bound_ilers_active_site</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/10446055">PMID:10446055</a></span> <span class="meta">(A 2.2-angstrom crystal structure directly resolved mupirocin bound in the S. aureus IleRS-tRNA(Ile) complex.)</span></li>
+</ul>
+</td>
+  </tr>
+  <tr>
+    <td><code class="curie">ilers_trna_complex</code></td>
+    <td>participates in</td>
+    <td><code class="curie">mupirocin_bound_ilers_active_site</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/10446055">PMID:10446055</a></span> <span class="meta">(The ternary S. aureus IleRS-tRNA(Ile)-mupirocin crystal structure defined the active-site drug contacts.)</span></li>
+</ul>
+</td>
+  </tr>
+  <tr>
+    <td><code class="curie">mupirocin_bound_ilers_active_site</code></td>
+    <td>inhibits</td>
+    <td><code class="curie">isoleucyl_trna_aminoacylation</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/10446055">PMID:10446055</a></span> <span class="meta">(Binding of mupirocin across the IleRS catalytic site prevents productive aminoacylation.)</span></li>
+</ul>
+</td>
+  </tr>
+</table>
+
+</div>
 
 
 
@@ -288,19 +381,37 @@ intermediate, a precursor and a finished antibiotic side by side.</p>
     <span class="meta">2026-09-10 · seed_from_sources</span>
     <p>Re-seeded from updated data/raw/ inventories</p>
   </li>
+  <li>
+    <span class="pill">CURATED_UNIPROT_PROTEIN_EXAMPLES</span>
+    <span class="meta">2026-10-18 · antigravity · LLM-assisted</span>
+    <p>Added curated Staphylococcus aureus IleS (P41972) UniProtKB protein example on the PRIMARY_LITERATURE isoleucyl-tRNA synthetase-tRNA(Ile) complex molecular target.</p>
+  </li>
+  <li>
+    <span class="pill">CURATED_CAUSAL_GRAPHS</span>
+    <span class="meta">2026-10-23 · antigravity · LLM-assisted</span>
+    <p>Added evidence-backed MECHANISTIC causal graph mupirocin_ilers_isoleucyl_trna_inhibition (4 nodes, 3 edges) grounded to curated UniProtKB protein_examples and primary literature (PMID:10446055).</p>
+  </li>
 </ol>
 
 <h2>Provenance</h2>
 <p class="meta">
   Seeded by <code>scripts/seed_from_sources.py</code> from the committed
   inventories in <code>data/raw/</code>.
-  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/mupirocin.yaml">View the record</a>.
+  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/mupirocin.yaml">View the record (YAML)</a>.
 </p>
+<p class="meta">
+  <strong>Explore across X-Mech:</strong>
+  <a href="https://culturebotai.github.io/MediaIngredientMech/app.html?q=mupirocin">MediaIngredientMech (mupirocin)</a>
+  &middot; <a href="https://culturebotai.github.io/CultureMech/?q=mupirocin">CultureMech</a>
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q=mupirocin">NaturalProductMech</a>
+  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q=mupirocin">PathwayMech</a>
+  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q=mupirocin">TraitMech</a>
+&middot; <a href="https://culturebotai.github.io/TaxonMech/browse.html?q=Pseudomonas%20fluorescens">TaxonMech (Pseudomonas fluorescens)</a></p>
 </main>
 <footer class="site">
   <p>
     Generated from <a href="https://www.ebi.ac.uk/chebi/">ChEBI</a> and
-    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
+    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30 (corpus digest <code>04a931dcbfed</code>, 3125 records). <a href="../browse-index.json" download="antibioticmech-browse-index.json">Download index (JSON)</a> · <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">LinkML schema</a>. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
   </p>
   <p>
     <strong>Workflow status does not establish human review.</strong>

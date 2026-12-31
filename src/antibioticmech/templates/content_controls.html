@@ -1,0 +1,6 @@
+{% if content is defined %}
+<script id="record-content-profile" type="application/json">{{ content_profile | tojson }}</script>
+{{ content.controls(content_counts) | safe }}
+<p id="content-unavailable" hidden>Content filters could not load. Reload to retry or reset the filters.</p>
+{{ content.legend() | safe }}
+{% endif %}

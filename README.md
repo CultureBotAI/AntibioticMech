@@ -19,6 +19,8 @@ ontology-grounded, evidence-backed, schema-validated, curated incrementally.
 — every record, browsable by antimicrobial class, with structures, sources,
 CARD targets and resistance determinants.
 
+The catalogue and class lists can filter records by alternative names, drug registry identifiers, and patent or article references. Each result shows which of these sections its detail page contains. [Catalogue content fields](docs/record-content.md)
+
 ## One record is one chemical structure
 
 That constraint is the design. "Macrolide antibiotic" is not a record — it is a
@@ -59,22 +61,22 @@ class-level ChEBI term and an ARO molecule ended up in the same place.
 
 | Class | Records | SEEDED | PROPOSED | REVIEWED | With target or resistance evidence |
 |---|---:|---:|---:|---:|---:|
-| ANTIBACTERIAL *(incl. subclasses)* | 1121 | 1059 | 30 | 32 | 291 |
-| &nbsp;&nbsp;↳ ANTIMYCOBACTERIAL *(subclass of ANTIBACTERIAL)* | 78 | 75 | 0 | 3 | 16 |
-| ANTIFUNGAL | 594 | 581 | 0 | 13 | 76 |
-| ANTIPROTOZOAL | 248 | 246 | 0 | 2 | 5 |
-| ANTIVIRAL | 473 | 448 | 0 | 25 | 34 |
+| ANTIBACTERIAL *(incl. subclasses)* | 1274 | 1027 | 139 | 108 | 366 |
+| &nbsp;&nbsp;↳ ANTIMYCOBACTERIAL *(subclass of ANTIBACTERIAL)* | 78 | 72 | 0 | 6 | 16 |
+| ANTIFUNGAL | 617 | 581 | 10 | 26 | 95 |
+| ANTIPROTOZOAL | 258 | 245 | 8 | 5 | 7 |
+| ANTIVIRAL | 473 | 446 | 0 | 27 | 34 |
 | BIOCIDE | 31 | 31 | 0 | 0 | 3 |
 | ANTIMICROBIAL_UNSPECIFIED | 472 | 464 | 0 | 8 | 13 |
-| **TOTAL** | **2939** | **2829** | **30** | **80** | **422** |
+| **TOTAL** | **3125** | **2794** | **157** | **174** | **518** |
 
 A row marked *(subclass of X)* is already counted in X's own row — mycobacteria are bacteria, and filing is exclusive, so a compound filed ANTIMYCOBACTERIAL is not filed ANTIBACTERIAL as well. TOTAL counts each record once, so the Records column does not sum to it.
 
-Identity: **2669** records (91%) are grounded in a ChEBI term; **270** keep a minted `antibioticmech:` CURIE because no ChEBI entry with a structure covers them.
+Identity: **2782** records (89%) are grounded in a ChEBI term; **343** keep a minted `antibioticmech:` CURIE because no ChEBI entry with a structure covers them.
 
 Corroboration: **281** records carry source concepts from both ChEBI and CARD/ARO; **2341** come from ChEBI alone and **287** from CARD alone.
 
-Mechanism layer: **282** records carry a molecular target and **321** carry source-imported or curated resistance determinants or associations; **454** carry a mode of action; **16** carry a curated causal graph. That last number is the work.
+Mechanism layer: **378** records carry a molecular target and **321** carry source-imported or curated resistance determinants or associations; **566** carry a mode of action; **97** carry a curated causal graph. That last number is the work.
 
 <!-- END GENERATED CORPUS STATS -->
 
@@ -103,7 +105,7 @@ so seeding, validation, rendering and the whole test suite run offline.
 
 The generated site includes a
 **[Chemical structure map](https://culturebotai.github.io/AntibioticMech/pages/chemical-map.html)**
-covering all 2,939 records. Its coordinates and nearest neighbors use only the
+covering all 3,125 records. Its coordinates and nearest neighbors use only the
 exact stored chemical structure:
 
 ```text

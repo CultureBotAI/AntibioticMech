@@ -41,6 +41,9 @@ from functools import lru_cache
 from pathlib import Path
 
 import yaml
+from card_evidence_reviews import DEFAULT_REVIEW as CARD_EVIDENCE_REVIEW
+from card_evidence_reviews import apply_review as apply_card_evidence_review
+from card_evidence_reviews import load_reviews as load_card_evidence_reviews
 from ncbi_ast_assays import (
     DEFAULT_REVIEW_MAP,
     REVIEW_REFERENCE,
@@ -1018,6 +1021,39 @@ def seeded_structural_view(record: dict) -> set[str]:
             if item.get("source") in SEEDER_STRUCTURE_SOURCES}
 
 
+_SEEDED_STRUCTURE_KEYS = frozenset({
+    "structure_id",
+    "relevance",
+    "evidence_status",
+    "source",
+    "source_version",
+    "retrieved_on",
+})
+
+
+def is_curated_structural_observation(item: dict) -> bool:
+    """Whether a seeded structural observation has been classified or enriched by a curator."""
+    return (
+        item.get("relevance") not in (None, "UNREVIEWED")
+        or item.get("evidence_status") not in (None, "PRIMARY_EVIDENCE_NEEDED")
+        or bool(set(item) - _SEEDED_STRUCTURE_KEYS)
+    )
+
+
+def _seeded_structural_reseed_view(record: dict) -> set[tuple]:
+    """Seeder-owned identity and snapshot metadata for structural observations."""
+    return {
+        (
+            item.get("structure_id"),
+            item.get("source"),
+            item.get("source_version"),
+            item.get("retrieved_on"),
+        )
+        for item in (record.get("structural_observations") or [])
+        if item.get("source") in SEEDER_STRUCTURE_SOURCES
+    }
+
+
 def _cas_numbers(raw: str) -> set[str]:
     """CAS values, ignoring empty ones.
 
@@ -1060,7 +1096,10 @@ def resolve_identity(concept: Concept, chebi_rows: dict[str, dict]) -> tuple[str
     if concept.source == "CHEBI":
         return concept.source_id, "EXACT"
     chebi_id = next((x for x in concept.xrefs if x.startswith("CHEBI:")), "")
-    if chebi_id and chebi_rows.get(chebi_id, {}).get("standard_inchi_key"):
+    if chebi_id and (
+        chebi_rows.get(chebi_id, {}).get("standard_inchi_key")
+        or (concept.source == "CURATOR" and concept.structure.get("standard_inchi_key"))
+    ):
         return chebi_id, "EXACT"
     return concept.minted, "MINTED"
 
@@ -1730,7 +1769,10 @@ def flag_structure_collisions(records: dict[str, dict], source_version: str) -> 
     return flagged
 
 
-def attach_aro_mechanism(records: dict[str, dict], source_version: str) -> None:
+def attach_aro_mechanism(
+    records: dict[str, dict], source_version: str, *,
+    evidence_review: Path | None = CARD_EVIDENCE_REVIEW,
+) -> None:
     """Attach CARD's resistance determinants and drug targets to seeded records.
 
     Both are database assertions, cited as such: CARD's own ARO term is the
@@ -1744,6 +1786,9 @@ def attach_aro_mechanism(records: dict[str, dict], source_version: str) -> None:
                 by_aro[concept["source_id"]] = identifier
 
     resistance = load_tsv(RAW_DIR / "aro_resistance_edges.tsv")
+    reviews = load_card_evidence_reviews(
+        RAW_DIR / "aro_resistance_edges.tsv", resistance, records, evidence_review,
+    )
     targets = load_tsv(RAW_DIR / "aro_target_edges.tsv")
     target_roles = {row["target_id"]: row for row in load_tsv(ARO_TARGET_ROLES_PATH)}
     target_ids = {row["target_id"] for row in targets}
@@ -1760,7 +1805,7 @@ def attach_aro_mechanism(records: dict[str, dict], source_version: str) -> None:
     for identifier, rows in grouped.items():
         items = []
         for row in sorted(rows, key=lambda r: r["determinant_id"]):
-            items.append({
+            item = {
                 "mechanism_type": row["mechanism"] or "UNKNOWN",
                 "aro_id": row["determinant_id"],
                 "label": row["determinant_name"],
@@ -1770,7 +1815,9 @@ def attach_aro_mechanism(records: dict[str, dict], source_version: str) -> None:
                               f"{row['antibiotic_id']} ({row['antibiotic_name']}); "
                               "database assertion, not a primary citation."),
                 }],
-            })
+            }
+            apply_card_evidence_review(item, row, reviews)
+            items.append(item)
         records[identifier]["resistance_mechanisms"] = items
         _history_last(records[identifier])
 
@@ -4000,6 +4047,8 @@ def reseed_delta(existing: dict, record: dict, merged: dict,
                 for item in (record.get(field) or [])
                 if item.get("source") == source and item.get("source_version")})
             moved.append(f"{field} ({source}{' ' + ', '.join(versions) if versions else ''})")
+    if _seeded_structural_reseed_view(existing) != _seeded_structural_reseed_view(record):
+        moved.append("structural_observations")
     if not curator_owns_clinical and existing.get("clinical_status") != merged.get("clinical_status"):
         moved.append("clinical_status")
     moved += [f for f in ("mode_of_action", "mode_of_action_notes", "mode_of_action_target_scope")
@@ -4197,6 +4246,38 @@ def merge_with_existing(record: dict, existing: dict) -> dict:
             merged[field] = seeded_items + curator_items
         else:
             merged.pop(field, None)
+
+    existing_seeded_structures = {
+        (item.get("structure_id"), item.get("source")): item
+        for item in (existing.get("structural_observations") or [])
+        if item.get("source") in SEEDER_STRUCTURE_SOURCES
+    }
+    merged_seeded_structures: list[dict] = []
+    for seeded_item in record.get("structural_observations") or []:
+        key = (seeded_item.get("structure_id"), seeded_item.get("source"))
+        existing_item = existing_seeded_structures.get(key)
+        if existing_item and is_curated_structural_observation(existing_item):
+            preserved = dict(existing_item)
+            if "source_version" in seeded_item:
+                preserved["source_version"] = seeded_item["source_version"]
+            else:
+                preserved.pop("source_version", None)
+            if "retrieved_on" in seeded_item:
+                preserved["retrieved_on"] = seeded_item["retrieved_on"]
+            else:
+                preserved.pop("retrieved_on", None)
+            merged_seeded_structures.append(preserved)
+        else:
+            merged_seeded_structures.append(seeded_item)
+    curator_structures = [
+        item
+        for item in (existing.get("structural_observations") or [])
+        if item.get("source") not in SEEDER_STRUCTURE_SOURCES
+    ]
+    if merged_seeded_structures or curator_structures:
+        merged["structural_observations"] = merged_seeded_structures + curator_structures
+    else:
+        merged.pop("structural_observations", None)
 
     history = list(existing.get("curation_history") or [])
     # The comparison covers the CARD mechanism sections too: a refresh that adds

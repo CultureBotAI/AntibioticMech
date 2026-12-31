@@ -17,10 +17,20 @@
     <a href="../browse.html">Browse</a>
     <a href="../map.html">Map</a>
     <a href="../chemical-map.html">Chemical map</a>
+    <a href="../sequence-map.html">Sequence map (pLM)</a>
+    <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">Schema</a>
     <a href="https://github.com/CultureBotAI/AntibioticMech">Source</a>
+    <a href="https://culturebotai.github.io/mechs/">All Mech projects</a>
   </nav>
 </header>
 <main>
+<div class="record-topbar">
+  <p class="meta"><a href="../browse.html">Browse</a> <span class="sep">&middot;</span> <a href="../class/antibacterial.html">ANTIBACTERIAL</a></p>
+  <form class="record-search" action="../browse.html" method="get" role="search">
+    <input type="search" name="q" placeholder="Search all compounds…" aria-label="Search all compounds">
+    <button type="submit">Search</button>
+  </form>
+</div>
 <h1>ampicillin</h1>
 <p class="meta">
   <code class="curie">CHEBI:28971</code>
@@ -144,7 +154,7 @@ carries evidence — this is a mechanistic claim, not a classification.</p>
 <h2 id="activity">Activity spectrum</h2>
 <p class="meta">Measured or curated activity against specific taxa. A number
 without a method is not an observation — every row here carries an assay.</p>
-<p class="meta">21 observations &middot; <a href="ampicillin/activity-1.html">Browse all observations</a> &middot; <a href="ampicillin/record-4406992aace252c78ce1261b30ac796bdc84d52c8423997c1afa55ba9017686c.json.gz" download>Complete record (JSON.gz)</a></p>
+<p class="meta">21 observations &middot; <a href="ampicillin/activity-1.html">Browse all observations</a> &middot; <a href="ampicillin/record-6ded7e22206b8159d3911cc9df766788f4399456653cee8f3e603adbc7779254.json.gz" download>Complete record (JSON.gz)</a></p>
 <div class="table-scroll" role="region" aria-label="Activity observations" tabindex="0">
 <table>
   <caption>Activity observations</caption>
@@ -997,19 +1007,32 @@ with ARO grounding where reported. Grouped by reported mechanism type.</p>
     <span class="meta">2026-09-26 · codex · LLM-assisted</span>
     <p>Structured BioSample accessions on 21 activity_spectrum observation(s) where evidence notes already named exactly one accession.</p>
   </li>
+  <li>
+    <span class="pill">CURATED_STRUCTURAL_OBSERVATION</span>
+    <span class="meta">2026-10-25 · curate-yaml-record · LLM-assisted</span>
+    <p>Curated ChEBI-seeded structural_observations entry PDB:1H8S from UNREVIEWED (PRIMARY_EVIDENCE_NEEDED) to ANTIBODY_COMPLEX (PRIMARY_EVIDENCE) for murine anti-ampicillin single-chain Fv antibody fragment aL2 bound to ampicillin (pdb-ccd:AIC, X-ray, PMID:11397088, DOI:10.1006/jmbi.2001.4663) (#1256).</p>
+  </li>
 </ol>
 
 <h2>Provenance</h2>
 <p class="meta">
   Seeded by <code>scripts/seed_from_sources.py</code> from the committed
   inventories in <code>data/raw/</code>.
-  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/ampicillin.yaml">View the record</a>.
+  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/ampicillin.yaml">View the record (YAML)</a>.
+</p>
+<p class="meta">
+  <strong>Explore across X-Mech:</strong>
+  <a href="https://culturebotai.github.io/MediaIngredientMech/app.html?q=ampicillin">MediaIngredientMech (ampicillin)</a>
+  &middot; <a href="https://culturebotai.github.io/CultureMech/?q=ampicillin">CultureMech</a>
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q=ampicillin">NaturalProductMech</a>
+  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q=ampicillin">PathwayMech</a>
+  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q=ampicillin">TraitMech</a>
 </p>
 </main>
 <footer class="site">
   <p>
     Generated from <a href="https://www.ebi.ac.uk/chebi/">ChEBI</a> and
-    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
+    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30 (corpus digest <code>04a931dcbfed</code>, 3125 records). <a href="../browse-index.json" download="antibioticmech-browse-index.json">Download index (JSON)</a> · <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">LinkML schema</a>. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
   </p>
   <p>
     <strong>Workflow status does not establish human review.</strong>

@@ -17,10 +17,20 @@
     <a href="../browse.html">Browse</a>
     <a href="../map.html">Map</a>
     <a href="../chemical-map.html">Chemical map</a>
+    <a href="../sequence-map.html">Sequence map (pLM)</a>
+    <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">Schema</a>
     <a href="https://github.com/CultureBotAI/AntibioticMech">Source</a>
+    <a href="https://culturebotai.github.io/mechs/">All Mech projects</a>
   </nav>
 </header>
 <main>
+<div class="record-topbar">
+  <p class="meta"><a href="../browse.html">Browse</a> <span class="sep">&middot;</span> <a href="../class/antibacterial.html">ANTIBACTERIAL</a></p>
+  <form class="record-search" action="../browse.html" method="get" role="search">
+    <input type="search" name="q" placeholder="Search all compounds…" aria-label="Search all compounds">
+    <button type="submit">Search</button>
+  </form>
+</div>
 <h1>fosfomycin</h1>
 <p class="meta">
   <code class="curie">CHEBI:28915</code>
@@ -132,9 +142,9 @@ carries evidence — this is a mechanistic claim, not a classification.</p>
   <caption>Organism-specific examples</caption>
   <thead><tr><th scope="col">Protein</th><th scope="col">Gene</th><th scope="col">Organism</th><th scope="col">Entry</th></tr></thead>
   <tr>
-    <td>UDP-N-acetylglucosamine 1-carboxyvinyltransferase <code class="curie">UniProtKB:P0A749</code></td>
+    <td>UDP-N-acetylglucosamine 1-carboxyvinyltransferase <a href="https://www.uniprot.org/uniprotkb/P0A749"><code class="curie">UniProtKB:P0A749</code></a><br><span class="meta">MurA cocrystallized with fosfomycin; UniProtKB:P0A749 maps PMID:8994972 to PDB:1UAE. The parent target retains the primary binding evidence.</span></td>
     <td>murA</td>
-    <td><em>Escherichia coli (strain K12)</em></td>
+    <td><em>Escherichia coli (strain K12)</em> <a href="http://purl.obolibrary.org/obo/NCBITaxon_83333"><code class="curie">NCBITaxon:83333</code></a></td>
     <td><span class="pill">REVIEWED</span></td>
   </tr>
 </table>
@@ -716,6 +726,76 @@ intermediate, a precursor and a finished antibiotic side by side.</p>
 
 </div>
 
+<h2>Causal graphs</h2>
+<p class="meta">Evidence-backed mechanism graphs: how the compound reaches its
+target, what the target does, and how the effect propagates to growth inhibition
+or death.</p>
+<h3>Fosfomycin covalently modifies MurA Cys115 to block peptidoglycan biosynthesis <span class="pill">MECHANISTIC</span></h3>
+<p>Fosfomycin forms a covalent adduct with active-site Cys115 of UDP-N-acetylglucosamine enolpyruvyl transferase (MurA) in the presence of UDP-GlcNAc, inhibiting enolpyruvyl transfer and blocking bacterial peptidoglycan biosynthesis.</p><div class="table-scroll" role="region" aria-label="Nodes: fosfomycin_mura_cys115_cell_wall_inhibition" tabindex="0">
+<table>
+  <caption>Nodes — fosfomycin_mura_cys115_cell_wall_inhibition</caption>
+  <thead><tr><th scope="col">Node</th><th scope="col">Label</th><th scope="col">Type</th><th scope="col">Grounding</th></tr></thead>
+  <tr>
+    <td><code class="curie">fosfomycin</code></td>
+    <td>fosfomycin</td>
+    <td class="meta">COMPOUND</td>
+    <td> <a href="../antibacterial/fosfomycin.html"><code class="curie">CHEBI:28915</code></a></td>
+  </tr>
+  <tr>
+    <td><code class="curie">mura_transferase</code></td>
+    <td>UDP-N-acetylglucosamine enolpyruvyl transferase (MurA)<br><span class="meta">Examples: UDP-N-acetylglucosamine 1-carboxyvinyltransferase (murA) <a href="https://www.uniprot.org/uniprotkb/P0A749"><code class="curie">UniProtKB:P0A749</code></a>, <em>Escherichia coli (strain K12)</em> <a href="http://purl.obolibrary.org/obo/NCBITaxon_83333"><code class="curie">NCBITaxon:83333</code></a> <span class="pill">REVIEWED</span> — MurA cocrystallized with fosfomycin; UniProtKB:P0A749 maps PMID:8994972 to PDB:1UAE. The parent target retains the primary binding evidence.</span></td>
+    <td class="meta">GENE_OR_PROTEIN</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+  <tr>
+    <td><code class="curie">mura_cys115_covalent_adduct</code></td>
+    <td>covalently inactivated MurA-Cys115-fosfomycin complex</td>
+    <td class="meta">STATE</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+  <tr>
+    <td><code class="curie">peptidoglycan_biosynthesis</code></td>
+    <td>bacterial peptidoglycan biosynthesis</td>
+    <td class="meta">BIOLOGICAL_PROCESS</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+</table>
+
+</div>
+<div class="table-scroll" role="region" aria-label="Edges: fosfomycin_mura_cys115_cell_wall_inhibition" tabindex="0">
+<table>
+  <caption>Edges — fosfomycin_mura_cys115_cell_wall_inhibition</caption>
+  <thead><tr><th scope="col">Subject</th><th scope="col">Predicate</th><th scope="col">Object</th><th scope="col">Evidence</th></tr></thead>
+  <tr>
+    <td><code class="curie">fosfomycin</code></td>
+    <td>binds</td>
+    <td><code class="curie">mura_cys115_covalent_adduct</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/8994972">PMID:8994972</a></span> <span class="meta">(A 1.8-angstrom Escherichia coli MurA cocrystal resolved fosfomycin covalently attached to Cys115 alongside UDP-GlcNAc.)</span></li>
+</ul>
+</td>
+  </tr>
+  <tr>
+    <td><code class="curie">mura_transferase</code></td>
+    <td>participates in</td>
+    <td><code class="curie">mura_cys115_covalent_adduct</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/8994972">PMID:8994972</a></span> <span class="meta">(The E. coli MurA crystal structure defined the active-site Cys115 adduct geometry.)</span></li>
+</ul>
+</td>
+  </tr>
+  <tr>
+    <td><code class="curie">mura_cys115_covalent_adduct</code></td>
+    <td>inhibits</td>
+    <td><code class="curie">peptidoglycan_biosynthesis</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/8994972">PMID:8994972</a></span> <span class="meta">(Covalent modification of MurA Cys115 inactivates enolpyruvyl transfer in the peptidoglycan pathway.)</span></li>
+</ul>
+</td>
+  </tr>
+</table>
+
+</div>
 
 
 
@@ -777,19 +857,32 @@ intermediate, a precursor and a finished antibiotic side by side.</p>
     <span class="meta">2026-10-05 · codex · LLM-assisted</span>
     <p>Added reviewed PathwayMech relationships and any supported protein example from curation/pathway_links.yaml; organism and evidence limits are recorded in each basis.</p>
   </li>
+  <li>
+    <span class="pill">CURATED_CAUSAL_GRAPHS</span>
+    <span class="meta">2026-10-23 · antigravity · LLM-assisted</span>
+    <p>Added evidence-backed MECHANISTIC causal graph fosfomycin_mura_cys115_cell_wall_inhibition (4 nodes, 3 edges) grounded to curated UniProtKB protein_examples and primary literature (PMID:8994972).</p>
+  </li>
 </ol>
 
 <h2>Provenance</h2>
 <p class="meta">
   Seeded by <code>scripts/seed_from_sources.py</code> from the committed
   inventories in <code>data/raw/</code>.
-  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/fosfomycin.yaml">View the record</a>.
+  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/fosfomycin.yaml">View the record (YAML)</a>.
 </p>
+<p class="meta">
+  <strong>Explore across X-Mech:</strong>
+  <a href="https://culturebotai.github.io/MediaIngredientMech/app.html?q=fosfomycin">MediaIngredientMech (fosfomycin)</a>
+  &middot; <a href="https://culturebotai.github.io/CultureMech/?q=fosfomycin">CultureMech</a>
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q=fosfomycin">NaturalProductMech</a>
+  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q=fosfomycin">PathwayMech</a>
+  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q=fosfomycin">TraitMech</a>
+&middot; <a href="https://culturebotai.github.io/TaxonMech/browse.html?q=Streptomyces%20fradiae">TaxonMech (Streptomyces fradiae)</a></p>
 </main>
 <footer class="site">
   <p>
     Generated from <a href="https://www.ebi.ac.uk/chebi/">ChEBI</a> and
-    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
+    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30 (corpus digest <code>04a931dcbfed</code>, 3125 records). <a href="../browse-index.json" download="antibioticmech-browse-index.json">Download index (JSON)</a> · <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">LinkML schema</a>. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
   </p>
   <p>
     <strong>Workflow status does not establish human review.</strong>

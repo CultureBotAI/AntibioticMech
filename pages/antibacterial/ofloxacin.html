@@ -17,10 +17,20 @@
     <a href="../browse.html">Browse</a>
     <a href="../map.html">Map</a>
     <a href="../chemical-map.html">Chemical map</a>
+    <a href="../sequence-map.html">Sequence map (pLM)</a>
+    <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">Schema</a>
     <a href="https://github.com/CultureBotAI/AntibioticMech">Source</a>
+    <a href="https://culturebotai.github.io/mechs/">All Mech projects</a>
   </nav>
 </header>
 <main>
+<div class="record-topbar">
+  <p class="meta"><a href="../browse.html">Browse</a> <span class="sep">&middot;</span> <a href="../class/antibacterial.html">ANTIBACTERIAL</a></p>
+  <form class="record-search" action="../browse.html" method="get" role="search">
+    <input type="search" name="q" placeholder="Search all compounds…" aria-label="Search all compounds">
+    <button type="submit">Search</button>
+  </form>
+</div>
 <h1>ofloxacin</h1>
 <p class="meta">
   <code class="curie">antibioticmech:aro-2eea3233f3</code>
@@ -119,7 +129,7 @@ carries evidence — this is a mechanistic claim, not a classification.</p>
 <h2 id="activity">Activity spectrum</h2>
 <p class="meta">Measured or curated activity against specific taxa. A number
 without a method is not an observation — every row here carries an assay.</p>
-<p class="meta">76 observations &middot; <a href="ofloxacin/activity-1.html">Browse all observations</a> &middot; <a href="ofloxacin/record-0ebe9bf58f4c66c0652aa5d34c02f81222142f5b708534e1e3075fcf47f63511.json.gz" download>Complete record (JSON.gz)</a></p>
+<p class="meta">76 observations &middot; <a href="ofloxacin/activity-1.html">Browse all observations</a> &middot; <a href="ofloxacin/record-1d720df17d0167df39e1ca17e5b059090daba5d53c5b80ebfff0d0bb1b5f8c0a.json.gz" download>Complete record (JSON.gz)</a></p>
 <div class="table-scroll" role="region" aria-label="Activity observations" tabindex="0">
 <table>
   <caption>Activity observations</caption>
@@ -1481,7 +1491,7 @@ with ARO grounding where reported. Grouped by reported mechanism type.</p>
 </td>
     </tr>
     <tr>
-      <td>Salmonella serovars parE conferring resistance to fluoroquinolones</td>
+      <td>Salmonella serovars parE conferring resistance to fluoroquinolones<br><span class="meta">Evidence-scope review 2026-10-16-salmonella-pare-evidence-scope: The cited Enteritidis study found no independent parE effect in its tested background; an indirect contribution remained unresolved. This is not a universal inactivity claim or evidence for every serovar and inherited compound. Retain CARD&#39;s assertion as database evidence, without assigning an experimental protein, allele, taxon or susceptibility observation. Qualification references, not an upgrade of the CARD assertion: DOI:10.1128/aac.01005-08 (Results: Contribution of target gene mutations to quinolone resistance; Table 1: quinolone headers and relevant parE comparison; Table 3: compound headers and absence of a parE-specific comparison; Discussion: paragraph beginning Although complementation; publisher HTML text and selected table text; no visual table, figure or supplement verification). Reviewed 2026-10-16 by Codex; curation/card_evidence_reviews.json SHA-256 584f3e32ce0122eb2315fe09bbe22e058539bef184ad2d75756a6f3016bf2687.</span></td>
       <td><a href="http://purl.obolibrary.org/obo/ARO_3003317">ARO:3003317</a></td>
       <td><span class="meta">not organism-specific</span></td>
       <td class="meta">—</td>
@@ -1663,7 +1673,7 @@ or death.</p>
   </tr>
   <tr>
     <td><code class="curie">dna_gyrase</code></td>
-    <td>bacterial DNA gyrase</td>
+    <td>bacterial DNA gyrase<br><span class="meta">Examples: DNA gyrase subunit A (gyrA) <a href="https://www.uniprot.org/uniprotkb/P0AES4"><code class="curie">UniProtKB:P0AES4</code></a>, <em>Escherichia coli (strain K12)</em> <a href="http://purl.obolibrary.org/obo/NCBITaxon_83333"><code class="curie">NCBITaxon:83333</code></a> <span class="pill">REVIEWED</span> — Reference-strain bacterial DNA gyrase subunit A for the ARO:3000733 node grounding (E. coli K-12 reference context; PMID:3010848 assayed purified Micrococcus luteus DNA gyrase without a strain-specific reviewed Swiss-Prot entry).; DNA gyrase subunit B (gyrB) <a href="https://www.uniprot.org/uniprotkb/P0AES6"><code class="curie">UniProtKB:P0AES6</code></a>, <em>Escherichia coli (strain K12)</em> <a href="http://purl.obolibrary.org/obo/NCBITaxon_83333"><code class="curie">NCBITaxon:83333</code></a> <span class="pill">REVIEWED</span> — Reference-strain bacterial DNA gyrase subunit B for the ARO:3000733 node grounding (E. coli K-12 reference context; PMID:3010848 assayed purified Micrococcus luteus DNA gyrase).</span></td>
     <td class="meta">GENE_OR_PROTEIN</td>
     <td> <a href="http://purl.obolibrary.org/obo/ARO_3000733"><code class="curie">ARO:3000733</code></a></td>
   </tr>
@@ -1768,19 +1778,37 @@ or death.</p>
     <span class="meta">2026-10-05 · seed_from_sources</span>
     <p>Re-seeded; changed: activity_membership_collections (CRYPTIC 3.4.0). Upstream retrieval date 2026-08-30, unchanged.</p>
   </li>
+  <li>
+    <span class="pill">RESEEDED_FROM_SOURCES</span>
+    <span class="meta">2026-10-16 · seed_from_sources</span>
+    <p>Re-seeded; changed: resistance_mechanisms (CARD). Upstream retrieval date 2026-08-30, unchanged.</p>
+  </li>
+  <li>
+    <span class="pill">CURATED_UNIPROT_PROTEIN_EXAMPLES</span>
+    <span class="meta">2026-10-18 · antigravity · LLM-assisted</span>
+    <p>Added curated E. coli K-12 reference-strain DNA gyrase subunit A (P0AES4) and subunit B (P0AES6) UniProtKB protein examples on the ofloxacin_dna_gyrase_supercoiling_inhibition dna_gyrase causal graph node.</p>
+  </li>
 </ol>
 
 <h2>Provenance</h2>
 <p class="meta">
   Seeded by <code>scripts/seed_from_sources.py</code> from the committed
   inventories in <code>data/raw/</code>.
-  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/ofloxacin.yaml">View the record</a>.
+  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/ofloxacin.yaml">View the record (YAML)</a>.
+</p>
+<p class="meta">
+  <strong>Explore across X-Mech:</strong>
+  <a href="https://culturebotai.github.io/MediaIngredientMech/app.html?q=ofloxacin">MediaIngredientMech (ofloxacin)</a>
+  &middot; <a href="https://culturebotai.github.io/CultureMech/?q=ofloxacin">CultureMech</a>
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q=ofloxacin">NaturalProductMech</a>
+  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q=ofloxacin">PathwayMech</a>
+  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q=ofloxacin">TraitMech</a>
 </p>
 </main>
 <footer class="site">
   <p>
     Generated from <a href="https://www.ebi.ac.uk/chebi/">ChEBI</a> and
-    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
+    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30 (corpus digest <code>04a931dcbfed</code>, 3125 records). <a href="../browse-index.json" download="antibioticmech-browse-index.json">Download index (JSON)</a> · <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">LinkML schema</a>. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
   </p>
   <p>
     <strong>Workflow status does not establish human review.</strong>

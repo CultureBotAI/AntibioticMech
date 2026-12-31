@@ -17,10 +17,20 @@
     <a href="../browse.html">Browse</a>
     <a href="../map.html">Map</a>
     <a href="../chemical-map.html">Chemical map</a>
+    <a href="../sequence-map.html">Sequence map (pLM)</a>
+    <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">Schema</a>
     <a href="https://github.com/CultureBotAI/AntibioticMech">Source</a>
+    <a href="https://culturebotai.github.io/mechs/">All Mech projects</a>
   </nav>
 </header>
 <main>
+<div class="record-topbar">
+  <p class="meta"><a href="../browse.html">Browse</a> <span class="sep">&middot;</span> <a href="../class/antibacterial.html">ANTIBACTERIAL</a></p>
+  <form class="record-search" action="../browse.html" method="get" role="search">
+    <input type="search" name="q" placeholder="Search all compounds…" aria-label="Search all compounds">
+    <button type="submit">Search</button>
+  </form>
+</div>
 <h1>oritavancin</h1>
 <p class="meta">
   <code class="curie">CHEBI:82699</code>
@@ -146,6 +156,76 @@ carries evidence — this is a mechanistic claim, not a classification.</p>
 
 
 
+<h2>Causal graphs</h2>
+<p class="meta">Evidence-backed mechanism graphs: how the compound reaches its
+target, what the target does, and how the effect propagates to growth inhibition
+or death.</p>
+<h3>Oritavancin binds peptidoglycan D-Ala-D-Ala stems and pentaglycyl bridges to inhibit transglycosylation and transpeptidation <span class="pill">MECHANISTIC</span></h3>
+<p>Oritavancin binds Staphylococcus aureus cell-wall peptidoglycan via both D-Ala-D-Ala stem termini and pentaglycyl bridge segments, inhibiting both transglycosylation and transpeptidation steps of bacterial peptidoglycan biosynthesis.</p><div class="table-scroll" role="region" aria-label="Nodes: oritavancin_peptidoglycan_stem_bridge_cell_wall_inhibition" tabindex="0">
+<table>
+  <caption>Nodes — oritavancin_peptidoglycan_stem_bridge_cell_wall_inhibition</caption>
+  <thead><tr><th scope="col">Node</th><th scope="col">Label</th><th scope="col">Type</th><th scope="col">Grounding</th></tr></thead>
+  <tr>
+    <td><code class="curie">oritavancin</code></td>
+    <td>oritavancin</td>
+    <td class="meta">COMPOUND</td>
+    <td> <a href="../antibacterial/oritavancin.html"><code class="curie">CHEBI:82699</code></a></td>
+  </tr>
+  <tr>
+    <td><code class="curie">peptidoglycan_stem_and_bridge</code></td>
+    <td>peptidoglycan D-Ala-D-Ala termini and pentaglycyl bridges</td>
+    <td class="meta">CELL_STRUCTURE</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+  <tr>
+    <td><code class="curie">oritavancin_peptidoglycan_complex</code></td>
+    <td>oritavancin-bound peptidoglycan stem-and-bridge complex</td>
+    <td class="meta">STATE</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+  <tr>
+    <td><code class="curie">transglycosylation_and_transpeptidation</code></td>
+    <td>peptidoglycan transglycosylation and transpeptidation</td>
+    <td class="meta">BIOLOGICAL_PROCESS</td>
+    <td><span class="pill warn">REVIEWED_LABEL_ONLY</span></td>
+  </tr>
+</table>
+
+</div>
+<div class="table-scroll" role="region" aria-label="Edges: oritavancin_peptidoglycan_stem_bridge_cell_wall_inhibition" tabindex="0">
+<table>
+  <caption>Edges — oritavancin_peptidoglycan_stem_bridge_cell_wall_inhibition</caption>
+  <thead><tr><th scope="col">Subject</th><th scope="col">Predicate</th><th scope="col">Object</th><th scope="col">Evidence</th></tr></thead>
+  <tr>
+    <td><code class="curie">oritavancin</code></td>
+    <td>binds</td>
+    <td><code class="curie">oritavancin_peptidoglycan_complex</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/18258256">PMID:18258256</a></span> <span class="meta">(Whole-cell solid-state NMR on selectively labeled S. aureus established oritavancin contacts with both D-Ala-D-Ala stems and pentaglycyl bridges.)</span></li>
+</ul>
+</td>
+  </tr>
+  <tr>
+    <td><code class="curie">peptidoglycan_stem_and_bridge</code></td>
+    <td>participates in</td>
+    <td><code class="curie">oritavancin_peptidoglycan_complex</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/18258256">PMID:18258256</a></span> <span class="meta">(Solid-state NMR distance measurements defined the stem and bridge binding geometry in intact S. aureus cell walls.)</span></li>
+</ul>
+</td>
+  </tr>
+  <tr>
+    <td><code class="curie">oritavancin_peptidoglycan_complex</code></td>
+    <td>inhibits</td>
+    <td><code class="curie">transglycosylation_and_transpeptidation</code></td>
+    <td><ul class="plain evidence">
+  <li><span class="meta"><a href="https://pubmed.ncbi.nlm.nih.gov/18258256">PMID:18258256</a></span> <span class="meta">(Quantitative whole-cell NMR analysis demonstrated inhibition of both transglycosylation and transpeptidation in S. aureus.)</span></li>
+</ul>
+</td>
+  </tr>
+</table>
+
+</div>
 
 
 
@@ -187,19 +267,32 @@ carries evidence — this is a mechanistic claim, not a classification.</p>
     <span class="meta">2026-09-10 · seed_from_sources</span>
     <p>Re-seeded from updated data/raw/ inventories</p>
   </li>
+  <li>
+    <span class="pill">CURATED_CAUSAL_GRAPHS</span>
+    <span class="meta">2026-10-23 · antigravity · LLM-assisted</span>
+    <p>Added evidence-backed MECHANISTIC causal graph oritavancin_peptidoglycan_stem_bridge_cell_wall_inhibition (4 nodes, 3 edges) for the non-protein primary-literature target (PMID:18258256).</p>
+  </li>
 </ol>
 
 <h2>Provenance</h2>
 <p class="meta">
   Seeded by <code>scripts/seed_from_sources.py</code> from the committed
   inventories in <code>data/raw/</code>.
-  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/oritavancin.yaml">View the record</a>.
+  <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/data/antibiotics/antibacterial/oritavancin.yaml">View the record (YAML)</a>.
+</p>
+<p class="meta">
+  <strong>Explore across X-Mech:</strong>
+  <a href="https://culturebotai.github.io/MediaIngredientMech/app.html?q=oritavancin">MediaIngredientMech (oritavancin)</a>
+  &middot; <a href="https://culturebotai.github.io/CultureMech/?q=oritavancin">CultureMech</a>
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q=oritavancin">NaturalProductMech</a>
+  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q=oritavancin">PathwayMech</a>
+  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q=oritavancin">TraitMech</a>
 </p>
 </main>
 <footer class="site">
   <p>
     Generated from <a href="https://www.ebi.ac.uk/chebi/">ChEBI</a> and
-    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
+    <a href="https://card.mcmaster.ca/">CARD/ARO</a> on 2026-08-30 (corpus digest <code>04a931dcbfed</code>, 3125 records). <a href="../browse-index.json" download="antibioticmech-browse-index.json">Download index (JSON)</a> · <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">LinkML schema</a>. Project-authored data: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-DATA">CC BY 4.0</a>; code: <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/LICENSE-CODE">BSD-3-Clause</a>. Upstream terms and attribution apply.
   </p>
   <p>
     <strong>Workflow status does not establish human review.</strong>

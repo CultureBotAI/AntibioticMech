@@ -49,10 +49,10 @@ records**, including **133 curator-authored claims across 54 records**. There
 are still 2,605 records without resistance assertions or genotype rules. These
 are coverage counts, not completed primary reviews or independent experiments.
 
-The [combined progress ledger](2026-10-14-formaldehyde-resistance-progress.tsv) now places
+The [combined progress ledger](2026-10-14-platen-archive-resistance-progress.tsv) now places
 all 2,939 records on one current-hash index, with separate name-search, CARD
 reference-candidate, PHI-base identifier-review and HIVDB source-rule columns.
-Its [provenance and limitations](2026-10-14-formaldehyde-resistance-progress.json) distinguish
+Its [provenance and limitations](2026-10-14-platen-archive-resistance-progress.json) distinguish
 this stage summary from primary review. Individual paper dossiers and other
 curator/reference mappings remain in this report, not in that index.
 
@@ -10933,6 +10933,5128 @@ specifications, constructs or protocols were exported. Broader formaldehyde
 literature, supplements, exact experimental identities and whole-record primary
 review remain open, as does the corpus-wide goal.
 
+## Tropodithietic Acid: Reference Search Scope (2026-10-14)
+
+The [reference-context dossier](2026-10-14-tropodithietic-context.json) covers
+`CHEBI:156455`, Standard InChIKey `BLFCMITWMARUSM-UHFFFAOYSA-N`.
+The complete collection-aware record was inspected and all **2,939 current
+record hashes** were checked against the formaldehyde census before research.
+The record has no resistance or activity assertion. That is a coverage gap,
+not evidence that resistant organisms or genes do not exist.
+
+The complete retained discovery union has **15 distinct citations** for this
+record. The adopted ChEBI row supplies ten citation leads, with one overlap:
+the combined cohort therefore contains **24 distinct citations**. Two primary
+requests were attempted, and the other 22 candidates remain unreviewed.
+Discovery titles and source citation membership are not primary-result review.
+
+| Primary source | Observed result | Disposition |
+| --- | --- | --- |
+| PMID:26802120, DOI:10.1073/pnas.1518034113 | The planned Europe PMC full-text request returned HTTP 500. | Technical hold; no primary Results inspected. |
+| PMID:21263047, DOI:10.1128/aac.01222-10 | The separate publisher request returned HTTP 403. | Access hold; no primary Results inspected. |
+
+Neither study was retried or requested through another route. The second study
+is a distinct retained citation, not a fallback copy of the first. Neither
+failure is evidence about biological resistance. Both holds remain in force.
+
+Three complete, dated UniProt **2026_03** queries returned empty results:
+`lit_pubmed:26802120`, `lit_pubmed:21263047`, and
+`protein_name:"tropodithietic"`. These mean no entries in those exact queries,
+not absence of a protein, gene, reference mapping or resistance mechanism.
+The citation queries inspect reference metadata and do not replace the held
+primary studies.
+
+The separate broad `"tropodithietic"` query reports **3,932 entries**. Only its
+first **500-entry page** was retrieved; the other 3,432 entries were not assessed.
+All 500 retrieved entries are unreviewed references bearing a genome-submission
+title that mentions the compound and its producer. None of their returned
+protein or gene names contains the compound term. This is a concrete warning
+against treating a free-text database hit as a resistance determinant. It does
+not establish the search engine's complete matching logic or characterize the
+unretrieved pages. No candidate was assigned as a resistance protein.
+
+The returned page's reference species is **Phaeobacter porticola**,
+`NCBITaxon:1844006`, verified as an active species through UniProt taxonomy.
+Its submission title says Phaeobacter portensis; that title is not accepted as
+an authoritative synonym or experimental-subject crosswalk. Separately, the
+record's existing ChEBI producer label **Phaeobacter inhibens** resolves exactly
+to active species `NCBITaxon:221822`. This grounds a producer name only, not a
+resistant organism. The two species and their evidence roles remain distinct.
+
+The [offline replay](../scripts/audit_tropodithietic_context.py) verifies request
+plans, durable attempts, response checksums, complete versus partial search
+scope, candidate membership, and the frozen record/corpus baseline. Its
+[regressions](../tests/test_tropodithietic_context.py) reject malformed empty
+results, inconsistent pagination, taxon substitutions, changed bibliography
+context and unplanned biological payloads. **96 focused tests passed**, including
+the neighboring formaldehyde regressions. No biological record, source-owned
+input, embedding, generated page or existing historical export was changed.
+This research-only change does not renew the earlier whole-repository QC result
+or provide scientific signoff.
+
+All **eight scientific HTTP attempts** are terminal, with no automatic
+redirects or retries. No NCBI endpoint, outreach, source adoption, reuse-terms
+review, or GitHub mutation was performed for this cohort. #1040 remains
+deferred. No sequence, exact variant specification, construct, protocol or
+numeric AST was exported. Supported resistance-gene curation, primary results,
+exact alleles, experimental taxa/genomes and whole-record review remain open;
+the full corpus goal remains open as well.
+
+## Reference Citations on Existing Claims (2026-10-14)
+
+The [pinned citation plan](2026-10-14-reference-citation-plan.json) reuses
+previously inspected UniProt responses and research dossiers. Nine qualified
+reference citations were appended to seven existing curator claims across
+PR-39, blasticidin S and kasugamycin. No new HTTP requests or primary biological
+interpretations were made. NCBI and #1040 remain deferred.
+
+| Record | Existing claims receiving citations | Reference accessions |
+| --- | ---: | --- |
+| PR-39 | 1 | Q8ZRF5 |
+| Blasticidin S | 2 | P23843, P0AFH2 |
+| Kasugamycin | 4 | P23843, P0AFH2, P23847, P0AEF8 |
+
+These are reference proteins, **not exact experimental alleles or altered
+proteins**. The citations retain UniProt release, retrieval date, entry and
+sequence version, review status, reference taxon and attribution. They do not
+independently establish resistance, assign a reference strain or genome to a
+tested subject, or transfer a combined-genotype effect to one component.
+Operon-only claims were not given representative protein assignments.
+
+The [curation receipt](2026-10-14-reference-citation-curation.json) pins the
+before/after records and the exact append-only edits. The PR-39 canary was
+inspected before the remaining writes. All three records passed the validated
+writer, fresh-source merge equality and byte-exact inverse replay. Each gained
+one meaningful history event; original evidence, biological claims, activities,
+subject fields, source-owned slices and previous history were preserved. The
+historical resolver validates pinned citation deltas and reconstructs original
+bytes into an ignored local archive, avoiding duplicate public exports of
+existing experimental details. Unregistered or conflicting changes fail closed.
+
+The [successor census](2026-10-14-reference-citation-resistance-grounding.tsv)
+checks all 2,939 current record hashes. The
+[field index](2026-10-14-reference-citation-curator-resistance-fields.json)
+now finds UniProt citations on **56 curator claims**, citing **48 distinct
+accessions**, versus 49 claims and 43 accessions previously. This is citation
+coverage, not seven new experiments or newly resolved alleles. The corpus still
+contains 4,888 resistance assertions, including 133 curator claims; protein,
+taxon and strain-identifier slots are unchanged. All whole-record primary
+reviews remain open. Older censuses and research exports remain historical.
+
+All 2,936 other biological records and the source inputs remain byte-identical.
+The three changed records have identical embedding documents before and after;
+the full 2,939-document fingerprint remains `3e004ed52b93c849`, and existing
+vectors, metadata and maps are unchanged. No embedding refresh was needed.
+The six desktop/mobile page checks found the expected qualified citations,
+no page errors and no horizontal overflow. Visual inspection found heavy
+wrapping in the existing mobile table columns; this is a readability limitation,
+not a mobile usability signoff. Historical reconstruction requires either the
+pinned successor record or its checksum-verified local archive; later curation
+must preserve an explicit replay path rather than relaxing checksum checks.
+
+The first full-QC attempt was interrupted after two historical tests compared
+old receipts against the changed live records. Their checkpoint bindings were
+corrected, together with the same pattern in the kasugamycin test. Original
+claims and hashes remain asserted against historical records; three additional
+live-transition cases verify today's complete records by exact inverse and
+forward replay. All 232 affected and regression tests passed after the fix.
+The failed attempt and its log are retained separately from the final QC run.
+
+The [final verification](2026-10-14-reference-citation-verification.json)
+records all 12 authoritative local QC gates passing, including **5,155 tests
+passed and four skipped**, strict validation of all 2,939 records, zero corpus
+reproduction drift, and a current generated site. The skips are one historical
+CARD checkpoint mismatch and three empty skill-frontmatter parameter sets.
+Local RDKit is 2025.3.6 rather than the project-pinned 2026.3.5; the chemical
+map was checked, not regenerated. This is not a pinned-environment or whole-record
+scientific signoff. These changes remain local; no GitHub mutation occurred.
+
+## Streptothricins: Congener and Reference Boundaries (2026-10-14)
+
+The [new dossier](2026-10-14-streptothricin-context.json) scopes streptothricin F
+(`CHEBI:60821`), D (`CHEBI:60828`) and F(3+) (`CHEBI:60822`) without changing
+their records. The [2023 primary paper](https://doi.org/10.1371/journal.pbio.3002091)
+distinguishes isolated F and D from the commercial nourseothricin mixture.
+Its activity-spectrum Results and chemical-source paragraph were inspected;
+this is not a complete resistance, allele or individual-isolate review.
+Resistance to other antibiotics in its isolate cohort does not establish
+resistance to the streptothricin being tested.
+
+The native one-page **S1 Fig and S2 Fig** chemical-analysis supplements were
+rendered and visually inspected. Both describe **sulfate hydrates**, not the
+neutral structures or a bare trication. Therefore neither mixture-level results
+nor salt-form observations are silently transferred into these exact-structure
+records. No numeric AST was exported or converted. Table 1's RNA-target caption
+also does not justify assigning a protein accession to a ribosomal RNA locus;
+its mutant-level results were not reviewed in this checkpoint.
+
+The existing F record inherits **nourseothricin as an ARO exact synonym**.
+That name cannot safely identify the selected study's mixture as isolated F.
+This is a source-chemical-scope flag, not authorization to delete the synonym,
+rewrite the source inventory or reject all five inherited resistance assertions.
+The underlying source interpretation needs review before promoting new findings.
+
+Publication-linked UniProt metadata resolve a distinct SatA/YyaR reference:
+
+| Reference | Identity | Scope |
+| --- | --- | --- |
+| `UniProtKB:P37506` | Reviewed `satA` / `yyaR`, locus `BSU40740`; entry 136, sequence 1; Bacillus subtilis strain 168, `NCBITaxon:224308`, under species `NCBITaxon:1423` | New publication-linked reference candidate; not a tested allele or assigned subject. |
+| `UniProtKB:B7JE95` | Existing unreviewed CARD-linked reference, entry 70, sequence 1; Bacillus cereus AH820, `NCBITaxon:405535`, under species `NCBITaxon:1396` | Preserved separately; not replaced by the B. subtilis entry. |
+
+The complete one-result UniProt query and four reused native taxonomy responses
+are pinned to release `2026_03`. The two proteins are not interchangeable, and
+their differing species do not alone prove the CARD assertion false.
+The separate [2017 SatA primary study](https://doi.org/10.1128/aem.01590-17)
+returned **HTTP 403** from its publisher. It is now **ACCESS_HOLD**: no retry,
+alternate access route or primary-Results signoff was attempted.
+
+The [verification receipt](2026-10-14-streptothricin-verification.json) records
+the offline replay, regression checks and preservation audit. Seven individually
+planned HTTP attempts include two separately inspected publisher storage hops;
+there were no automatic redirects, retries, NCBI requests or outreach. No
+source was adopted, and #1040 and reuse-terms work remain deferred. All 2,939
+biological records, existing research exports and prior uncommitted changes
+remain preserved. Whole-record and corpus-wide reviews remain open.
+
+## SttH: Publication References and Species Synonym (2026-10-14)
+
+The [SttH dossier](2026-10-14-stth-reference-context.json) follows the distinct
+[2006 study](https://doi.org/10.1074/jbc.m602294200), `PMID:16641084`, without
+changing the three streptothricin records or lifting their chemical-form holds.
+A complete, seven-result UniProt publication query identifies reviewed
+`UniProtKB:Q1MW86`, gene `sttH`, as a reference candidate (entry 58, sequence 2;
+release `2026_03`). This is not an experimental allele assignment.
+
+Its reference organism is **Streptomyces noursei**, species `NCBITaxon:1971`.
+The reused native UniProt taxonomy response explicitly lists **Streptomyces
+albulus** as a synonym. That supports species-level reference-name resolution;
+the protein's common-name field alone would not. No experimental strain or
+genome identifier is resolved by this synonym.
+
+Six unreviewed entries share the same paper citation: `Q1MW87`, `C5NM84`,
+`C5NM86`, `C5NM87`, `Q1MW85` and `C5NM85`. They remain separately versioned
+bibliographic matches, not additional resistance determinants. Not selecting
+them does not establish that resistance activity is absent.
+
+The DOI's publisher chain was inspected one hop at a time. Its intermediate
+**HTTP 200 page was a redirect locator, not primary text**. The final journal
+request returned **HTTP 403**, so the paper is now **ACCESS_HOLD**, with no
+retry or alternate route. Primary Results, chemical identity and experimental
+subjects remain unreviewed. The separate `PMID:19897889` citation remains an
+unreviewed bibliography lead, not a substitute copy of the held paper.
+
+The [verification receipt](2026-10-14-stth-reference-verification.json) records
+offline replay and regression checks. Five individually planned HTTP attempts
+included three manually inspected redirect hops. There were no automatic
+redirects, NCBI requests, outreach, source adoption, biological record changes
+or new resistance assertions. No numeric AST, sequences, variants, constructs
+or protocols were exported. #1040 and reuse-terms work remain deferred; all
+2,939 records remain in scope and the corpus-wide investigation remains open.
+
+## SttH Follow-up: Distinct References Under One Species (2026-10-14)
+
+The [2009 follow-up dossier](2026-10-14-stth-followup-context.json) assesses the
+separate [Maruyama and Hamano study](https://doi.org/10.1271/bbb.90499),
+`PMID:19897889`. Its complete UniProt publication query returns nine entries
+in release `2026_03`, including two reviewed reference proteins:
+
+| Reference | Gene metadata | Version | Interpretation |
+| --- | --- | --- | --- |
+| `UniProtKB:Q1MW86` | `sttH` | Entry 58, sequence 2 | Same reference projection as the preceding checkpoint; not an independent new allele. |
+| `UniProtKB:C5NU54` | `sttH`, alias `sttH-sn` | Entry 41, sequence 1 | Additional reference relative to that checkpoint; not merged with Q1MW86. |
+
+Both currently name **Streptomyces noursei**, species `NCBITaxon:1971`.
+The prior native taxonomy response is reused without a new taxonomy request.
+Neither a shared species ID nor the shared `sttH` symbol establishes the same
+locus, strain, experimental protein or allele. These two accessions remain
+separate, and no reference version is asserted to be the sequence tested in
+the paper. The seven other publication-linked entries are retained only as
+bibliographic matches, not automatically promoted to resistance determinants.
+
+The DOI returned one official Oxford journal destination; its separately
+planned request returned **HTTP 403**. This distinct paper is now
+**ACCESS_HOLD** too. No primary Results or experimental subjects were reviewed,
+and no retry or alternate route was attempted. The preceding 2006 and 2017
+paper holds remain unchanged. This supersedes the preceding checkpoint's
+unrequested status for the 2009 lead, not either older access hold.
+
+The [verification receipt](2026-10-14-stth-followup-verification.json) records
+three one-shot scientific requests, offline replay, regression coverage and
+preservation of all 2,939 biological records. No chemical-scope hold was
+lifted, no resistance assertion or experimental identifier was added, and no
+numeric AST, sequence, variant, construct or protocol was exported. NCBI and
+#1040 remain deferred; whole-record and corpus-wide review remain open.
+
+## Equisetin: Activity Is Not a Resistant Allele (2026-10-14)
+
+The [equisetin dossier](2026-10-14-equisetin-context.json) assesses
+`CHEBI:142135`, Standard InChIKey `QNQBPPQLRODXET-HMHJLHGTSA-N`, which has no
+existing resistance assertion. Its two completed vocabulary queries retain
+eight candidate identities. One now has selected primary-text review; seven
+remain unreviewed. The AGR and MED records with similar mammalian-study titles
+are neither merged nor counted as independent experiments without a crosswalk.
+The TA-289 title lead names an equisetin-like compound, not an established
+exact-compound match.
+
+[Ding et al. 2021](https://doi.org/10.3389/fchem.2021.772858), `PMID:34869220`,
+is a research article. Its inspected Results report equisetin activity against
+**Bacillus subtilis ATCC 6051** and reduced antibacterial effects with vitamin C.
+This is measured activity and non-genetic modulation, not a resistant allele
+or a clinical resistance call. The paper reports MIC and inhibition-zone
+endpoints separately; no values were exported or zones converted to MIC.
+The proposed Fenton-chemistry explanation is not treated as genetically
+established causality or a complete mechanism.
+
+The assay species is grounded to **NCBITaxon:1423**, using a reused native
+UniProt taxonomy response. ATCC 6051 remains a source strain label without an
+assigned strain TaxID or genome. The reference strain 168 and its protein
+identifiers are not substituted for the assay subject.
+
+The paper's highlighted biosynthetic locus belongs to **xanthobaccin A** in
+Actinoalloteichus hymeniacidonis, not to an equisetin resistance gene in the
+assay organism. Its comparative gene-cluster accessions are not assay genomes.
+Likewise, cited HSAF oxidative-stress and transcriptomic results are not
+transferred to equisetin. No UniProt resistance-protein assignment is supported
+by the reviewed Results; this is not a claim that no resistance gene exists.
+
+Commercial equisetin is named, but exact product, lot and stereochemical
+identity were not independently verified. Figures and supplements remain
+unreviewed. No biological record changed, and the seeded antiviral role was
+not replaced. The [verification receipt](2026-10-14-equisetin-verification.json)
+records offline replay, regression checks and preservation of all 2,939
+records. One planned EBI request succeeded; no NCBI requests, retries, source
+adoption or outreach occurred. #1040 remains deferred, and existing source
+holds remain in force. Whole-record and corpus-wide review remain open.
+
+## Equisetin Follow-up: Host Context and Component References (2026-10-14)
+
+The [follow-up dossier](2026-10-14-equisetin-followup-context.json) retains the
+same exact equisetin record and separates three study contexts. The eight
+original discovery identities now have two scoped primary-text reviews,
+one access hold with primary Results unreviewed, and five unassessed leads.
+Thus six original candidates still lack primary-results review, including
+the held paper. A separately verified bibliography link adds one new primary
+study; this is not a ninth result of the original queries.
+
+The TA-289 study, `PMID:23715404`,
+[DOI:10.1039/c3mb70056a](https://doi.org/10.1039/c3mb70056a), redirected to an
+Oxford publisher page that returned **403**. It is now **ACCESS_HOLD**:
+no retry or alternate route was used, and its primary Results were not
+reviewed. An equisetin-like name does not establish exact compound identity
+or permit transferring genetic findings to equisetin.
+
+[Zhong et al. 2024](https://doi.org/10.1016/j.heliyon.2024.e25458),
+`PMID:38327434`, concerns mouse **3T3-L1 adipocyte metabolism**. Its
+insulin-resistance background is not antimicrobial resistance; AMPK signaling
+does not establish a microbial resistance determinant. Culture antibiotics
+are reagents, not susceptibility observations. The CC BY-NC-ND article is
+reference-only, with no source-data adoption or text/figure redistribution.
+The similarly titled AGR record remains unresolved rather than merged or
+counted as independent replication.
+
+Native reference `bib24` in that article supplies matching DOI, PMID and PMC
+identifiers for [Larson et al. 2020](https://doi.org/10.1371/journal.pone.0233485),
+`PMID:32470050`, *Pyrrolocin C and equisetin inhibit bacterial acetyl-CoA
+carboxylase*. Selected primary text reports inhibition of the **biotin
+carboxylase** component of recombinant **E. coli** ACC, with no inhibition of
+carboxyltransferase in the reported comparison. This is biochemical-target
+evidence, not an equisetin-resistant allele. The enzyme donor strain and
+exact binding interaction remain unresolved. Activity-panel resistance to
+other drugs, PYRC transcriptomics, and discussion of other ACC inhibitors'
+alleles are not transferred to equisetin. IC90 is not converted to MIC.
+The 2020 S. aureus and 2021 B. subtilis contexts do not establish a single
+universal mechanism or interchangeable experimental conditions.
+
+Three complete, release-pinned UniProt metadata queries distinguish search
+scope: the exact PMID returned zero entries; a reviewed biotin-carboxylase
+query using `organism_id:562` also returned zero; using `taxonomy_id:562`
+returned two. Official field configuration was inspected before the third
+query. This observed contrast limits the earlier empty-query interpretation;
+it is not a general absence claim or a universal claim about API semantics.
+The provider's alternate-PMID suggestion was not followed.
+
+| Reference protein | Reference organism and rank | Scope |
+| --- | --- | --- |
+| `UniProtKB:P24182`, `accC` (alias `fabG`), entry 218 / sequence 2 | E. coli (strain K12), `NCBITaxon:83333`, strain | Function/taxonomy reference only |
+| `UniProtKB:Q8X9B6`, `accC`, entry 142 / sequence 1 | E. coli O157:H7, `NCBITaxon:83334`, **no rank** | Function/taxonomy reference only |
+
+Neither returned bibliography includes the selected 2020 PMID. The proteins
+remain separate candidates, not direct citation matches, tested enzyme
+assignments, or resistant alleles. Both reference lineages resolve to
+E. coli, `NCBITaxon:562`. Reused native taxonomy also grounds the paper's
+S. aureus and E. faecalis species contexts to `NCBITaxon:1280` and
+`NCBITaxon:1351`; no experimental strain, genome or resistant-isolate
+assignment follows. Five native taxonomy responses were reused without
+new taxonomy or NCBI requests.
+
+The [verification receipt](2026-10-14-equisetin-followup-verification.json)
+records offline reproduction, focused/dependency regression checks, and
+preservation of all 2,939 biological records and earlier work. Eight one-shot
+HTTP attempts include one API-configuration request, one manually reviewed
+redirect hop and the publisher 403. Two local plan-helper errors occurred
+after valid plans were saved; both recoveries are recorded, with no repeated
+request or preparation. The initial dossier draft is preserved privately;
+its follow-up accounting labels were clarified before final verification.
+No biological record changed, and no exact variant, sequence, construct,
+protocol or numeric AST was exported in this pass. Figures and supplements remain
+unreviewed. NCBI/#1040 and prior holds remain deferred; whole-record and
+corpus-wide review remain open. These checks do not renew the earlier
+full-QC receipt.
+
+## Equisetin Leads: Indexed Abstracts and Access Holds (2026-10-14)
+
+The [indexed-lead dossier](2026-10-14-equisetin-leads-context.json) evaluates
+three more discovery identities without promoting their abstracts to primary
+Results review. Each exact Europe PMC query returned one complete core record.
+Two older review leads, `MED:10934347` and `MED:17707105`, remain unassessed.
+Six of the original eight identities still lack primary-results review:
+three access-held papers, one abstract-only AGR record and those two reviews.
+The separately discovered 2020 paper remains an additional bibliography lead,
+not an extra result of the original queries.
+
+[Han et al.](https://doi.org/10.1016/j.micpath.2025.108215), `PMID:41317882`,
+was first published electronically on **2025-11-28** and assigned to the
+**February 2026** issue. Its indexed abstract describes equisetin activity
+against multidrug-resistant **Enterococcus faecalis** and a transcriptomic
+response. Neither the MDR label nor gene-expression response establishes an
+equisetin-resistant allele. The abstract's reported lack of induced resistance
+is not treated as universal proof that resistance cannot arise. No numerical
+AST, gene-specific mechanism or experimental identifier was imported.
+The species name maps to **NCBITaxon:1351** through a reused native UniProt
+taxonomy response. That is abstract-level species-name grounding only, not
+verification of the tested strain, genome, protein or allele.
+
+The DOI's Elsevier Linking Hub destination returned an HTTP 200 **redirect
+page**, not article text. Its exact HTML refresh and subsequent HTTP redirect
+were inspected and planned separately. The final ScienceDirect destination
+returned **403**, establishing a new **ACCESS_HOLD**. No retry, alternate
+route, primary-results review or figure/supplement review followed. Routing
+query parameters remain in private receipts, not the public dossier.
+
+The [2015 antibiotic-library paper](https://doi.org/10.4155/fmc.15.97),
+`PMID:26431450`, describes small-molecule mimics of tetramate natural products
+in its indexed abstract. Analogue activity is not transferred to the exact
+parent equisetin structure, and antimicrobial-resistance motivation is not
+a parent-compound resistance-allele finding. Its DOI led to Taylor & Francis,
+which returned **403**. This is a separate **ACCESS_HOLD**; primary Results
+remain unreviewed, with no retry or alternate route.
+
+`AGR:IND608566932` independently supplies indexed host-adipocyte metabolic
+context, not microbial resistance evidence. Its native response has no DOI,
+PMID or PMC crosswalk. Similarity to `MED:38327434` therefore does not become
+a verified identity merge or an independent biological replicate. Its host
+metabolism genes are not assigned as microbial resistance determinants.
+
+The [verification receipt](2026-10-14-equisetin-leads-verification.json)
+records nine one-shot HTTP attempts, four manually reviewed redirect hops,
+offline replay, focused/dependency tests, and preservation of all 2,939
+biological records and earlier work. The only HTTP 200 responses were three
+metadata records and the locator page. No new UniProt query, biological
+curation, source adoption, numerical AST, variant, sequence, construct or
+protocol export occurred. NCBI/#1040 and every prior access hold remain
+deferred. Whole-record and corpus-wide investigation remain open; these
+research checks do not renew the earlier full-QC receipt.
+
+## Beauvericin: Reference Genes and a Primary Hold (2026-10-14)
+
+The [reference dossier](2026-10-14-beauvericin-reference-context.json) covers
+`CHEBI:3000`, Standard InChIKey `GYSCAQFHASJXRS-FFCOJMSVSA-N`. The current
+record has no resistance assertion. Its canonical and alias vocabulary
+queries each returned the same 58 candidate identities; repeated query
+memberships are not independent evidence. None has a primary-results
+signoff from this pass, and a title naming a gene is not an allele assessment.
+
+The selected [2016 study](https://doi.org/10.1128/aac.01959-16),
+`PMID:27736764`, distinguishes beauvericin efflux and regulatory circuitry
+from azole potentiation in its title. Its planned EBI full-text request
+returned **HTTP 500**, with an explicit JSON server-error body, not article
+XML. The route is now **TECHNICAL_HTTP_500_HOLD**. No retry or alternate route
+was used. A local XML inspection of that error body failed without yielding
+primary content; neither the error nor the title is treated as Results review.
+The [2018 study](https://doi.org/10.1128/aac.01655-18), `PMID:30249688`, and
+the [other 2016 study](https://doi.org/10.1038/nchembio.2165), `PMID:27571477`,
+remain unrequested at primary-text scope after the canary failure.
+
+Four separately planned UniProt metadata queries, all complete at release
+**2026_03**, give a useful reference-only distinction. The 2016 PMID query
+returned one entry. The 2018 PMID query and a reviewed-only `YOR1`/`STB5`
+name query in the C. albicans lineage returned zero. Removing only that
+review-status filter returned two unreviewed entries. Thus the empty
+reviewed-only result does not establish missing genes or proteins.
+
+| Gene | UniProt reference | Review status; entry / sequence version | Ordered loci |
+| --- | --- | --- | --- |
+| ZCF29 | [A0A1D8PRB7](https://www.uniprot.org/uniprotkb/A0A1D8PRB7/entry) | Reviewed; 48 / 1 | CAALFM_C703220CA; orf19.12598 |
+| STB5 | [Q5A926](https://www.uniprot.org/uniprotkb/Q5A926/entry) | Unreviewed; 148 / 1 | CAALFM_C101200WA; orf19.10818 |
+| YOR1 | [A0A1D8PIM2](https://www.uniprot.org/uniprotkb/A0A1D8PIM2/entry) | Unreviewed; 45 / 1 | CAALFM_C209990CA; orf19.9349 |
+
+ZCF29's returned bibliography includes `PMID:27736764`. STB5 and YOR1 are
+name/species reference candidates whose returned bibliographies cite genome
+papers, not any of the three selected resistance-study leads. Database
+review status, gene labels and shared reference strain do not establish
+experimental role, causal resistance mechanism or exact allele identity.
+The two unreviewed entries are not promoted to reviewed proteins, and no
+Yor1 mapping from S. cerevisiae or C. glabrata is substituted.
+
+All three entries name **C. albicans SC5314 / ATCC MYA-2876**, reference
+**NCBITaxon:237561**, rank **strain**. A reused native UniProt taxonomy
+response independently checks that reference identity and its species
+ancestor, **Candida albicans, NCBITaxon:5476**. This is reference lineage
+grounding, not proof that SC5314, its deposited genome or these protein
+sequences identify the tested organisms or alleles. No experimental genome
+or sample identifier was assigned.
+
+The [verification receipt](2026-10-14-beauvericin-reference-verification.json)
+records five one-shot HTTP attempts, offline replay, regression tests and
+preservation of all 2,939 biological records and earlier work. No new
+resistance assertion, numeric AST, exact variant, sequence, construct or
+protocol was exported. Primary Results, figures, supplements and exact
+compound/experimental-subject joins remain unresolved. NCBI/#1040 and all
+earlier source holds remain deferred. Whole-record and corpus-wide review
+remain open; these research checks do not renew the earlier full-QC receipt.
+
+## Enniatins: Congener Boundaries and an Explicit Reference Crosswalk (2026-10-14)
+
+The [dossier](2026-10-14-enniatin-context.json) preserves three distinct records:
+enniatin A (`CHEBI:64651`), enniatin B (`CHEBI:64649`), and beauvericin
+(`CHEBI:3000`). Their initial discovery memberships total 97 across 76 distinct
+candidate identities. The selected [2026 study](https://doi.org/10.3390/jof12070524),
+`PMID:42506285`, was retrieved for A and beauvericin, not B; B is assessed through
+that related-record lead. Selected primary text and captions were reviewed,
+not visual figures or supplements. This is one scoped study review, not 76
+completed reviews or a whole-record signoff.
+
+The paper names FgABCB8 as `FGSG_08823`, with `FGRAMPH1_01G10921` in Results
+3.2, but also prints `FGRAMPH1_01G010921` with an extra zero. Two complete exact
+gene queries returned zero UniProt entries. Provider spelling suggestions were
+not followed. A separately planned query for the literal labels across indexed
+fields returned one candidate; its requested EnsemblFungi cross-reference list
+was empty. An accession-specific metadata query then supplied the explicit
+**VEuPathDB cross-reference `FungiDB:FGRAMPH1_01G10921`**. This native link, not a
+guessed G-to-T substitution or the search hit alone, grounds the reference to
+[UniProtKB:I1RWY3](https://www.uniprot.org/uniprotkb/I1RWY3/entry).
+
+The entry is **unreviewed**, release **2026_03**, entry version **82**, sequence
+version **1**, with native ORF label `FGRAMPH1_01T10921`. Its generic submitted
+protein name is retained as annotation, not functional proof. The returned
+bibliography contains genome papers, not this 2026 study. Reference EMBL
+accessions `HG970333` and `CEF77263.1` are not experimental genome or allele
+assignments. The extra-zero source label remains unresolved.
+
+Reused native taxonomy responses ground the reference to **PH-1,
+NCBITaxon:229533**, rank **strain**, and its species to **NCBITaxon:5518**.
+The species response explicitly lists *Fusarium graminearum* as a synonym of
+*Gibberella zeae*. The paper's native background `FgLH03` is not assigned PH-1's
+strain identifier. Its heterologous yeast host is separately grounded at
+*Saccharomyces cerevisiae*, **NCBITaxon:4932**, species rank. Growth-assay label
+`AD12345678` and export-method label `AD1-8` are retained without independently
+asserting exact derivative equivalence. No tested genome is assigned.
+
+The native-fungus comparison names **A1, B, and B1**, not A. A1/B1 sensitivity
+effects cannot be transferred to A/B. B did not noticeably inhibit growth in
+the reported native comparison; that does not establish a resistant allele or
+species-wide resistance. For yeast growth, Results and Figure 4 name **B1**,
+while Methods name **B**; Results and caption also disagree in dose-unit wording.
+Those conflicts remain open. Beauvericin has reported heterologous growth
+protection context, not a demonstrated native-fungus resistance assertion.
+The B supernatant assay supports the authors' export interpretation at its
+reported scope, not an MIC or direct transport-kinetics measurement. Relative
+growth/AUC, transcript induction, and extracellular chemical signal stay
+separate; MICs cited from earlier studies are not imported into these assays.
+
+The [verification receipt](2026-10-14-enniatin-verification.json) covers offline
+replay, regression tests, five one-shot HTTP requests, and preservation of all
+2,939 records and earlier work. No new resistance assertion, numeric AST,
+variant, sequence, construct or protocol was exported. Compound-label conflicts,
+figure/supplement review, and exact experimental identity prevent curation in
+this pass. The earlier beauvericin primary hold was not retried. NCBI/#1040
+remains deferred; no source was adopted. Corpus-wide review remains open, and
+these research checks do not renew the earlier full-QC receipt.
+
+## Platensimycin and Platencin: Historical Donor Archives (2026-10-14)
+
+The [archive dossier](2026-10-14-platen-archive-context.json) resolves explicit
+donor reference crosswalks for the 2014 paper's deposited genes. Its cached
+accepted manuscript identifies MA7327 fabF as KF543053 and fabH as KF543054.
+The accession page was visually rechecked; this is not a new review of the
+whole paper or its uninspected supplements. The prior publisher hold was not
+retried, and no article or figure was requested again.
+
+| Donor gene | ENA parent / protein | UniParc | Historical UniProtKB |
+| --- | --- | --- | --- |
+| fabF | KF543053.1 / AHA90851.1 | UPI0003C98D16 | V5NR11, inactive |
+| fabH | KF543054.1 / AHA90852.1 | UPI0003C9A5B9 | V5NT21, inactive |
+
+The ENA coding rows explicitly provide their parent accession and MA7327
+strain label. Their gene, scientific-name and taxon fields are blank, not
+silently filled from a different row. The parent records supply **Streptomyces
+platensis, species NCBITaxon:58346**, by that explicit parent link. Reused UniProt
+taxonomy agrees at species rank; it does not establish a MA7327 strain TaxID.
+UniParc's complete database pages independently bind each version-1 EMBL
+protein to its historical UniProtKB cross-reference. The EMBL references are
+active; the UniProtKB/TrEMBL references are inactive in release **2026_03**.
+The cross-reference last-update dates are not asserted to be inactivation dates.
+
+The current UniProtKB query for the two exact versioned protein IDs returned
+zero entries. This does not prove global absence, nor does the archive status
+explain every earlier empty search. No active current UniProtKB mapping is
+established. UniParc membership does not prove a tested allele, strain identity,
+resistance phenotype, or genome; these short gene archives are not whole genomes.
+
+The [curation receipt](2026-10-14-platen-archive-curation.json) records an
+append-only reference update to the existing **FabF claim in each of the two
+records**: one qualified note, three source citations and one history event per
+record. The tested host remains **Streptomyces albidoflavus SB12013**, species
+NCBITaxon:1886, distinct from the donor. Platencin's partial resistance / reduced
+susceptibility is not promoted to full resistance. PtmP3 claims, original
+mechanisms, phenotypes, evidence, source-owned fields and chemical identities
+are preserved. The FabH negative comparison remains in the research dossier,
+not a new positive resistance claim. No protein-accession slot, experimental
+allele, strain TaxID, genome, sequence, construct, protocol or numeric AST was added.
+
+The validated canary passed round-trip loading, fresh-seed merge equality and
+embedding-document equality before production writes. Exact delta restoration
+preserves the historical J1074 and earlier platen checkpoints. The
+[successor census](2026-10-14-platen-archive-resistance-grounding.tsv) and
+[field index](2026-10-14-platen-archive-curator-resistance-fields.json) retain all
+2,939 records and the same claim counts. The field index deliberately leaves
+query-bearing database URLs unclassified; that is a citation-parser boundary,
+not evidence that the archive grounding is absent. The
+[verification receipt](2026-10-14-platen-archive-verification.json) records the
+checks actually completed and their environment limitations.
+
+All 11 planned scientific requests returned HTTP 200 without retries or
+redirects. They retrieved only ENA/UniProt metadata and API field definitions;
+NCBI was not contacted, #1040 remains deferred, no source was adopted, and all
+other source holds remain intact. Whole-record primary review and the
+corpus-wide investigation remain open.
+
+## Ciclopirox: Induction References and Primary Access Hold (2026-10-14)
+
+The [ciclopirox checkpoint](2026-10-14-ciclopirox-context.json) keeps neutral
+`CHEBI:453011` and olamine salt `CHEBI:31398` distinct. Both currently lack
+resistance assertions. The frozen preflight checked all 2,939 current record
+hashes and retained both earlier discovery histories. The broader queries have
+81 and 28 candidate identities respectively; these remain search matches, not
+verified compound-specific experiments.
+
+Three complete, sequence-free UniProt citation queries returned six memberships
+representing five distinct reviewed reference proteins in release `2026_03`:
+
+| Reference Gene | UniProtKB | Entry / Sequence Version | Selected Citation |
+| --- | --- | --- | --- |
+| CFL1, synonym FRE1 | Q5A446 | 125 / 2 | PMID:12760852; PMID:15790671 |
+| CSA1, synonym WAP1 | G1UB63 | 61 / 1 | PMID:15790671 |
+| SOD4, synonyms PGA2 and SOD32 | Q5AD05 | 133 / 1 | PMID:15790671 |
+| RBT5 | Q59UT4 | 104 / 1 | PMID:15814599 |
+| PGA7, synonyms CRW3 and RBT6 | Q59UT5 | 98 / 1 | PMID:15814599 |
+
+Each selected citation is labeled `INDUCTION` in the native UniProt reference
+metadata. This is not evidence of a resistant allele, causal phenotype, or
+drug target. Repeated CFL1 query membership is not an additional protein or
+independent experiment. Primary gene names, synonyms, ordered loci, and ORF
+names retain their separate source fields.
+
+All five entries name the SC5314 reference strain, `NCBITaxon:237561`. Its
+previously captured native UniProt taxonomy response establishes the species
+lineage `NCBITaxon:5476`, *Candida albicans*. Neither identifier is assigned to
+an experimental subject, allele, or genome from these papers.
+
+The single Europe PMC request for PMID:12760852 returned a technical HTTP 500.
+The JSON error is pinned, not treated as article text or a negative biological
+finding. No retry or alternate full-text route was used. The distinct 2005
+papers, PMID:15790671 and PMID:15814599, remain primary-text unrequested after
+that canary error. Their database citation links do not replace primary review.
+Paper titles alone do not resolve the tested salt or neutral chemical form.
+
+The [verification receipt](2026-10-14-ciclopirox-verification.json) records
+focused and expanded tests, offline replay, and preservation checks. No
+biological record, generated page, embedding, source-owned input, or earlier
+dated evidence export is changed. No resistance assertion or experimental identifier is
+curated from induction-only metadata. NCBI requests, contact, source adoption,
+and reuse-terms review remain untouched; #1040 and all prior source holds remain
+deferred. Whole-record and full-corpus investigation remain open.
+
+## Ciclopirox: Independent 2019 Susceptibility Study (2026-10-14)
+
+The distinct retained study by Conley et al. (2019),
+[PMID:30633761 / DOI:10.1371/journal.pone.0210547](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0210547),
+was obtained from its publisher in one HTTP 200 request. This was not a retry
+of the held 2003 study. Its two discovery-query memberships represent one
+publication, selected from neutral-ciclopirox searches; discovery membership
+does not establish the tested chemical form.
+
+Selected primary text describes a laboratory E. coli K-12 BW25113 screen:
+96 deletion strains were assessed, 43 had lower ciclopirox MICs, and the authors
+retained a 21-strain subset after comparison filters. This direction supports
+increased susceptibility, not newly resistant isolates or alleles. The screen
+does not identify a unique direct target. Prior-study findings recounted in the
+paper are not new experiments, and the catechol assay cannot by itself uniquely
+identify enterobactin. Native figures and supplementary MIC tables remain
+unreviewed; no per-gene quantitative or allele signoff is made here.
+
+The complete UniProt `lit_pubmed:30633761` query returned zero entries in release
+`2026_03`. This is a scoped citation-index result, not proof that the named genes
+lack proteins or function. No gene-name/locus searches or protein substitutions
+were made. The cached UniProt K12 taxonomy response supports **NCBITaxon:562**
+at species rank. Although its strain list contains BW25113, **NCBITaxon:83333**
+does not uniquely identify that experimental background or its derivatives.
+No derivative TaxID, genome, BioSample or exact allele was assigned.
+
+The inspected reagent paragraph names ciclopirox and its supplier, without an
+independently verified exact product/lot structure. Neutral **CHEBI:453011** and
+olamine **CHEBI:31398** remain separate; findings were not transferred between
+them. No resistance or activity assertion was written. MIC remains the endpoint
+for prospective `mg/L` normalization; no numerical values or clinical resistance
+interpretations were exported or inferred.
+
+The replayable checkpoint is
+`research/2026-10-14-ciclopirox-primary-context.json`, generated by
+`scripts/audit_ciclopirox_primary.py`. It pins the publication, source-location
+hashes, complete empty query, reused taxonomy, discovery membership and both
+historical record snapshots. Its verification receipt is
+`research/2026-10-14-ciclopirox-primary-verification.json`.
+
+This follow-up made two HTTP requests, reused one native taxonomy response and
+made no NCBI requests. All earlier source holds, #1040's deferral and the prior
+five-protein induction-reference checkpoint are preserved. Whole-record and
+full-corpus primary review remain open.
+
+## Cryptopleurine: Historical CRY Paralog References (2026-10-14)
+
+The retained cryptopleurine and emetine discovery rows were checked against
+their complete collection-loaded records and the current 2,939-record census.
+They contain 19 and 95 candidate identities respectively, with two and three
+completed queries. These are candidate counts, not reviewed studies or
+independent experiments; shared query memberships retain their provenance.
+Neither record currently contains a resistance assertion or genotype score rule.
+Their exact structures remain separate, as do emetine's salts and derivatives.
+
+The selected 1993 study is
+[Paulovich et al., PMID:8293976](https://academic.oup.com/genetics/article-abstract/135/3/719/6011301).
+Its Europe PMC full-text request returned HTTP 500. The native response is
+retained as a technical hold, with no retry or alternate full-text request.
+A separate exact metadata lookup recovered the indexed abstract. Its reported
+paralog and expression-background dependence is useful context, but does not
+complete primary results, figure, supplement, chemical-form or allele review.
+No operational details or numeric susceptibility values are exported.
+
+Two complete UniProt citation queries resolve distinct reference genes in
+release `2026_03`:
+
+| Historical name | Current gene | UniProt | Ordered locus | Entry / sequence version | Selected citation |
+| --- | --- | --- | --- | --- | --- |
+| CRY1 | RPS14A | P06367 | YCR031C | 222 / 5 | PMID:3037334 (1987) |
+| CRY2 | RPS14B | P39516 | YJL191W | 198 / 2 | PMID:8293976 (1993) |
+
+The RPS14A entry separately retains RPL59 as a synonym and YCR31C as an ORF
+name. RPS14B retains J0354 as an ORF name. Current protein names are uS11A and
+uS11B, with S14-A/RP59A and S14-B/RP59B alternative names. These annotation
+roles are not interchangeable. The 1993 query returned only RPS14B; the
+independent retained 1987 citation resolved RPS14A. Each selected citation is
+attached to sequence annotation, not independent resistance-phenotype proof.
+The 1987 primary paper remains unrequested.
+
+Both reviewed entries describe the **S288c reference strain, NCBITaxon:559292**.
+Reused native UniProt taxonomy verifies its **Saccharomyces cerevisiae species
+lineage, NCBITaxon:4932**. Neither reference assigns the experimental strain,
+genome, isolate or resistant allele. The two paralogs were not substituted for
+one another, and cryptopleurine findings were not transferred to emetine,
+emetine salts or other compounds.
+
+The sequence-free dossier is
+`research/2026-10-14-cryptopleurine-reference-context.json`, reproduced by
+`scripts/audit_cryptopleurine_references.py`. It binds the two record snapshots,
+discovery rows, exact metadata query, primary-access error, publication-specific
+protein results and reused taxonomy. Verification is recorded in
+`research/2026-10-14-cryptopleurine-verification.json`.
+
+This checkpoint made four native HTTP attempts (three 200 responses and one
+500), plus one domain-restricted bibliographic web search. There were no new
+taxonomy or NCBI requests, retries, source adoptions, biological writes or
+GitHub mutations. Prior checkpoints and access holds are preserved; #1040
+remains deferred. Whole-record and full-corpus primary review remain open.
+
+## CARD Reference Index: Topoisomerase Successors (2026-10-14)
+
+The [successor membership index](2026-10-14-card-topoisomerase-memberships.json)
+and [per-record table](2026-10-14-card-topoisomerase-memberships.tsv) reconcile
+the completed reviewed and unreviewed topoisomerase dossiers with **all 2,939
+current records**, **4,538 CARD assertion memberships** and **2,002 CARD terms**.
+The earlier two-cohort index remains unchanged. This is an offline integration
+of already investigated references, not a new primary experimental review.
+
+| Selected reference scope | Terms | Assertion memberships |
+| --- | ---: | ---: |
+| Explicit CARD cross-reference, reference only | 978 | 2,549 |
+| Citation and literal-gene candidate only | 49 | 131 |
+| Reviewed topoisomerase gene/species reference only | 37 | 190 |
+| Unreviewed topoisomerase gene/species candidate only | 16 | 112 |
+| No protein candidate in these four selected cohorts | 922 | 1,556 |
+
+The successor adds **150 distinct reference proteins**, **172 term-protein
+links**, and **53 candidate-bearing terms** covering **302 assertion
+memberships**. The combined index contains **1,196 distinct proteins** and
+**1,228 links** for **1,080 terms** across **184 compound records**, compared
+with 173 records in the earlier index. Repeated source memberships are retained;
+they are not counted as independent experiments. The remaining 2,666 records
+without CARD assertions are also represented, with their other evidence counts.
+
+The added proteins retain UniProt release `2026_03`, entry and sequence versions,
+reference TaxIDs, taxonomic ranks and verified species context. These are
+**reference gene/species matches, not resistant alleles or experimental
+subjects**. All 16 reviewed-no-hit query follow-ups remain explicitly
+unreviewed. Their **42 fragment flags**, reference-proteome context and the
+multiple-entry same-symbol/proteome ambiguity remain accessible; an unflagged
+entry is not asserted to be complete. No reference assembly becomes a tested
+resistant genome, and no gene/species link becomes an explicit CARD xref merely
+because a protein appears elsewhere in the index.
+
+The four terms without selected protein candidates link to the later
+[Salmonella scope review](2026-10-09-salmonella-source-scope.json), including
+its qualified taxonomy, unresolved Isangi identity, limited negative-result
+context and primary-access hold. Their status does not mean they were
+unsearched. Likewise, the 922 terms without a candidate in these selected
+cohorts are not a global absence list: other manual dossiers and primary
+reviews remain separate.
+
+The current census accounts for **133 curator claims**, **217 PHI-base
+associations** and **467 HIVDB rules**, none reassessed by this integration.
+Every CARD assertion's canonical content hash and position is checked against
+the prior index and its source ledger; current record hashes come from the
+latest census. No curator or source-owned claim is rewritten.
+
+The [frozen plan](2026-10-14-card-topoisomerase-memberships-plan.json) binds the
+input snapshots. `scripts/audit_card_topoisomerase_memberships.py --check`
+replays the index against the live corpus; tests also reproduce it solely from
+public historical snapshots, without ignored network caches or mutable record
+dependencies. The [verification receipt](2026-10-14-card-topoisomerase-memberships-verification.json)
+records focused and related tests, offline replay and the protected-file audit.
+This is adversarial self-review, not independent review. Full authoritative QC
+was not rerun for this research-only checkpoint.
+
+All biological records, source inputs, generated pages, embeddings and earlier
+checkpoints are preserved. No network or NCBI requests, outreach, source adoption,
+reuse-terms review, biological writes or GitHub mutations were performed.
+Existing source holds remain in force and #1040 remains deferred. No whole
+record is signed off; the full-corpus investigation remains **OPEN**.
+
+## AFN-1252: FabI References and Primary-Access Holds (2026-10-14)
+
+The [AFN-1252 dossier](2026-10-14-afn1252-reference-context.json) investigates
+the existing exact-structure record `antibioticmech:curator-8edc5e6516`,
+Standard InChIKey `QXTWSUQCXCWEHF-JXMROGBWSA-N`. Its two completed discovery
+queries retained two distinct primary-paper leads. The current record has no
+resistance assertion; its pre-existing source evidence is preserved.
+
+Both selected papers remain **primary-access-held**:
+
+| Paper | Access assessment | Evidence inspected |
+| --- | --- | --- |
+| PMID:24189061, DOI:10.1074/jbc.M113.512905 | DOI returned 302; the publisher returned a 200 locator page; its explicit JBC destination returned 403 | Indexed abstract only |
+| PMID:22948878, DOI:10.1128/AAC.01411-12 | Independent ASM publisher request returned 403 | Indexed abstract only |
+
+The successful locator page was not an article. Neither held paper was retried
+or requested through an alternate full-text route. A separate exact EMBL-EBI
+metadata query verified both publication identities and indexed abstracts.
+The 2013 abstract reports a FabI-associated target-alteration context with
+different response backgrounds; the 2012 abstract reports mode-of-action and
+activity evidence across clinical backgrounds. These summaries do not complete
+primary Results, figure or supplement review. Resistance to another antibiotic
+does not itself establish AFN-1252 resistance, and biochemical inhibition is
+not an organismal susceptibility endpoint.
+
+Two complete UniProt citation queries returned **zero entries each** in release
+`2026_03`. This is not protein absence. A separate reviewed-entry query for the
+source gene and species found two reference candidates:
+
+| UniProt | Gene / ordered locus | Reference strain TaxID | Entry / sequence version |
+| --- | --- | --- | --- |
+| Q2FZQ3 | fabI / SAOUHSC_00947 | NCTC 8325 / PS 47, NCBITaxon:93061 | 116 / 1 |
+| Q6GI75 | fabI / SAR0978 | MRSA252, NCBITaxon:282458 | 134 / 1 |
+
+Three reused native UniProt taxonomy responses verify both strain-rank
+references and the active **Staphylococcus aureus species node,
+NCBITaxon:1280**. Neither protein bibliography contains either selected paper.
+The candidates therefore remain gene/species reference mappings, not
+paper-linked resistant alleles or tested subjects. The reviewed-entry query is
+not an exhaustive inventory of strains, alleles or unreviewed entries. No
+experimental genome, strain TaxID or protein accession was assigned, and no
+annotation from a different inhibitor was transferred to AFN-1252.
+
+No biological curation is justified from these reference mappings and
+abstract-only findings. Exact tested chemical form, experimental allele and
+subject joins, primary measurements and broader literature review remain open.
+No variants, sequences, constructs, protocols, numeric susceptibility values
+or raw abstracts are exported into the dossier.
+
+`scripts/audit_afn1252_references.py --check` replays the pinned record,
+discovery, access chain, query completeness and native reference taxonomy.
+The [verification receipt](2026-10-14-afn1252-verification.json) records tests,
+offline replay and preservation of all **2,939 biological records** and earlier
+checkpoints. This is adversarial self-review, not independent review; full
+authoritative QC was not rerun for this research-only change.
+
+This checkpoint made **eight native HTTP attempts**: five 200 responses, one
+302 and two 403 responses. It also made one journal-domain-restricted discovery
+search, which returned no results. Taxonomy was reused locally. There were no
+NCBI requests, outreach, automatic redirects, retries, source adoptions,
+biological writes or GitHub mutations. #1040 remains deferred; prior source
+holds and the new publisher holds are preserved. No whole record is signed
+off, and the corpus-wide investigation remains **OPEN**.
+
+## Yeast Ionophore Reference Successor (2026-10-14)
+
+The nigericin/valinomycin study's reference-identity gap is now closed for its
+**127 final-table loci plus three additional figure gene labels**. This is a
+successor to the preserved [primary-evidence dossier](2026-10-13-ionophore-yeast.json),
+not a new primary review or experimental-allele assignment. See the
+[reference mappings](2026-10-14-ionophore-reference-successor.json) and
+[verification receipt](2026-10-14-ionophore-reference-successor-verification.json).
+
+The historical full-cohort query returned HTTP 400 because its OR count exceeded
+the service's input limit. Its attempt, response and interpretation remain
+unchanged in the historical checkpoint. Three separately planned successor
+queries used 50, 50 and 29 exact-gene clauses, following manual inspection of
+the first batch. All three returned HTTP 200, complete result counts and no
+pagination, from UniProt release **2026_03**. No primary-access hold was retried,
+no redirect was followed, and no request was made to NCBI. The earlier ERG2
+reference response and S288c taxonomy response were reused without new requests.
+
+**Reference findings.** All 130 entities have one field-bound reference match,
+corresponding to 130 distinct Swiss-Prot entries, each with an SGD cross-reference
+and positive entry/sequence versions. Of these, 129 mappings are newly completed
+for this study; ERG2/P32352 is reused. The 127 table matches are exact ordered-locus
+matches, while the three additional figure labels match primary gene-name fields.
+The mapped reference organism is S288c (`NCBITaxon:559292`, strain); its cached
+UniProt lineage supplies `Saccharomyces cerevisiae` (`NCBITaxon:4932`, species).
+Neither is a new assignment of the tested deletion clone, allele or genome.
+
+Three exact source-label differences remain visible rather than being silently
+normalized:
+
+| Source locus | Source label | Reference | Current name context |
+| --- | --- | --- | --- |
+| YDR493W | AIM8/MZM1 | UniProtKB:Q03429 | MZM1 primary name; AIM8 is a synonym. The combined source label is retained. |
+| YMR124W | EPO1 | UniProtKB:P39523 | Ordered locus matches; no primary gene name or synonym is supplied. |
+| YPR153W | MAY24 | UniProtKB:Q06537 | Ordered locus matches; no primary gene name or synonym is supplied. |
+
+All 15 source-marked dubious ORFs remain marked in the linked primary table.
+Their database entries do not establish functional protein expression or a
+single-gene cause of resistance. Sixteen entries have native precursor flags;
+none has a fragment flag, but absence of that flag is not proof of completeness.
+Swiss-Prot review status is not primary experimental validation of this study.
+
+**Biological limits are unchanged.** The table retains 78 resistance-labeled and
+49 hypersensitivity-labeled mutants; those are source laboratory categories,
+not clinical calls or MIC measurements. ERG24's lethal reconstructed clones,
+ERG28's library/reconstruction disagreement, ERG4's background-dependent
+opposing phenotype, and ERG2/ERG3's respiration-deficient comparison background
+remain separate. The source's stability markers and missing per-drug labels are
+not reinterpreted. Exact reagent form and experimental allele, strain and genome
+joins remain unresolved, so neither chemical record receives a new resistance
+claim from this reference completion.
+
+**Verification.** The audit includes cache-independent fixtures and public-data
+tests for full table/figure coverage, bounded query membership, native receipt
+integrity, taxonomy, versions, gene-field roles, multiple candidates and failed
+queries that must not become negative biological results. A separate adversarial
+self-review corrected a relative-path replay bug and replaced stale historical
+query-hold wording in the successor only. Offline native replay, focused and
+related tests, repository Ruff, changed-code formatting and diff checks are
+recorded in the receipt. All 2,939 biological records remain byte-identical;
+earlier research checkpoints and source-owned inputs are preserved. Full
+authoritative QC was not rerun for this research-only checkpoint. #1040 remains
+deferred, reuse-terms review remains paused, and the corpus-wide goal remains open.
+
+## Full CYP51/ERG11 Taxonomy Cohort (2026-10-14)
+
+The next gene-focused cohort includes **all 137 current CARD terms whose labels
+name CYP51, CYP51A/B/C or ERG11**, not only one fungus or one compound. These
+terms contribute **141 assertion memberships across 31 chemical records**.
+Every selected record was read through the collection-aware loader; all 2,939
+current record hashes were checked. The broad reference index had no selected
+protein for any of these terms, although focused dossiers already cover some
+of their gene contexts. This checkpoint resolves source-name taxonomy before
+reconciling or expanding their protein references; it does not replace those
+earlier dossiers. See the [taxonomy cohort](2026-10-14-card-demethylase-taxa.json)
+and [verification receipt](2026-10-14-card-demethylase-taxa-verification.json).
+
+**Coverage.** The labels contain 37 organism names and 45 distinct organism/gene
+query contexts when gene spelling case alone is consolidated. CYP51, CYP51A,
+CYP51B, CYP51C and ERG11 remain separate keys; the grouping is not an alias or
+paralog-equivalence assertion. An ignored-file-inclusive native-cache inventory
+found reusable positive name evidence for 17 names. Eighteen separately planned
+UniProt taxonomy requests covered the others after an inspected canary; all
+returned complete HTTP 200 responses in release `2026_03`. No NCBI endpoint or
+primary-paper request was made, and no existing access hold was revisited.
+
+**Results.** Exact native scientific names or explicit synonyms resolve **31
+source names to 31 TaxIDs**, covering **128 terms** and 39 gene/name contexts.
+The two `Candida spp.` and `Aspergillus spp.` terms remain genus-group contexts,
+not assignments to representative species. Four additional names, covering
+seven terms, have only `otherNames` evidence and remain unresolved:
+
+| Source spelling | Returned reference lead | Disposition |
+| --- | --- | --- |
+| Mycosphaerella fijiensis | Pseudocercospora fijiensis, NCBITaxon:1873960 | `otherNames` only; no accepted synonym mapping. |
+| Phakospora pachyrhizi | Phakopsora pachyrhizi, NCBITaxon:170000 | Source spelling difference retained; not silently corrected. |
+| Tapesia acuformis | Oculimacula acuformis, NCBITaxon:110162 | `otherNames` only; nomenclature evidence remains pending. |
+| Tapesia yallundae | Oculimacula yallundae, NCBITaxon:86028 | `otherNames` only; the additional acuformis search hit is not selected. |
+
+The full qualified name `Blumeria graminis f. sp. hordei` is an explicit synonym
+of the native species node `Blumeria hordei`, `NCBITaxon:2867405`. Its source
+qualifier is preserved; the separate DH14 strain search hit is not substituted.
+The *Aspergillus awamori* canary likewise accepts the exact species node and
+rejects the broader name overlap with the other returned species. Native ranks,
+active status and fungal lineage are checked for every selected name.
+
+**Limits and next work.** These are source-label reference identities, not
+experimental subject assignments or species-wide resistance assertions. They
+do not validate CARD's compound-specific wording, identify resistant alleles,
+or supply genome accessions. The 45 gene/name contexts remain the full protein
+follow-up scope, including the six unresolved or broad contexts. Reuse existing
+verified protein dossiers where their exact gene, taxon and source scope agree;
+do not collapse CYP51 paralogs or equate ERG11 and CYP51 labels without native
+alias evidence. Resolve the four nomenclature leads before substituting their
+candidate TaxIDs into protein queries.
+
+**Verification.** Cache-independent tests cover the complete 137-term selection,
+141 memberships, paralog/case preservation, qualified names, rejected substring
+and `otherNames` matches, duplicate taxa, rank/lineage errors and native request
+integrity. Adversarial self-review added rejection of unsupported higher-rank
+matches for the qualified source name. Offline native replay, focused and
+related tests, repository Ruff, formatting and diff checks are recorded in the
+receipt. All biological records, source-owned inputs, pages, embeddings and
+earlier research checkpoints remain unchanged. Full authoritative QC was not
+rerun. #1040 and reuse-terms work remain deferred; the corpus-wide goal is open.
+
+## CYP51/ERG11 Protein Reference Cohort (2026-10-14)
+
+This successor carries forward **all 137 terms, 141 assertion memberships and
+31 records** from the preceding taxonomy cohort. It retains all 45 organism/gene
+contexts, including six unresolved or broad-name contexts that were not queried.
+The [reference dossier](2026-10-14-card-demethylase-references.json) and
+[verification receipt](2026-10-14-card-demethylase-references-verification.json)
+record the native queries, versioned candidates, provenance and remaining gaps.
+These are reference identities, not verified resistant alleles or organismal
+phenotypes; no biological record was changed.
+
+**Selection and retrieval.** Exact gene/species/review-status searches were
+completed for all 39 resolved-species contexts. Seven complete reviewed queries
+were reused and 32 were newly requested. Of the 27 reviewed zero-hit contexts,
+five had reusable unreviewed queries and 22 needed new unreviewed searches.
+Each new batch followed an inspected canary. All 54 new gene searches returned
+complete HTTP 200 responses in UniProt release `2026_03`, without retries or
+automatic redirects. Only identity, version, taxonomy and bibliography metadata
+were requested, not sequences or feature annotations. Completeness is limited
+to each exact query, not every possible alias or allele.
+
+| Context disposition | Contexts | CARD terms |
+| --- | ---: | ---: |
+| One reviewed reference | 12 | 65 |
+| One unreviewed candidate | 5 | 14 |
+| Multiple candidates, none selected as representative | 11 | 31 |
+| Reviewed and unreviewed queries both empty | 11 | 18 |
+| Unresolved or broad source name, no protein query | 6 | 9 |
+
+The 28 positive contexts cover **110 terms** and **148 distinct proteins**:
+11 reviewed and 137 unreviewed entries. The reviewed total differs from the
+context count because the separate *Candida albicans* CYP51 and ERG11 queries
+both return `UniProtKB:P10613`, with native gene-name/synonym evidence. This
+does not establish universal CYP51/ERG11 interchangeability or collapse the
+separate CYP51A/B/C source labels. The *C. albicans* CYP51A query remains empty.
+All native gene names, synonyms, ordered loci and ORF identifiers retain their
+distinct roles; ORF matches are not silently treated as gene aliases.
+
+**Candidate quality and taxonomy.** All candidates are retained, including the
+71 returned for the *Zymoseptoria tritici* CYP51 context. Eighty-two proteins
+carry a native `Fragment` flag. The other 66 lack that flag, which is not proof
+of complete sequence or experimental identity. Entry and sequence versions are
+preserved without exporting sequences or bibliography reference-position text.
+The 26 candidate-organism TaxIDs have verified active native fungal lineages
+with the expected species ancestor. Twenty-five taxonomy responses were reused;
+one new UniProt taxonomy request verified `NCBITaxon:573826`, the CD36 reference
+strain under *Candida dubliniensis*. That reference strain is not assigned to
+the experimental subject, and no experimental genome accession is inferred.
+
+**Limits and verification.** All 2,939 current record hashes and the complete
+selected collection-aware records were checked again. Cache-independent tests
+exercise exact query scope, duplicate candidates, missing versions, locus/alias
+roles, fragment flags, species/strain separation, native completeness, canary
+pins, fallback evidence and full public cohort accounting. Adversarial
+self-review added explicit organism-label comparison, taxonomy-inventory pin
+verification and frozen reviewed-source checks for fallback queries. Offline
+native replay, focused/related tests, Ruff, formatting and diff checks are
+recorded in the receipt. Historical report sections and earlier checkpoints
+remain byte-identical; source-owned inputs, pages and embeddings are unchanged.
+Full authoritative QC was not rerun for this reference-only checkpoint.
+
+Zero-hit queries do not establish biological absence. The four unresolved
+nomenclature leads and two genus-group contexts remain open, as do primary
+results review, exact compound scope, experimental alleles and sample/genome
+joins for this cohort. Database bibliography is not primary-paper review.
+No NCBI or primary-paper request, source adoption, outreach or GitHub mutation
+was made. Existing primary access holds, #1040 and reuse-terms deferral remain
+unchanged. The corpus-wide investigation remains open.
+
+## Full FKS/FSK Reference Cohort (2026-10-14)
+
+The [FKS/FSK reference dossier](2026-10-14-card-glucan-references.json) covers
+**all 47 current CARD terms selected by FKS/FSK or glucan-synthase label wording**,
+their **47 assertion memberships across eight structures**, and all 16 source
+organism/gene contexts. It does not replace earlier echinocandin, FungAMR or
+fungal-locus dossiers, validate compound-specific resistance, or assign tested
+alleles. All selected records were read through the collection-aware loader;
+all 2,939 current record hashes were checked.
+
+**Taxonomy and query scope.** Twelve source names resolve to 11 reference
+species TaxIDs. Nine name contexts reuse existing evidence and three use new,
+canary-reviewed UniProt taxonomy searches. The *Nakaseomyces glabratus* mapping
+reuses the previously reviewed formal nomenclature paper, DOI
+`10.3314/mmj.22.004`, together with native *Candida glabrata* taxonomy. Its
+primary-paper bridge is explicitly distinguished from a native synonym match;
+`otherNames` alone still cannot establish that mapping. Source names remain
+separate even where the same gene/species query can be reused.
+
+The 16 source contexts require 14 distinct exact gene/species query pairs.
+Two reviewed queries were reused and 12 newly requested. Thirteen reviewed
+zero-hit contexts then required the unreviewed subset: two complete responses
+were reused and 11 newly requested. All 26 new requests, including the three
+name searches, returned complete HTTP 200 responses in release `2026_03`.
+No retries or automatic redirects occurred. Eight returned search suggestions
+were recorded as ignored; their altered scopes were not followed.
+
+| Source-context result | Contexts | CARD terms |
+| --- | ---: | ---: |
+| One reviewed reference | 1 | 3 |
+| One unreviewed candidate | 1 | 3 |
+| Multiple candidates, no representative selected | 10 | 30 |
+| Both exact review-status subsets empty | 4 | 11 |
+
+There are **100 distinct reference proteins**, covering **36 of 47 terms**:
+one reviewed entry and 99 unreviewed candidates. Eighty-seven carry native
+`Fragment` flags; the other 13 are unflagged, not proven complete. Candidate
+sets remain intact, including 25 FKS1 and 31 FKS2 entries for the shared
+*C. glabrata*/*N. glabratus* species context. Those name-pair queries are not
+counted twice as independent protein evidence. All 11 candidate-organism
+TaxIDs reuse active native taxonomy with the expected species ancestry; they
+span nine reference species and do not identify the experimental subjects.
+
+**Explicit gaps.** The five source terms spelling `FSK1` remain separate from
+`FKS1`. Both FSK1 query contexts are empty; no typo correction or gene alias
+was inferred. The other empty contexts are *Candida dubliniensis* FKS1 and
+*Pichia kudriavzevii* Fks1. Empty exact-name searches do not establish gene
+absence, contradict a paper-supported alternative name, or resolve an earlier
+access hold. The original source assertions, including their distinct azole
+and echinocandin wording, remain unvalidated by this reference-only audit.
+
+**Verification.** The [receipt](2026-10-14-card-glucan-references-verification.json)
+records offline native replay, cache-independent tests, related regression
+tests, full record-hash checks, and preservation of 7,654 pre-existing files
+apart from this appended report section. Self-review added explicit ignored
+suggestion counts, typed review-status checks, and separate nomenclature/native
+name-resolution statuses. All biological records, source-owned inputs, pages,
+embeddings and prior research checkpoints remain unchanged. Full authoritative
+QC was not rerun. No NCBI or primary-paper request, source adoption, outreach,
+GitHub mutation, experimental allele/genome assignment or whole-record primary
+signoff occurred. Primary access holds, #1040 and reuse-terms deferral remain
+in force; the corpus-wide investigation remains open.
+
+## CARD Reference Index: Fungal Cohorts (2026-10-14)
+
+**Scope.** The [successor index](2026-10-14-card-fungal-memberships.json) and
+[all-record table](2026-10-14-card-fungal-memberships.tsv) reconcile the two
+complete CYP51/ERG11 and FKS/FSK reference audits into the prior four-cohort
+index. The [frozen plan](2026-10-14-card-fungal-memberships-plan.json) pins
+both dossiers, their verification receipts, the earlier index, the source
+inventory and the current census. This is an offline reconciliation of these
+two cohorts, not a new search, all-fungal-gene review, or incorporation of every
+manual dossier.
+
+All **2,939 records**, **2,002 CARD terms** and **4,538 CARD assertion
+memberships** remain represented. The two added cohorts cover 184 source terms
+and 188 assertion memberships. They add **248 distinct protein references**,
+**146 terms with candidates**, and 1,276 term/protein candidate links. The
+combined index now has **1,444 proteins**, **1,226 terms with candidates**, and
+2,504 links across 215 records. Multiple links are retained alternatives, not
+independent experimental findings or selected alleles.
+
+| Reference status | Terms | Assertion memberships |
+| --- | ---: | ---: |
+| Explicit CARD cross-reference, reference only | 978 | 2,549 |
+| Citation and literal gene candidate only | 49 | 131 |
+| Reviewed topoisomerase gene/species reference | 37 | 190 |
+| Unreviewed topoisomerase gene/species candidate | 16 | 112 |
+| Reviewed fungal gene/species reference | 68 | 68 |
+| Unreviewed fungal gene/species candidate | 78 | 78 |
+| No candidate in these six cohorts | 776 | 1,410 |
+
+**Retained limits.** All 184 fungal terms link to their complete follow-up,
+including 29 terms with reviewed and unreviewed zero-hit searches and nine
+terms with unresolved or broad source names that were not queried. Sixty-one
+terms retain multiple candidates without a representative selection. The five
+source `FSK1` spellings are not rewritten as `FKS1`. The formal nomenclature
+bridge for *Nakaseomyces glabratus* remains distinct from a native synonym.
+Versions, native gene-field roles, TaxIDs and fragment status remain reference
+metadata; 211 unreviewed proteins in the combined index carry fragment flags.
+An unflagged protein is not thereby complete.
+
+Existing evidence pointers remain scoped to their immutable owners, including
+RNA-entity assessments, qualified Salmonella follow-ups and proteome context.
+The added fungal links do not acquire CARD cross-reference or primary-citation
+support from a shared protein. No exact resistant allele, experimental subject,
+genome or measured phenotype is assigned. The 217 PHI-base claims, 133 curator
+claims and 467 score rules are not reassessed; all whole-record primary reviews
+remain open. Other research dossiers and all primary-access holds remain
+separate and unchanged.
+
+**Verification.** The [receipt](2026-10-14-card-fungal-memberships-verification.json)
+records cache-independent public reproduction, adversarial regression tests,
+offline native dossier replay, and all-record claim/hash checks. Preservation
+checks cover 7,658 pre-existing files; only this report section is appended.
+Biological records, source-owned inputs, pages and embeddings are unchanged.
+Full authoritative QC was not rerun, and this is not primary biological
+signoff. No network request, NCBI contact, source adoption, outreach or GitHub
+mutation occurred. #1040 and reuse-terms work remain deferred; the corpus-wide
+investigation is still open.
+
+## Full folP Reference Cohort (2026-10-14)
+
+**Scope.** The [folP dossier](2026-10-14-card-folp-references.json) covers every
+current CARD label containing a word-bounded `folP` gene name or
+`dihydropteroate`: **five terms, 21 assertion memberships and ten structure
+records**. Selection was checked against all 2,002 indexed CARD terms and the
+source inventory, with all 2,939 record hashes checked and the ten selected
+records read through the collection-aware loader. The prior fungal successor
+index remains unchanged; this new dossier is not yet incorporated into that
+six-cohort index.
+
+**Reference findings.** Exact source-name and gene queries yield **ten protein
+references for four terms**: nine reviewed entries and one unreviewed
+candidate. All candidates are retained. All ten are unflagged, which does not
+establish sequence completeness. Each candidate's active native taxonomy is
+checked against the independently resolved source-name lineage, including its
+rank and species ancestor. Database review status is not primary-results
+validation or experimental-subject identity.
+
+| CARD source context | Named reference TaxID and rank | Protein references |
+| --- | --- | --- |
+| *Escherichia coli* folP | 562, species | P0AC13, P0AC14; reviewed |
+| *Streptococcus pyogenes* folP | 1314, species | P0C0G0, P0C0G1, P0DB08, P0DB09, Q5XCA8, Q8P152; reviewed |
+| *Mycobacterium leprae* folP | 1769, species | P0C0X1; reviewed, native `folP` synonym of `folP1` |
+| *Neisseria gonorrhoeae* folP | 485, species | A0ACH0F4L8; unreviewed |
+| *Salmonella gallinarum* folP | 594, no rank | No exact gene hit in either reviewed or unreviewed search |
+
+**Identity boundaries.** The *M. leprae* match uses the entry's explicit native
+`folP` synonym; it does not infer an alias from similar spelling or a locus
+name. The Gallinarum name resolves exactly to an active `no rank` node below
+the species *Salmonella enterica* (28901). Its searches remain scoped to node
+594 rather than the whole species, and neither the combined Gallinarum/Pullorum
+node nor the 287/91 strain is substituted for the source name. Both exact gene
+queries are empty; this is not evidence of gene absence or susceptibility.
+
+The earlier [sulfathiazole review](2026-10-13-sulfathiazole-context.json) and
+its source-owned curation remain unchanged. P0AC13's reference identity agrees
+with that earlier context; the new species-scoped query also returns P0AC14.
+Neither entry becomes the allele tested in that paper, nor does the earlier
+compound-specific result validate the nine CARD sulfonamide memberships here.
+The seven distinct CARD definition citation identifiers remain discovery
+context, not newly inspected primary evidence. No exact resistant variant,
+experimental strain, genome, AST value or new phenotype is assigned.
+
+**Retrieval and verification.** Ignored-file-inclusive cache searches preceded
+the frozen plan. Four source-name contexts and four candidate-taxonomy responses
+were reused. Fourteen planned UniProt requests completed with HTTP 200: one
+all-ranks source-name query, five reviewed gene queries, two unreviewed queries
+following complete reviewed zero hits, and six candidate-taxonomy queries.
+Each request group had an inspected canary before its batch. No retries,
+redirects, sequence queries, primary-paper requests or NCBI requests occurred.
+
+The [verification receipt](2026-10-14-card-folp-references-verification.json)
+records offline native replay, cache-independent fixture and public-snapshot
+tests, related regressions, and preservation of 7,664 pre-existing files apart
+from this appended section. Self-review strengthened independent lineage
+agreement and explicit fallback-query bindings. Biological records,
+source-owned inputs, pages, embeddings and prior research checkpoints are
+unchanged. Full authoritative QC was not rerun; all whole-record primary
+reviews remain open. Existing access holds, #1040 and reuse-terms deferral
+remain in force. No source adoption, outreach or GitHub mutation occurred.
+
+## Full RNA-Polymerase Reference Cohort (2026-10-14)
+
+**Scope.** The [rpo dossier](2026-10-14-card-rpo-references.json) covers all
+current CARD labels matching a word-bounded `rpoB`/`rpoC` or `RNA polymerase`:
+**16 terms, 32 assertion memberships and seven structure records**. Selection
+was checked against all 2,002 indexed CARD terms and the source inventory.
+All 2,939 record hashes were checked; all seven selected records were loaded
+completely, including the three referenced membership artifacts. The records
+are daptomycin, levofloxacin, rifabutin, rifaximin, vancomycin, rifampicin and
+rifapentine. No inherited compound-specific claim is newly validated by this
+reference lookup. The prior six-cohort index remains unchanged; neither this
+dossier nor the preceding folP dossier is incorporated into it yet.
+
+**Reference findings.** Nine source organism names resolve to native species
+nodes. Twelve distinct gene/name contexts yield **66 protein references**:
+64 reviewed entries and two unreviewed candidates. These provide 94
+term-to-protein reference links for 14 terms and their 29 assertion memberships.
+All candidates are retained; none is selected as the tested allele. The two
+organism-free terms, `ARO:3003290` and `ARO:3004995`, retain their three
+memberships but have no assigned organism or protein query.
+
+| Source organism context | Named reference TaxID | Gene and reference count |
+| --- | --- | --- |
+| Bacillus subtilis | 1423 | rpoB: 1 reviewed |
+| Bifidobacterium adolescentis | 1680 | rpoB: 1 reviewed |
+| Clostridioides difficile | 1496 | rpoB: 1 reviewed; rpoC: 1 reviewed |
+| Escherichia coli | 562 | rpoB: 21 reviewed |
+| Helicobacter pylori | 210 | rpoB: 2 unreviewed |
+| Mycobacterium leprae | 1769 | rpoB: 2 reviewed |
+| Mycobacterium tuberculosis | 1773 | rpoB: 5 reviewed; rpoC: 6 reviewed |
+| Staphylococcus aureus | 1280 | rpoB: 14 reviewed; rpoC: 10 reviewed |
+| Vibrio vulnificus | 672 | rpoB: 2 reviewed |
+
+**Identity and evidence boundaries.** `ARO:3003090` lacks an organism in its
+label, but its pinned definition says "Known from S. aureus." Its own cited
+publication, PMID:20837752, spells out *Staphylococcus aureus* in the cached
+title. This supports the abbreviation expansion for reference lookup only.
+It does not establish an experimental strain, allele or phenotype. No organism
+is borrowed from neighboring terms to fill the two remaining unnamed contexts.
+
+The complete reviewed *H. pylori* query has zero hits. Its unreviewed fallback,
+with identical gene and taxon scope, returns B5Z8J3 and Q9KJE4. B5Z8J3 retains
+the native fusion-protein description and component names, canonical `rpoC`
+name and explicit `rpoB` synonym in the same gene block. This is not an inferred
+general equivalence between rpoB and rpoC. Q9KJE4 is flagged Fragment, as is
+the reviewed *S. aureus* reference P0C1T4. The other 64 entries are unflagged;
+that does not prove sequence completeness.
+
+All 51 candidate reference taxa have active native lineages checked against
+the independently resolved source-name lineage. Native query descendants and
+their names/ranks are preserved. Five references retain *M. bovis* organism
+labels; the inspected taxonomy places those strain nodes below the *M. bovis*
+biotype within the species node 1773. They are not relabeled as experimental
+*M. tuberculosis* subjects or treated as interchangeable assay backgrounds.
+
+The cached title of PMID:23208709, cited by `ARO:3004994`, describes putative
+compensatory mutations and an association with transmission. The dossier flags
+**compensation versus direct-resistance causality for primary review**; a title
+is not sufficient to correct the source claim. No primary results, figures or
+supplements were newly reviewed. All 32 claims remain open for primary review.
+No allele coordinates, sequences, genome assignments, MICs or new organismal
+phenotypes were exported or inferred.
+
+**Retrieval and verification.** Ignored-file-inclusive cache searches preceded
+the frozen plans. Seven source-name contexts and 24 candidate-taxonomy contexts
+were reused. All **42 planned UniProt requests** returned HTTP 200: two
+source-name searches, twelve reviewed gene searches, one unreviewed fallback
+and 27 candidate-taxonomy requests. Each group had an inspected canary; no
+retry, redirect, primary-paper request or NCBI request occurred.
+
+The [verification receipt](2026-10-14-card-rpo-references-verification.json)
+records offline native replay, 54 focused tests, 393 related regression tests,
+cache-independent fixtures, public-snapshot checks and preservation of 7,669
+pre-existing files apart from this appended section. Self-review checks distinct gene contexts,
+definition/citation-bound abbreviation expansion, complete-record snapshots,
+native fusion/fragment metadata, fallback evidence and immutable checkpoint
+writes. Biological records, source-owned inputs, pages, embeddings and prior
+research checkpoints remain unchanged. Full authoritative QC was not rerun:
+the pinned RDKit build is unavailable on this Intel macOS environment, and
+the prior merged Linux QC result is historical, not a new signoff. Existing
+access holds, #1040 and reuse-terms deferral remain in force. No source adoption,
+outreach or GitHub mutation occurred. The corpus-wide investigation is open.
+
+## rpoC Primary-Access Follow-up (2026-10-14)
+
+The [primary-access dossier](2026-10-14-card-rpoc-primary-access.json) follows
+the preceding compensation-versus-resistance flag for `ARO:3004994` and keeps
+the uncited generic `ARO:3004995` alongside it. Together they account for
+**four CARD assertion memberships in rifampicin and rifabutin**. Both complete
+records were read, including their membership context, and all 2,939 corpus
+record hashes were rechecked. The preceding 16-term reference audit remains
+unchanged; this follow-up does not replace it or complete primary review.
+
+**Both cited publications remain unreviewed.** The named term cites
+PMID:23208709 (DOI:10.1128/aac.01541-12) and PMID:30337678
+(DOI:10.1038/s41598-018-33731-1). Reviewing only the compensation-titled paper
+would not adjudicate the complete citation set. Cached titles and identifiers
+remain bibliographic context, not newly inspected experimental results.
+
+| Publication | Observed access state | Consequence |
+| --- | --- | --- |
+| PMID:23208709 | Europe PMC full-text endpoint returned HTTP 500 with an internal-server-error body | Technical hold; batch stopped; no retry or alternate route |
+| PMID:30337678 | Publisher returned HTTP 303 to its public cookie-authorisation endpoint; one manually followed step returned HTTP 302 to a further authorisation endpoint | Flow stopped outside the bounded article-return path; no article obtained |
+
+The second paper's publisher request was its first request, separate from the
+failed Europe PMC request group. Its originally planned Europe PMC route
+remains unrequested. The publisher's final article-return request and further
+authorisation endpoint were not requested. No automatic redirect, login or
+supplied credentials were used. Cookie and authorisation-code values are not
+exported in the public dossier. The unresolved publisher flow is **not** a
+finding that the article is paywalled, unavailable, or access-denied.
+
+These access responses supply no biological evidence. The source assertions
+are neither corrected nor removed. The named term's six UniProt references
+and NCBITaxon:1773 remain reference context only; they do not identify the
+subjects or alleles tested in either paper. The generic term still has no
+organism assignment and does not inherit the other term's citations. Exact
+compound support for rifampicin and rifabutin, compensation versus direct
+resistance, and any experimental genotype-phenotype relationship remain open.
+No sequence, variant, protocol, MIC or new phenotype was exported or inferred.
+
+The [verification receipt](2026-10-14-card-rpoc-primary-access-verification.json)
+records offline replay, access-state and evidence-boundary tests, related
+regressions, and preservation of 7,673 pre-existing files except this appended
+section. Previous research checkpoints, biological records, source-owned
+inputs, pages and embeddings are unchanged. Full authoritative QC was not
+rerun; the Intel macOS RDKit limitation remains. The first paper's new technical
+hold and all previous primary-source holds are retained. No NCBI request,
+source adoption, outreach or GitHub mutation occurred. #1040 and reuse-terms
+work remain deferred; the corpus-wide investigation remains open.
+
+## CARD Reference Index: folP and RNA Polymerase (2026-10-14)
+
+The [successor index](2026-10-14-card-folp-rpo-memberships.json) and
+[all-record table](2026-10-14-card-folp-rpo-memberships.tsv) reconcile the complete
+folP and rpoB/rpoC dossiers with the preceding six-cohort index. This is an
+offline reconciliation of verified reference context, not new experimental
+grounding. All **2,939 complete collection-aware records** were read and all
+**4,538 CARD assertion positions and content hashes** were checked against
+the unchanged corpus. The two added cohorts comprise **21 terms and 53 assertion
+memberships**; no subset of their positive or unresolved results was omitted.
+
+| Reference-index measure | Previous checkpoint | New checkpoint |
+| --- | ---: | ---: |
+| CARD terms with reference candidates | 1,226 | 1,244 |
+| Distinct versioned UniProt reference proteins | 1,444 | 1,520 |
+| Term-to-protein links | 2,504 | 2,608 |
+| Records with reference candidates | 215 | 216 |
+| Terms without a candidate in the selected cohorts | 776 | 758 |
+| Assertion memberships without a candidate in the selected cohorts | 1,410 | 1,361 |
+
+The added references cover 18 terms and 49 assertion memberships: 16 terms
+(46 memberships) have reviewed references and two terms (three memberships)
+have unreviewed candidates after complete reviewed-query zero results.
+Dapsone (`CHEBI:4325`) is the one newly covered record. These counts measure
+reference coverage, not experimentally verified resistance or completed records.
+The remaining 758 terms include unresolved names, empty scoped queries and
+terms outside these eight selected cohorts; they do not establish biological
+absence. Separate research dossiers remain outside this reference index.
+
+The index preserves the native no-rank `Salmonella gallinarum` taxon 594 and
+its zero-hit queries without broadening them to species ancestor 28901. It
+retains the explicit folP synonym on P0C0X1, B5Z8J3's rpoB/rpoC fusion metadata,
+and the fragment flags on Q9KJE4 and reviewed P0C1T4. Unflagged entries are not
+declared complete. Both organism-free rpo terms remain unassigned; the
+definition/cited-title abbreviation bridge for ARO:3003090 remains tied to
+that term's own evidence. No representative protein, exact resistant allele,
+experimental organism, sample, genome or phenotype was inferred.
+
+The rpoC primary-access follow-up remains attached without changing its scope:
+PMID:23208709 is on technical HTTP 500 hold and PMID:30337678 has an unresolved
+publisher redirect flow, not an inferred paywall. Neither article was obtained
+or its primary results reviewed. The generic rpoC term does not inherit the
+named term's citations or organisms. The compensation-versus-resistance flag
+remains open and no source assertion was corrected.
+
+The [verification receipt](2026-10-14-card-folp-rpo-memberships-verification.json)
+records the six-case inspected canary, cache-independent public reproduction,
+network-blocked live-corpus and native-dossier replay, focused and related tests,
+and preservation of 7,677 pre-existing files except this appended section.
+All inherited reference evidence pointers resolve through their immutable
+owners. The 217 PHI-base claims, 133 curator claims and 467 interpretation
+rules are unchanged and were not reassessed by this index update. Biological
+records, source-owned inputs, pages, embeddings and earlier research checkpoints
+remain unchanged. No new primary result review or whole-record signoff occurred.
+Full authoritative QC was not rerun because the pinned RDKit build remains
+unavailable on Intel macOS; prior Linux QC is historical, not this checkpoint's
+signoff. There were no network requests, NCBI requests, outreach, source adoptions
+or GitHub mutations. Existing access holds, #1040 and reuse-terms deferral remain
+in force. The full-corpus investigation remains open.
+
+## Complete Beta-Tubulin Reference Cohort (2026-10-14)
+
+The [beta-tubulin dossier](2026-10-14-card-beta-tubulin-references.json) covers
+all **15 CARD beta-tubulin terms and 15 assertion memberships** in the current
+corpus. The seven complete collection-aware records are azoxystrobin, benomyl,
+boscalid, carbendazim, diethofencarb, pyraclostrobin and thiabendazole. Their
+selected claim positions and hashes were verified, and all **2,939 corpus
+record hashes** were rechecked. This reference-only dossier remains separate
+from the preceding all-record reference index, which is unchanged.
+
+All seven source-name contexts resolve through native UniProt taxonomy to
+species-ranked NCBITaxon identifiers. `Fusarium graminearum` is an explicit
+native synonym of the retained canonical label `Gibberella zeae`; neither
+name is silently substituted into a source-owned record. The lowercase genus
+initial in the diethofencarb term is normalized only for the taxonomy query,
+with the original `botrytis cinerea` label and case-only decision retained.
+
+| Source organism | Species reference | Selected protein-name candidates |
+| --- | --- | ---: |
+| Aspergillus fumigatus | NCBITaxon:746128 | 1 reviewed |
+| Botrytis cinerea | NCBITaxon:40559 | 1 reviewed |
+| Colletotrichum gloeosporioides | NCBITaxon:474922 | 2 reviewed |
+| Colletotrichum musae | NCBITaxon:5464 | 1 unreviewed |
+| Colletotrichum siamense | NCBITaxon:690259 | 15 unreviewed |
+| Colletotrichum truncatum | NCBITaxon:5467 | 5 unreviewed |
+| Fusarium graminearum | NCBITaxon:5518 | 1 reviewed |
+
+The result is **26 distinct versioned references and 50 term-to-protein links**:
+five reviewed entries and 21 unreviewed candidates, including **20 fragments**.
+These are all native beta-tubulin name matches in the selected query subsets,
+not an exhaustive inventory of every paralog or proof of resistance. Complete
+reviewed queries preceded unreviewed fallback for the three empty candidate
+sets; no fallback was used to replace a nonempty reviewed set. Query suggestions
+were not followed. One native hit, A0ACC3ZK29 (`Beta-tubulin cofactor d`), is
+retained as an explicit exclusion rather than assigned as beta-tubulin.
+
+Protein identity does not determine the source's gene symbol. The two
+`C. gloeosporioides` references remain separate: P32928 has native `TUB1`,
+whereas P40904 has native `TUB2`. Neither is chosen as the tested resistance
+determinant. Q4WA70 carries the ORF identifier `AFUA_7G00250` but no native
+gene symbol; it is not renamed `TUB2` or `benA`. P53373 retains native `tubA`
+and its explicit `benA`/`btuB` synonyms. K7XH91 retains native `TUB` and its
+fragment flag. Gene blocks, reference strain ancestry, annotation versions and
+fragment flags are preserved; an unflagged entry is not declared complete.
+
+Only the two Botrytis terms have their own definition citation in the pinned
+ARO snapshot, PMID:18944187. The other **13 terms lack such citations**; this
+does not establish that no primary literature exists. Neighboring citations
+and UniProt bibliographies are not transferred as claim-level experimental
+support. In particular, the azoxystrobin, pyraclostrobin and boscalid assertions
+remain open for compound-specific primary review. No new resistant allele,
+experimental organism, isolate, genome, MIC or causal resistance claim was
+assigned, and no source assertion was removed or corrected.
+
+Ignored-file-inclusive cache inventories preceded the frozen request plans.
+Four source-name contexts and all seven candidate-taxonomy contexts were
+reused. All **13 planned UniProt requests** returned HTTP 200: three exact-name
+queries, seven reviewed protein-name queries and three unreviewed fallbacks.
+Each nonempty request group had an inspected canary; all responses were
+complete, with no retry, redirect, primary-paper request or NCBI request.
+
+The [verification receipt](2026-10-14-card-beta-tubulin-references-verification.json)
+records the inspected projection canary, offline native replay, focused and
+related regression tests, and preservation of 7,683 pre-existing files except
+this appended section. Biological records, source-owned inputs, pages,
+embeddings and prior research checkpoints remain unchanged. Full authoritative
+QC was not rerun because the pinned RDKit build lacks an Intel macOS wheel;
+prior Linux QC remains historical. Existing primary-access holds, #1040 and
+reuse-terms deferral are preserved. No source adoption, outreach or GitHub
+mutation occurred. The corpus-wide investigation remains open.
+
+## Beta-Tubulin Bibliography and Banno Access (2026-10-14)
+
+The follow-up in
+`research/2026-10-14-beta-tubulin-evidence-followup.json` preserves the native
+bibliographies of **all 26 reference proteins across all 15 source terms and
+seven complete records** from the preceding checkpoint. It replays that
+checkpoint against the current 2,939 record hashes and 15 claim positions.
+This is reference-metadata research, not primary experimental review or a
+source-owned biological correction.
+
+The native entries contain **81 reference memberships**, comprising 45 journal
+article memberships and 36 sequence submissions. These are not 81 distinct
+papers or independent experiments. Forty-seven memberships have no publication
+identifiers, including 11 journal article memberships. They remain explicit
+literature leads rather than disappearing from an identifier-only projection.
+One native DOI, `.1094/PDIS-09-17-1516-RE`, is malformed as returned; it is
+retained verbatim, not silently corrected or followed as a guessed URL.
+
+The inspected canaries retain P53373's three submission-only strain comments,
+P40904's qualified organism wording in its native article title, and I7EZ98's
+identifier-free journal leads and malformed DOI. None assigns an experimental
+strain, paralog, allele, taxon or genome. No own-definition citation matched
+these reference bibliographies; this does not invalidate a source paper or
+prove that relevant literature is absent. Native reference positions, sequences
+and operational details are not exported.
+
+Both Botrytis terms cite PMID:18944187, Banno et al. (2008), DOI
+`10.1094/phyto-98-4-0397`. Cached bibliographic metadata was checked against the
+two source claims, and the earlier complete UniProt citation query's zero
+result remains a database-query result, not biological absence. A single DOI
+request returned 302 to the observed APS publisher article URL; one manual
+request to that exact URL returned **403 with a publisher challenge**. No
+article was obtained, and no retry, challenge bypass or alternate route was
+attempted. The paper is now access-held pending new direction or a supplied
+primary copy. This is not a finding of a paywall or global unavailability.
+
+The companion verification receipt records network-blocked native replay,
+cache-independent regression tests, and preservation of 7,687 pre-existing
+files except this append-only report section. All biological records,
+source-owned inputs, pages, embeddings and prior research checkpoints remain
+unchanged. There were two bounded primary-access requests, no new bibliography
+requests, no NCBI requests, no outreach and no source adoption. #1040 and reuse
+terms remain deferred. Full authoritative QC is not claimed for the Intel
+macOS environment because the pinned RDKit version has no compatible wheel.
+Any later Linux CI result is a separate publication check. All primary review
+and experimental identifier gaps, and the full-corpus goal, remain **OPEN**.
+
+## CARD Reference Index: Complete Beta-Tubulin Cohort (2026-10-14)
+
+`research/2026-10-14-card-beta-tubulin-memberships.json` and its TSV successor
+reconcile the complete beta-tubulin dossier and bibliography follow-up with
+**all 2,939 records, 2,002 CARD terms and 4,538 CARD claim memberships**. The
+preceding eight-cohort index and its verification receipts remain unchanged.
+The new index adds **26 reference proteins and 50 term-protein links across
+15 terms and 15 claims on seven records**, with no experimental identifier
+assignment or biological-record write.
+
+The selected cohorts now contain **1,546 reference proteins, 1,259 terms and
+2,658 term-protein links**, represented on **219 records**. There remain **743
+terms and 1,346 claim memberships without candidates in these nine selected
+cohorts**. This is not a finding that those genes, proteins or resistance
+phenotypes are absent. Every record remains in the index, including the 2,666
+without CARD assertions. The 217 PHI-base claims, 133 curator claims and 467
+HIVDB interpretation rules retain their prior accounting and evidence scope.
+
+Protein-name matching has its own reference-only statuses: 11 beta-tubulin
+terms have reviewed references and four have unreviewed candidates. The source
+dispositions remain eight single reviewed references, six ambiguous multi-hit
+sets and one single unreviewed candidate. Both native TUB1/TUB2 paralogs are
+retained where returned. An ORF-only entry does not acquire a gene symbol;
+native TUB is not relabeled TUB2. All 20 new fragment references and the
+cofactor-d exclusion retain their source context. Initial-case normalization
+and the native Fusarium/Gibberella synonym match do not rewrite source names
+or assign experimental organisms.
+
+The index links the full 81-membership bibliography checkpoint, retaining its
+identifier-free submissions and journal references, malformed native DOI and
+reference-only strain comments. Its nested bibliography-summary request counts
+describe the **earlier** checkpoint; this reconciliation made **zero network
+requests**. The Banno PMID:18944187 publisher challenge remains access-held,
+and a zero UniProt citation result does not invalidate the paper. None of this
+metadata establishes a tested allele, strain, genome, phenotype or causal route.
+
+The companion verification receipt records an inspected canary, cache-independent
+tests, full collection-aware record and live-claim replay, native cached dossier
+replays, and preservation of 7,693 pre-existing files except this append-only
+report section. Source-owned inputs, biological records, pages, embeddings and
+all historical research checkpoints remain unchanged. No GitHub mutation,
+source adoption, NCBI request, outreach or reuse-terms work was performed.
+#1040 remains deferred. Full authoritative QC is not claimed for these new
+changes: the pinned RDKit version has no Intel macOS wheel, and earlier Linux
+CI is historical. All whole-record primary reviews and the full-corpus
+scientific objective remain **OPEN**.
+
+## Complete Cytochrome-b Reference Cohort (2026-10-14)
+
+The [cytochrome-b dossier](2026-10-14-card-cytochrome-b-references.json) covers
+**all six current CARD terms naming cytochrome b**, their six claim memberships
+and four exact-structure records: azoxystrobin, benzothiostrobin, kresoxim-methyl
+and pyraclostrobin. All 2,939 record hashes were checked; the four selected
+records were read completely through the collection-aware loader. The preceding
+all-record index and all earlier dossiers remain unchanged. These are reference
+candidates, not assignments to resistant alleles or experimental subjects.
+
+**Taxonomy.** The exact source species names resolve to UniProt's native
+NCBITaxon references: C. gloeosporioides `474922`, C. graminicola `31870` and
+C. siamense `690259`. Two name responses were reused from the beta-tubulin
+checkpoint. The new C. graminicola query also returned a mixed maize/fungus EST
+library (`176297`); that nonmatching label was explicitly excluded rather than
+treated as the fungal species. The C. graminicola protein's reference-strain
+node `645133` has the verified species ancestor `31870`; neither the strain
+designation nor its TaxID is assigned to an experimental resistance subject.
+
+**Proteins.** Complete reviewed queries had no eligible candidates for the three
+species. Complete unreviewed queries returned 34 hits: **seven exact native-name
+candidates and 27 exclusions**, including cytochrome-b mRNA-processing proteins,
+other complex subunits and succinate-dehydrogenase components. Query suggestions
+were not followed, and an empty reviewed subset is not biological absence.
+
+| Source species | Reference candidates | Preserved scope |
+| --- | --- | --- |
+| C. gloeosporioides | [A0A1S6LNJ6](https://www.uniprot.org/uniprotkb/A0A1S6LNJ6/entry) | Native `cob`; one unreviewed reference shared by four source terms. |
+| C. graminicola | [E3CU97](https://www.uniprot.org/uniprotkb/E3CU97/entry) | Native ORF `GLRG_18002`; no invented gene symbol or experimental strain assignment. |
+| C. siamense | A0A0H3VGN4, A0A1S6LNE2, A0A1S6LNG5, A0A344X8F3, A0A344X8F5 | Five separate candidates; native `cob`/`cytb` annotations and two fragment flags retained without choosing a representative. |
+
+The six terms therefore have **ten term-protein links**. Unflagged entries are
+not certified complete; fragments receive no inferred full-length coordinates.
+Protein names do not independently establish organelle or genomic location.
+All six CARD terms lack their own allowlisted definition citations. UniProt's
+PMID/DOI memberships are discovery metadata, not borrowed support for the CARD
+claims or a complete bibliography. The native DOI `.1094/PHYTO-04-18-0128-R`
+appears on two fragment-reference memberships and is explicitly flagged as
+malformed, with no correction inferred. The distinct Magnaporthe PHI-base
+context and its primary-access hold remain separate and unchanged.
+
+The [verification receipt](2026-10-14-card-cytochrome-b-verification.json)
+records inspected retrieval and projection canaries, native offline replay,
+focused and related tests, and preservation of 7,699 pre-existing files except
+this append-only report section. Eight bounded UniProt metadata requests were
+made, with no redirects or retries. No primary paper, NCBI endpoint or held
+source was requested; no biological records, source-owned inputs, pages or
+embeddings changed. No GitHub mutation, outreach or source adoption occurred.
+#1040 and reuse-terms review remain deferred. Full authoritative QC was not
+rerun because the pinned RDKit version has no Intel macOS wheel. Experimental
+alleles, tested subjects, genome joins and primary evidence review remain open;
+this cohort does not complete the corpus-wide investigation.
+
+## Cytochrome-b Bibliographies and Primary Context (2026-10-14)
+
+The [publication-context checkpoint](2026-10-14-cytochrome-b-evidence.json)
+follows all seven reference proteins from the preceding complete cytochrome-b
+dossier: six CARD terms, six claim memberships and four exact-structure records.
+It retains **11 native bibliography memberships: five journal memberships and
+six submissions**, including all 22 strain-comment memberships. These are not
+independent biological observations. Submission titles and strain comments do
+not establish resistant subjects, exact alleles or experimental genomes.
+
+Two distinct publication identifiers were followed through exact Europe PMC
+metadata queries. For PMID:29996698, Europe PMC independently reports DOI
+`10.1094/phyto-04-18-0128-r`; the native UniProt value
+`.1094/PHYTO-04-18-0128-R` remains unchanged on both fragment references. The
+discrepancy is documented with both provenances, not silently repaired. This
+2018 paper has indexed abstract context only: its primary text was not requested,
+and no global paywall or inaccessibility conclusion is inferred from that status.
+
+**Selected primary text.** The [2017 mitochondrial-genome comparison](https://doi.org/10.1186/s12864-016-3480-x)
+was obtained as Europe PMC JATS XML. Section `Sec9` places nine source isolates
+in four groups; `Sec16` and the data-availability section `FPar2` were also
+inspected. The paper's six **C. siamense s.l.** isolates retain that qualified
+source identity. They are not automatically assigned the exact modern species
+TaxID from a UniProt reference. Seven reference strain comments match labels in
+this paper: three on A0A1S6LNE2, three on A0A1S6LNG5, and LQ33 on A0A1S6LNJ6.
+These are citation-label matches, not verified protein/allele/genome crosswalks
+or drug-specific resistance evidence. All nine source isolate labels and their
+qualified groups are retained without experimental TaxID or genome assignments.
+
+**Supplement access hold.** The primary XML locates accession information in
+Additional file 1, Tables S1 and S3. Its native spreadsheet declaration was
+recorded, but the Europe PMC HTML page returned a **403 challenge** while locating
+the download link. That route was stopped without retry or an alternate route.
+The already obtained primary XML remains available; the spreadsheet was not
+retrieved. Table S3 genome accessions therefore remain unverified, and unrelated
+accessions in figure captions were not substituted. Figures were not visually
+reviewed. This is a selected primary-text context review, not full-paper or
+whole-record signoff, and it adds no verified resistance result.
+
+The [verification receipt](2026-10-14-cytochrome-b-evidence-verification.json)
+records focused and related tests, offline native replay, all 2,939 record hash
+checks, complete collection-aware reads of the four selected records, and
+preservation of 7,703 pre-existing files except this append-only report section.
+Four requests were made in this follow-up: two bibliographic lookups, one primary
+XML request, and the held HTML supplement-link discovery request. No NCBI
+requests, held-source retries, outreach, source adoption or GitHub mutations
+occurred. Biological records, source-owned inputs, pages and embeddings remain
+unchanged. #1040 and reuse-terms review remain deferred. Full authoritative QC
+was not rerun because the pinned RDKit version has no Intel macOS wheel; earlier
+Linux CI is historical. Experimental resistance alleles, tested-subject and
+genome joins, and the corpus-wide scientific objective remain **OPEN**.
+
+## Outer-Membrane Label Reference Cohort (2026-10-14)
+
+The [reference dossier](2026-10-14-card-outer-membrane-references.json) accounts
+for **all 29 current CARD labels matching the documented outer-membrane name
+screen**, covering 117 claim memberships across 46 exact-structure records.
+This lexical screen is not an exhaustive ontology-defined set of all porins.
+All 2,939 record hashes were checked, and the 46 selected records were read
+completely through the collection-aware loader.
+
+The cohort retains three distinct scopes: 14 organism-named single-protein
+labels with 48 claims, 13 complex/regulatory labels with 65 claims, and two
+organism-unspecified labels with four claims. Complexes were not assigned one
+component as their identity, and unspecified organisms were not borrowed from
+neighboring records. Eight named species resolve through existing native
+UniProt taxonomy responses; 27 candidate taxon nodes retain verified ancestry.
+These are reference taxa, not experimentally tested resistance subjects.
+
+Fourteen complete reviewed queries and eight complete unreviewed fallback
+queries yield **124 eligible protein reference candidates**. All multiple
+candidates remain separate: for example, the E. coli LamB context has 21, the
+K. pneumoniae OmpK35 context has 17, and K. aerogenes Omp36 has five. Exact
+recorded-gene queries for S. marcescens Omp1 and A. baumannii AbuO returned no
+hits in either subset; this does not establish absence of the proteins or
+invalidate the source claims. Suggestions and inferred aliases were not used.
+
+**Subtype ambiguity.** The gonococcal `por` query returned 145 entries. Native
+protein names support PIB reference-candidate status for 70. Nine explicitly
+name IA, one names a hybrid, and 65 do not specify PIB. All 75 remaining hits
+are retained as separate dispositions, not silently assigned to the CARD PIB
+term or treated as susceptibility evidence. Even the 70 native PIB names do
+not establish exact resistant alleles or experimental subject relationships.
+
+**Native metadata boundaries.** The 124 candidates retain 47 fragment flags,
+27 precursor flags and 50 unflagged entries. Several unflagged OmpK35 names
+explicitly say truncated; unflagged never means complete here. No precursor,
+fragment or mature-protein coordinates are inferred. Mixed native protein names
+and gene aliases remain visible rather than being replaced with a clean source
+label. The 232 bibliography memberships include 186 journal memberships,
+45 submissions and an identifier-free 1998 thesis on O87753. A separate journal
+membership on O87753 carries the native DOI `.1093/infdis/jix524`, which remains
+flagged and uncorrected. Bibliography entries are not independent resistance
+observations.
+
+The existing explicit CARD references remain unchanged. In particular, the
+Omp38 term retains A0A069BCC8 from the pinned index while its exact-gene query
+returns the separate fragment Q7WZL2; no replacement or equivalence is inferred.
+Prior link pointers explicitly retain their originating-index context.
+
+The [verification receipt](2026-10-14-card-outer-membrane-verification.json)
+records canary inspection, native offline replay, focused and related tests,
+and preservation of 7,707 pre-existing files except this append-only section.
+All 22 new requests were sequence-free UniProt protein metadata lookups; no new
+taxonomy, primary-paper or NCBI request was made. No access hold was retried,
+and #1040 and reuse-terms review remain deferred. Biological records,
+source-owned inputs, pages, embeddings and earlier research checkpoints remain
+unchanged. No source adoption, outreach or GitHub mutation occurred. Full
+authoritative QC was not rerun because the pinned RDKit version has no Intel
+macOS wheel. Primary resistance evidence, exact alleles, subject/genome joins
+and the corpus-wide scientific objective remain **OPEN**.
+
+## AbuO and Omp1 Own-Citation Follow-Up (2026-10-14)
+
+The [bounded evidence dossier](2026-10-14-outer-membrane-evidence.json)
+follows the two no-exact-gene-result contexts from the outer-membrane reference
+screen: `ARO:3004578` AbuO and `ARO:3004128` Omp1. This covers **15 existing
+source claims across 14 records**, not the whole 29-term outer-membrane cohort.
+Three complete UniProt literature queries were reused without another request.
+The AbuO and older Omp1 citation queries were empty; neither result establishes
+gene absence.
+
+The PMID:25856195 query returns `UniProtKB:A0A0J9X1Q5`, **PigE, not Omp1**.
+Its two native bibliography rows and FS14 strain comments remain reference
+metadata. Sharing a publication and strain label does not assign PigE to the
+Omp1 source term. The native organism is `Serratia sp. (strain FS14)`, with
+reference `NCBITaxon:1327989`; it is not silently replaced by the source term's
+species-level taxon.
+
+Three exact Europe PMC metadata queries and one primary XML request to EBI
+returned HTTP 200. Selected text from the
+[FS14 comparative-genome paper](https://doi.org/10.1371/journal.pone.0123061)
+supports its paper-reported species interpretation and study genome context.
+The Data Availability statement identifies **GenBank CP005927**, without a
+version. This is not an independently verified assembly or a resistance-gene
+crosswalk. The paper's `S. marcescens FS14` interpretation remains separate
+from the native UniProt organism label. Selected resistance-context prose
+distinguishes genomic predictions from susceptibility results; it does not
+establish an Omp1 accession or exact allele. A case-insensitive literal
+`omp`/`porin` screen found no matches in the retrieved XML text, including its
+textual table content. This does not cover images or supplements, prove
+biological absence, or invalidate the CARD citation. Figures, supplements and
+table-level AST curation remain open; no quantitative AST was exported.
+
+The [AbuO paper metadata](https://doi.org/10.1128/aac.03626-14) and
+[1997 Omp1 paper metadata](https://europepmc.org/article/MED/9353750) remain
+metadata-only in this follow-up. Their primary texts were not requested.
+The former has a Europe PMC full-text identifier but no OA flag; the latter
+metadata has neither a DOI nor a PMCID. These are source-metadata states, not
+access denials or claims of global unavailability. No retry, alternate-route
+request, NCBI endpoint request or NCBI link traversal was performed.
+
+The offline audit is `scripts/audit_outer_membrane_evidence.py`, with focused
+regressions in `tests/test_outer_membrane_evidence.py`. The
+[verification receipt](2026-10-14-outer-membrane-evidence-verification.json)
+records actual tests, protected-file checks and replay limits. Self-review
+corrected a gene-name check to compare `Omp1` rather than its organism-qualified
+CARD label, with mixed-case synonym coverage. A post-request, ignored-inclusive,
+case-insensitive PMID/PMCID/DOI access-history check found only the three reused
+UniProt queries and this follow-up's four requests; its scope and timing are
+retained rather than represented as a pre-request check.
+
+No source-owned biological curation, experimental gene/allele assignment,
+source adoption, outreach or GitHub mutation follows from this checkpoint.
+The 14 affected records and all other records remain unchanged. #1040 and
+NCBI reuse-terms work remain deferred. The full-corpus investigation and every
+whole-record primary signoff remain **open**.
+
+## CARD Reference Index: Cytochrome-b and Outer-Membrane Cohorts (2026-10-14)
+
+The [eleven-cohort index](2026-10-14-card-cytb-outer-memberships.json) and its
+[all-record table](2026-10-14-card-cytb-outer-memberships.tsv) incorporate the
+completed cytochrome-b and outer-membrane-label reference dossiers, together
+with pointers to their selected primary-context follow-ups. This is an offline
+successor to the beta-tubulin index; historical checkpoints remain unchanged.
+The [plan](2026-10-14-card-cytb-outer-memberships-plan.json) pins every input.
+
+All **2,939 records**, **2,002 CARD terms** and **4,538 CARD assertions** remain
+represented. The successor has **1,676 distinct reference proteins** and
+**2,791 distinct term-protein links**, covering **1,275 terms across 223
+records**. Relative to the prior index, this adds 130 proteins, 133 distinct
+links, 16 previously unlinked terms and four previously unlinked records:
+kresoxim-methyl, benzothiostrobin, balofloxacin and cefamandole. No experimental
+allele, resistant isolate or genotype-phenotype relationship is assigned by
+these reference memberships.
+
+The two overlapping terms retain their original evidence. OmpK37's
+`UniProtKB:O87754` remains one candidate with its explicit CARD link and a
+separately typed gene/taxon reference-evidence membership; its two other
+candidates are not collapsed into it. Omp38's original
+`UniProtKB:A0A069BCC8` is neither replaced by nor equated with
+`UniProtKB:Q7WZL2`. Both terms now have a mixed-reference-evidence status.
+This is a mutually exclusive counting category, not withdrawal of their
+explicit CARD support: all **978 direct-linked terms and their 2,549 claim
+memberships** retain that evidence, including the two mixed terms' six claims.
+
+All six cytochrome-b terms retain their ten candidate links. The complete
+29-term outer-membrane label screen retains complex and organism-unspecified
+contexts, both no-exact-gene-result contexts, all 70 explicit PIB candidates
+and the 75 subtype nonassignments. Native fragments, precursors and unflagged
+truncated names remain source context rather than sequence-completeness claims.
+Primary-context pointers preserve the cytochrome-b supplement-access hold and
+the separate FS14 study-genome context; neither becomes an experimental allele
+or genome assignment in the index. PigE is not imported as an Omp1 candidate.
+
+There are **727 terms / 1,313 assertions without a protein candidate in these
+eleven selected cohorts**. This is not gene absence or an exhaustive inventory
+of every research dossier. All 217 PHI claims, 133 curator claims, 467 score
+rules and 2,666 records without CARD assertions remain represented and in scope;
+their primary evidence is not reassessed by this consolidation.
+
+`scripts/audit_card_cytb_outer_memberships.py` reproduces both outputs, retains
+inherited evidence-pointer ownership, checks accession identity across cohorts
+and binds every live CARD claim by record, position and content hash. The
+focused regressions cover overlap, distinct accessions, mixed-status accounting,
+PIB exclusions, no-hit contexts, source ownership and read-only check mode.
+The byte-reproduction test caught a save-helper column-order defect caused by
+reloading sorted JSON rows. Regeneration uses canonical projection order;
+the original export is retained locally and all 2,939 row values are identical.
+The [verification receipt](2026-10-14-card-cytb-outer-memberships-verification.json)
+records actual tests, full collection-aware corpus checks, native cached
+evidence replays and protected-file checks. No full authoritative QC signoff
+is claimed on the Intel macOS environment with the pinned RDKit wheel limitation.
+
+No network request, NCBI request, biological-record edit, source adoption,
+outreach or GitHub mutation occurred. #1040 and NCBI reuse-terms work remain
+deferred. All whole-record primary signoffs and the full-corpus goal remain open.
+
+## Kpn Complex Own-Citation and Component Follow-Up (2026-10-15)
+
+The complete case-insensitive `\bKpn[A-Z]` screen of the current CARD term
+labels selects **two terms, 28 claims and 26 exact-structure records**:
+`ARO:3004585` (KpnEF, 11 memberships) and `ARO:3004598` (KpnGH-TolC,
+17 memberships). The frozen cohort preserves every selected claim position
+and hash. All 2,939 current record hashes are checked, and the 26 selected
+records are read through the collection-aware loader. This is complete for
+the selected labels, not all efflux systems or all relevant literature.
+
+- Reused the two complete UniProt own-citation queries from release
+  `2026_03`. Both have zero hits; neither establishes gene or protein absence.
+- Replayed the cached UniProt species context for *Klebsiella pneumoniae*,
+  `NCBITaxon:573`, without a new taxonomy or NCBI request. It is a species
+  reference, not an experimental strain or resistant-isolate assignment.
+- Inspected selected primary context in
+  [Srinivasan et al. 2014](https://doi.org/10.1371/journal.pone.0096288),
+  PMID:24823362, obtained as open-access XML from EBI. The paper names
+  KpnG and KpnH; the selected Results paragraph also uses KpnF. Preserve
+  that inconsistency without correcting it or treating it as an alias.
+- Four complete, sequence-free UniProt exact-component queries, reviewed
+  then unreviewed for KpnG and KpnH within taxon 573, returned zero hits.
+  The paper's EmrAB homology comparison is not an exact accession crosswalk.
+- No literal `TolC` mention occurs in the retrieved XML text. This screen
+  excludes image contents and supplements and does not prove biological
+  absence, invalidate the CARD label, or establish a TolC component identity.
+- Retained the paper-reported background genome `RefSeq:NC_012731.1` and
+  NTUH-K2044 label as reference context only. No NCBI link was followed; the
+  accession was not independently verified, converted into an assembly
+  identifier, or assigned to an experimental derivative. The paper's
+  heterologous *E. coli* KAM32 context remains separate.
+- KpnEF's own citation, PMID:23836167, remains metadata-only. Its returned
+  `isOpenAccess=N` and `inEPMC=Y` values are not a global access conclusion
+  or a denial. Its primary text was not requested in this pass.
+
+Saved the [dossier](2026-10-15-kpn-evidence.json) and
+[verification receipt](2026-10-15-kpn-evidence-verification.json).
+`scripts/audit_kpn_evidence.py` replays native evidence and current record
+memberships offline; `tests/test_kpn_evidence.py` exercises misleading joins,
+unexpected new candidates, altered identities, pagination, receipt tampering,
+access constraints and every saved claim's prior position/hash. All **600
+selected tests passed**: 56 focused, 475 related and 69 collection-loader
+tests. The receipt records those counts and the protected-file check.
+
+This pass made seven one-shot requests: three EBI requests and four UniProt
+metadata queries, all HTTP 200. There were no retries, redirects, new holds,
+NCBI requests, outreach, source adoptions or GitHub mutations. Searches of
+relevant request histories included ignored files and matched request URLs,
+not incidental strings in cached full-entry bodies. Prior access holds and
+the #1040/reuse-terms deferral remain intact.
+
+**No biological curation or new experimental gene/allele assignment.**
+The selected-cohort protein index is unchanged. Figures, quantitative AST
+tables, supplements, exact assay-compound mapping and whole-record primary
+signoffs remain open. No new sequence, exact-variant or operational export
+was produced. Full authoritative QC was not rerun: the pinned RDKit build
+has no Intel macOS wheel, and historical Linux CI is not current signoff.
+The corpus-wide goal remains open.
+
+## cipA Own-Citation Follow-Up and Primary Access Hold (2026-10-15)
+
+Investigated all **10 current `cipA` claims across 10 exact-structure records**
+(`ARO:3003907`). The offline replay checks all 2,939 record hashes, reads the
+10 selected complete records through the collection-aware loader, and verifies
+the exact native ontology definition/citation binding. CARD's Cfr-like
+definition is not an exact Cfr protein, taxon or experimental-subject identity.
+
+Reused the complete release `2026_03` UniProt query for PMID:23752511. Its
+zero hits are not evidence of biological absence. One new EBI metadata
+request identifies the paper
+[Distinction between the Cfr methyltransferase conferring antibiotic resistance
+and the housekeeping RlmN methyltransferase](https://doi.org/10.1128/aac.00448-13),
+PMCID:PMC3719738. Its indexed abstract distinguishes homologous enzymes with
+different functional implications. It contains no literal `cipA` mention;
+that scoped nonmatch neither disproves the CARD citation nor resolves the
+source gene's identity. No Cfr or RlmN accession was substituted.
+
+The metadata-advertised free Europe PMC HTML page was requested once and
+returned **HTTP 403 with a challenge page**, not article text. The exact
+request, response and plan are pinned in the
+[dossier](2026-10-15-cipa-evidence.json). The paper is now **held: no retry or
+alternate route** without a supplied primary copy or new explicit direction.
+The free-link metadata does not override the denial, and the denial is not
+a biological negative result or proof of a permanent global paywall.
+
+**No new reference protein, taxon, strain, genome, allele or phenotype
+assignment; no biological curation.** Primary Results, figures, tables,
+supplements and exact compound/subject mapping remain unreviewed. No
+unscoped gene-name search was substituted for missing organism identity.
+`scripts/audit_cipa_evidence.py` reproduces the source and access decisions
+offline; `tests/test_cipa_evidence.py` tests the identity, access and
+no-substitution boundaries. The
+[verification receipt](2026-10-15-cipa-evidence-verification.json) records
+**301 passing selected tests** (44 focused and 257 related) and the
+protected-file audit. Authoritative full QC was not
+rerun under the pinned RDKit/Intel macOS limitation.
+
+The subsequent Vgb inventory found three current labels (`vgbA`, `vgbB`,
+`vgbC`) sharing nine records, with 27 claim memberships. Preserve the
+[earlier structural review](2026-10-09-card-structure-links.json) and
+[primary-access assessment](2026-10-09-structure-primary-context.json):
+`vgbA` already has an indirect `PDB:2Z2P` / `UniProtKB:P17978` reference,
+but the structural entity is inactive and its primary paper PMID:17563376
+is access-held. That reference's native `vgb` name must not silently become
+an exact `vgbA` allele identity. The current index already retains `vgbB`'s
+`UniProtKB:O87275` reference-only CARD link; `vgbC`'s own-citation query is
+complete but empty. This inventory is a follow-up priority assessment, not
+new Vgb protein grounding, primary review or a completed Vgb investigation.
+No Vgb network request was made in this pass.
+
+All new access-history searches included ignored files and matched request
+URLs rather than incidental response-body text. Two new requests were made:
+EBI metadata (200) and the Europe PMC primary page (403). No retry, redirect,
+NCBI request, outreach, source adoption or GitHub mutation occurred.
+#1040 and NCBI reuse-terms review remain deferred. The corpus-wide goal is open.
+
+## Vgb Reference and Primary-Context Reconciliation (2026-10-15)
+
+The complete Vgb label cohort contains three source terms, 27 inherited CARD
+claims and nine structure records. The dossier
+`research/2026-10-15-vgb-evidence.json` binds all memberships, replays their native
+ontology definitions and citations, and checks all 2,939 current record hashes.
+The selected records were read through the collection-aware loader. This is a
+bounded evidence review, not nine new measured resistance results or whole-record
+signoffs.
+
+| Term | Supported context | Unresolved scope |
+| --- | --- | --- |
+| vgbA / ARO:3001307 | The existing 2Z2P-to-UniProtKB:P17978 reference remains explicitly inactive and reference-only. Native UniProt uses `vgb`, not an automatically interchangeable allele label. | The structural paper's publisher 403 remains held. Its second polymer entity cannot supply the enzyme's taxon. |
+| vgbB / ARO:3001308 | UniProtKB:O87275 has an explicit CARD cross-reference, with native species taxonomy NCBITaxon:29382, Staphylococcus cohnii. | This unreviewed reference entry does not resolve an experimental allele or replace primary-results review. |
+| vgbC / ARO:3003990 | The cached primary paper identifies Paenibacillus sp. LC231. Cached UniProt taxonomy resolves NCBITaxon:1120679 and explicitly gives rank `species`, despite the strain-like label. | Neither its own-citation query nor its exact-organism UniProt query resolves a protein. These release-scoped nonmatches do not establish biological absence. |
+
+Four complete cached own-citation queries were replayed. PMID:11467949 returns
+three proteins, but sharing a citation and family name does not assign all three
+to vgbA. The current membership index is unchanged; historical reference links
+are not counted again as new grounding.
+
+The [VgbC primary paper](https://doi.org/10.1038/ncomms13803) and its supplement
+were already cached by the earlier kasugamycin review. This follow-up inspected
+the Vgb-specific Results, Table 1 and its footnote, and visually reviewed
+supplement pages 1, 7, 8, 9 and 11. Table 1's vgbC row has a **blank determinant
+MIC cell** and **NA\*** in the control column. The footnote describes the
+solubility-limited E. coli comparator, not a quantified VgbC MIC effect. The
+broad Results statement does not override these missing values.
+
+Supplementary Table S1 distinguishes the native LC231 phenotype and inactivation
+from its `vgb` prediction. Table S3's VgbA relative and Staphylococcus aureus host
+must not become the VgbC identity or taxon. Figure S1e and Table S4 support
+selected biochemical modification context; Table S6 kinetics are not MICs.
+The comparator organisms in Table S2 remain separate. None of these distinctions
+establishes VgbC's quantitative contribution in native LC231. The paper's
+unversioned WGS project is not promoted to a versioned assembly, and no particular
+determinant accession is selected from the reported range.
+
+The detailed VgbC assay concerns linopristin. An exact-compound crosswalk to the
+nine inherited memberships was not established; this is not a proven mismatch.
+No protein, experimental allele, genome,
+new activity observation or clinical interpretation was written to the corpus.
+
+One EBI metadata lookup was repeated before the older cache was discovered.
+The initial access-history search included ignored files but its filename filter
+omitted older `metadata-*.json` and `primary-*.json` wrappers. The expanded
+all-JSON filename search and both metadata snapshots are retained; this is not a
+claim of globally exhaustive access history. No new primary or UniProt requests
+followed, and no held source was retried or approached through another route.
+
+The offline audit and regression tests are in `scripts/audit_vgb_evidence.py`
+and `tests/test_vgb_evidence.py`: 37 focused and 708 related tests passed. One
+historical structure-export replay was skipped because its old checkpoint no
+longer matches the live corpus; the new Vgb replay checks the current corpus.
+The verification receipt records actual test
+counts, source pins, selected PDF review, offline replay and the 7,729-file
+preservation baseline. Full authoritative QC was not rerun: the pinned RDKit
+environment remains unavailable on Intel macOS, and historical Linux CI is not
+current signoff. No NCBI request, source adoption, outreach or GitHub mutation
+occurred. #1040 and reuse-terms review remain deferred; the full-corpus goal stays
+open.
+
+## AAC(3)-III/IV Reference and Archived-Paper Review (2026-10-15)
+
+The complete source-label cohort contains five terms, 29 inherited CARD claims
+and 14 structure records. The dossier `research/2026-10-15-aac3-evidence.json`
+replays the native ontology definitions, complete collection-aware records and
+all 2,939 current record hashes. The earlier membership index remains unchanged;
+the nine new reference-only memberships are explicitly listed in this dossier
+for subsequent index reconciliation.
+
+**New IIIb reference.** The reviewed exact-gene query returned zero results; the
+unreviewed subset returned one complete-query result:
+[UniProtKB:Q51405](https://www.uniprot.org/uniprotkb/Q51405/entry), entry version
+61 and sequence version 1. Its native gene label is `aac(3)-IIIb`, its reference
+organism is Pseudomonas aeruginosa, and cached native taxonomy confirms
+NCBITaxon:287 at species rank. This supports one gene-reference link across the
+nine inherited IIIb memberships, not nine measured resistance observations.
+Q51405 is unreviewed and has no explicit CARD cross-reference. Its native
+bibliography cites PMID:30347146, not the ARO definition's PMID:20387903; the two
+studies' tested enzymes, alleles and subjects are not equated.
+
+**Type IV remains qualified.** Replayed citation queries return three related
+references, but do not verify the exact `IVa` suffix or an experimental allele:
+
+| Reference | Native context | Limitation |
+| --- | --- | --- |
+| UniProtKB:Q8KLW8 | `aac(3)-IV`, NCBITaxon:316, Stutzerimonas stutzeri | Native fragment flag retained; Pseudomonas stutzeri is a verified taxonomy synonym, not a new strain crosswalk. |
+| UniProtKB:Q8KMV1 | `aac(3)-IV`, NCBITaxon:562, Escherichia coli | Native fragment flag retained; no complete-protein or exact-IVa assignment. |
+| UniProtKB:P08988 | `aacC4`, NCBITaxon:599, Salmonella sp. | Reviewed reference, but the generic organism label is not replaced by a named species from the ARO definition. |
+
+The complete citation pool also contains 15 incidental or other-enzyme hits.
+Plasmid-replication proteins and the adjacent hygromycin-resistance enzyme are
+not AAC(3)-IVa. Existing explicit CARD links for IIIa/P29808, IIIc/Q51406 and
+IVb/A0A5C2PMK1 were checked against their native pages and retained without
+counting them again as new discoveries. Empty citation queries are not evidence
+of biological absence.
+
+**Archived primary context.** EBI metadata for the newly found reference's
+2018 citation advertised a free [OSTI record](https://www.osti.gov/biblio/1484803).
+That page supplied the DOI-matched native accepted-manuscript link; both requests
+returned HTTP 200 without redirects, retries or an alternate route after denial.
+The 40-page PDF is a *Just Accepted* manuscript, not the version of record.
+Physical PDF pages 1, 2, 3 and 9 were visually inspected for cover/title identity,
+abstract and selected structural Results context. Whole-paper, figure, table and
+supplement review is not claimed.
+
+The selected paper context concerns enzyme-ligand structures and biochemical
+activity, not a verified clinical-resistance or experimental-genome assignment.
+Its comparator label `AAC-VIa` is not `AAC(3)-IVa`. The source gene-reference
+mapping remains separate from exact experimental identity. The three ARO-cited
+studies remain metadata-only; subscription links and non-OA metadata are not
+recorded as observed access denials or proof that primary copies are unavailable.
+
+No biological record, source-owned inventory, exact allele, genome assignment,
+AST value or curation event changed. The new script and regression tests are
+`scripts/audit_aac3_evidence.py` and `tests/test_aac3_evidence.py`. The verification
+receipt records actual test results, the source and page pins, offline replay,
+and preservation of the 7,733-file baseline. Full authoritative QC was not rerun:
+the pinned RDKit environment remains unavailable on Intel macOS; historical
+Linux CI is not current signoff. Nine requests were made: four EBI metadata,
+three UniProt and two OSTI requests. No NCBI request, outreach, source adoption
+or GitHub mutation occurred. #1040 and reuse-terms review remain deferred, and
+the full-corpus investigation stays open.
+
+## CARD Follow-up Index Reconciliation (2026-10-15)
+
+The successor `research/2026-10-15-card-followup-memberships.json` and its
+all-record TSV reconcile the AAC(3), Kpn, cipA and Vgb evidence dossiers with
+the previous corpus-wide CARD reference index. All four native follow-up
+projections and the prior index were reproduced offline. The collection-aware
+live-record check retains all 2,939 records and all 4,538 CARD claim positions
+and hashes; the follow-up context spans 11 terms, 94 claims and 58 records.
+
+**One new reference link.** AAC(3)-IIIb / ARO:3002537 now links to
+UniProtKB:Q51405, entry version 61 and sequence version 1, with species-level
+reference grounding to NCBITaxon:287 (Pseudomonas aeruginosa). Its nine inherited
+record memberships are retained individually. The entry remains unreviewed,
+without an explicit CARD cross-reference or a verified experimental allele.
+The native 2018 citation is not substituted for the ARO definition's 2010
+citation. This completes the pending IIIb reference-index reconciliation from
+the preceding checkpoint, not experimental curation of nine resistance results.
+
+The updated totals are 1,276 reference-linked terms, 1,677 distinct reference
+proteins and 2,792 unique term-protein links. The same 223 records carry selected
+references. The remaining 726 terms and 1,304 CARD claims have no candidate in
+these selected index inputs; that status is explicitly not biological absence
+or proof that other references cannot be found.
+
+**Qualified findings stay qualified.** Generic type-IV references are not
+assigned to exact IVa. Kpn complexes are not replaced by a single protein;
+their empty component queries do not establish biological absence. cipA retains
+its unresolved identity and primary-access 403 hold. Vgb primary and supplement
+context remains separate from exact experimental allele identity. Each term's
+follow-up and the complete pinned dossiers are linked from the index, while
+inherited evidence pointers and prior access holds remain attached to their
+original owners.
+
+All TSV rows retain their source partitions: 217 PHI-base claims, 133 curator
+claims and 467 score rules were not reassessed by this reconciliation. No
+biological record, source inventory, taxonomy assignment to an experimental
+subject, phenotype measurement or curation event changed. Adversarial
+self-review and regression tests cover membership completeness, input
+immutability, reference scope, pointer resolution and unchanged non-target
+terms. The verification receipt records the actual tests and preservation of
+the 7,737-file pre-edit baseline. Full authoritative QC was not rerun because
+the pinned RDKit environment remains unavailable on Intel macOS; historical
+Linux CI is not current signoff.
+
+No network request, NCBI contact, outreach, source adoption or GitHub mutation
+occurred. #1040 and reuse-terms review remain deferred. The full investigation,
+including primary support and unresolved gene/allele identities, remains open.
+
+## SCO-1 Gene-Reference and Citation Review (2026-10-15)
+
+The dossier `research/2026-10-15-sco1-evidence.json` reviews all eight current
+SCO-1 / ARO:3004856 claims in eight complete collection-aware records. It
+replays the native source definition, three complete cached UniProt citation
+queries and two cached native taxonomy responses, with all 2,939 current
+record hashes checked. Three new EBI metadata requests verify the identities
+of the source-cited papers; no new UniProt or primary-text request was made.
+
+**Two reference candidates recovered.** The previous literal screen compared
+the source label `SCO-1` with native gene names and did not select `blaSCO-1`.
+The native gene fields, matching source-cited publications and DOI identities
+support this specific reference mapping:
+
+| Reference | Native gene and reference organism | Version and citation context |
+| --- | --- | --- |
+| [UniProtKB:A1E3K9](https://www.uniprot.org/uniprotkb/A1E3K9/entry) | `blaSCO-1`; Escherichia coli, NCBITaxon:562, species | Unreviewed; entry 92, sequence 1; PMID:17353248 and PMID:20956594. |
+| [UniProtKB:A5Y0S3](https://www.uniprot.org/uniprotkb/A5Y0S3/entry) | `blaSCO-1`; Acinetobacter baumannii, NCBITaxon:470, species | Unreviewed; entry 73, sequence 1; PMID:17420213. |
+
+Neither entry has an explicit CARD cross-reference. No general `bla`-prefix
+normalization rule was introduced, and the two accessions were not collapsed.
+The Acinetobacter spp. wording in one paper title is not narrowed to
+A. baumannii for every reported isolate. Native reference taxa remain separate
+from experimental subjects, strains, genomes and exact tested alleles.
+
+The citation queries return 3, 5 and 43 entries respectively, with 48 distinct
+entries across the pool. The other 46 entries are excluded, including neighboring
+proteins and other enzymes associated with the multi-enzyme 2010 citation.
+The dossier lists 16 reference-only memberships across the eight inherited
+records, not 16 resistance measurements. These memberships await reconciliation
+into a successor broad index; the preceding index is unchanged.
+
+**Primary review remains open.** All three papers are metadata-only in this
+checkpoint. Their non-OA metadata flags are not access denials, and their
+advertised free links are not inspected primary text or proof of experimental
+identity. No primary-access failure or permanent unavailability is asserted.
+No phenotype, exact allele, genome, biological record or curation event changed.
+
+Adversarial self-review and regression tests cover exact native gene identity,
+entry versions, citation/DOI concordance, taxonomy lineage, distinct memberships
+and experimental-scope limits. The verification receipt records actual test
+results, offline reproduction and preservation of the 7,743-file baseline.
+Full authoritative QC was not rerun because the pinned RDKit environment remains
+unavailable on Intel macOS; historical Linux CI is not current signoff.
+
+No NCBI request, outreach, source adoption or GitHub mutation occurred. Existing
+access holds remain unchanged. #1040 and reuse-terms review remain deferred,
+and the full-corpus investigation remains open.
+
+## SCO-1 Primary Hold and Cached Alias Screen (2026-10-15)
+
+The metadata-advertised Europe PMC HTML route for PMID:17353248 / PMC1891400
+returned HTTP 403 with a challenge page, not primary scientific text. The
+single request was saved with its plan, attempt, receipt and body hashes.
+No redirect, retry, challenge workaround or alternate route was attempted.
+This is an observed access hold for that article route, not a biological
+negative result or proof of permanent unavailability. Primary review requires
+a user-supplied copy or new explicit direction. The earlier reference-only
+SCO-1 findings remain unchanged.
+
+The successor `research/2026-10-15-card-bla-alias-screen.json` preserves that
+hold and an offline discovery screen across all 726 terms without selected
+references in the pinned broad index. It replays 650 complete cached
+source-citation queries from two explicitly named cache locations. The rule
+looks only for a native gene name or synonym equal, case-insensitively, to
+`bla` plus the complete source label. It is a discovery rule, not a new alias
+normalization or curation rule. Ordered locus names, substrings and punctuation
+changes are not accepted as equivalent.
+
+Four term-protein pairs pass this narrow screen. Two are the previously reviewed
+SCO-1 references and are not counted as new discoveries. Two remain new leads:
+
+| Source term | Native UniProt lead | Source citation query | Status |
+| --- | --- | --- | --- |
+| CTX-M-55 / ARO:3001917 | UniProtKB:Q0GA57, native gene `blaCTX-M-55` | PMID:17449211 | Unreviewed entry; native citation and taxonomy review pending. |
+| NDM-5 / ARO:3000467 | UniProtKB:G3K399, native gene `blaNDM-5` | PMID:21930874 | Unreviewed entry; native citation and taxonomy review pending. |
+
+Both new entries report Escherichia coli and TaxID 562, but this screen does not
+independently validate their taxonomy or establish an experimental subject,
+exact allele, genome or phenotype. Complete query membership is not a verified
+primary-paper crosswalk. No new reference link or biological claim is curated.
+The three candidate terms retain 13 existing claims in 11 complete records;
+all 2,939 corpus record hashes are unchanged. The broad membership index also
+remains unchanged. Candidate-free terms are not evidence of biological absence,
+and the two-cache, one-pattern screen is not a search of every possible alias.
+
+Adversarial self-review and targeted regression tests cover the discovery rule,
+challenge handling and evidence-scope limits. The verification receipt records
+actual test results, offline reproduction and preservation of the 7,747-file
+baseline. Full authoritative QC was not rerun; the pinned RDKit environment is
+still unavailable on Intel macOS, and historical Linux CI is not current signoff.
+No NCBI request, outreach, source adoption or GitHub mutation occurred. #1040
+and reuse-terms review remain deferred. The full-corpus investigation stays open.
+
+## Native bla Reference Index Reconciliation (2026-10-15)
+
+The successor `research/2026-10-15-card-bla-memberships.json` and matching TSV
+reconcile the two newly investigated alias-screen leads and the two previously
+reviewed SCO-1 references. All work in this checkpoint is offline. Native
+UniProt release 2026_03 citation responses and the cached active species node
+for Escherichia coli, NCBITaxon:562, were replayed with their receipt and body
+hashes. No NCBI endpoint was queried.
+
+| Source term | UniProt reference | Native source-cited publication | Scope |
+| --- | --- | --- | --- |
+| CTX-M-55 / ARO:3001917 | Q0GA57, entry 150, sequence version 1 | PMID:17449211; DOI:10.1016/j.diagmicrobio.2007.02.005 | Unreviewed gene/citation/species reference; exact experimental allele unresolved. |
+| NDM-5 / ARO:3000467 | G3K399, entry 95, sequence version 1 | PMID:21930874; DOI:10.1128/aac.05108-11 | Unreviewed gene/citation/species reference; exact experimental allele unresolved. |
+
+The native primary gene labels are `blaCTX-M-55` and `blaNDM-5`, respectively.
+Each entry's focal journal reference agrees with its source term's own PMID
+and contains the expected determinant label and DOI. All 37 Q0GA57 and 20
+G3K399 bibliography items are accounted for by type, number and citation hash;
+the other items are not treated as independently reviewed primary evidence.
+Both entries lack an explicit CARD cross-reference in these cached responses.
+
+Q0GA57 also carries `bla`, `blaCTX-M-15`, `blaCTX-M-3` and `CTX-M-57` as native
+synonyms. These conflicting allele-style annotations remain explicit; they
+do not establish interchangeable alleles or justify assigning a tested allele.
+G3K399's broader `blaNDM` synonym likewise does not resolve experimental identity.
+There is no general rule treating a `bla` prefix as sufficient alias evidence.
+Species-level reference taxonomy is not transferred to a tested isolate, strain,
+sample or genome. No sequence, variant, protocol or experimental AST result is
+exported, and no source-owned biological record is changed.
+
+SCO-1's A1E3K9 and A5Y0S3 references now join the broad index with their existing
+qualifications. The later PMID:17353248 / PMC1891400 HTTP 403 access hold is
+linked explicitly alongside the earlier reference review. No retry, alternate
+route or new primary-text request was made. Historical evidence and holds remain
+unchanged, including the different Acinetobacter paper and reference scopes.
+
+The complete index still accounts for 2,939 records, 2,002 CARD terms and 4,538
+CARD claims. It now contains 1,279 terms with selected references, 1,681 distinct
+reference proteins and 2,796 term-protein links. Four added links produce 21
+reference memberships across 13 existing claims in 11 records, not 21 independent
+resistance measurements. The 723 terms and 1,291 claims still without selected
+references are unresolved within these index inputs, not biological negatives.
+All 217 PHI-base claims, 133 curator claims, 467 score rules and records without
+CARD claims remain accounted for without new primary-review signoff.
+
+Adversarial self-review addressed source-order differences in claim comparison,
+native synonym ambiguity, citation identity, taxonomy rank, version types and
+reference-to-experiment promotion. Native replay of the full predecessor chain,
+the 650-query discovery screen and the SCO-1 dossier passed with network and
+Python file-write guards active, followed by all-record live claim checks.
+The 23-module regression suite passed 944 tests with one historical-checkpoint
+skip. A separate request-cache absence simulation passed 50 public-artifact and
+synthetic tests, with 16 cache-dependent integration tests explicitly skipped;
+cache reads were blocked without moving or deleting the real evidence files.
+That check is recorded in
+`reports/resistance-grounding-2026-10-15-card-bla-memberships/cache-free-verification.json`.
+The verification receipt records the regression results and preservation of the
+7,751-file baseline. Full authoritative QC was not rerun under
+the previously documented Intel macOS / pinned RDKit limitation; historical
+Linux CI is not current signoff.
+
+No new request, outreach, source adoption, curation event or GitHub mutation
+occurred. #1040 and reuse-terms review remain deferred. Reference identities
+are better resolved, but exact experimental alleles and primary findings remain
+to investigate; the full-corpus goal stays open.
+
+## Unlinked AAC(6') Reference and Primary Context Review (2026-10-15)
+
+The checkpoint `research/2026-10-15-aac6-gaps.json` covers every currently
+unlinked source label containing `aac(6` case-insensitively in the pinned
+broad index: 15 terms, 70 existing claims and 12 complete records. This is a
+source-label cohort, not a claim to cover every member of the enzyme family.
+The case-insensitive census includes the lowercase `aac(6')-Ib-cr10` and
+`aac(6')-Ib-cr11` labels that a case-sensitive screen missed.
+
+Twelve complete cached citation queries contain 154 entry appearances and 153
+distinct UniProt accessions. Two terms acquire qualified references; four retain
+ambiguous family-level context, five have empty citation-query results, and four
+have no definition citation from which to construct this query. Neither empty
+queries nor missing citations establish biological absence or exhaust all
+possible gene-name searches.
+
+| Source term | Native gene | UniProt reference | Reference taxonomy |
+| --- | --- | --- | --- |
+| AAC(6')-29a / ARO:3002583 | aacA29a | Q9AIK9, entry 74, sequence version 1 | Pseudomonas aeruginosa, NCBITaxon:287, species |
+| AAC(6')-29b / ARO:3002584 | aacA29b | Q9AIK8, entry 73, sequence version 1 | Pseudomonas aeruginosa, NCBITaxon:287, species |
+
+Both unreviewed entries have specific submission protein names and cite the
+source term's PMID:11158753 / DOI:10.1128/aac.45.2.546-552.2001. Native gene,
+protein-name, version, bibliography and taxonomy metadata support reference
+identity, not a tested allele. Submission names are not expert review; neither
+entry has an explicit CARD cross-reference in these responses. Ten reference
+memberships across five records are retained separately from experimental
+observations. Their reconciliation into the next broad index remains pending.
+
+The EBI metadata request succeeded. Its advertised free Europe PMC PDF route
+for PMC90325 returned HTTP 403 with a challenge page, not a PDF. No redirect,
+retry, alternate route or challenge workaround was used. This is a new access
+hold, not a biological negative or a claim of permanent unavailability; primary
+review requires a user-supplied copy or new explicit direction. The non-OA
+metadata flag by itself is not treated as an access denial.
+
+Withheld contexts remain explicit. Q51409 carries a generic type-II gene label
+but type-I protein wording, which does not establish the exact IIa source term.
+Seven gene-unnamed type-I entries from the Iw citation do not identify Iw.
+Unnumbered Ib-cr or aacA4 annotations are not silently promoted to the numbered
+cr1 or cr3 subtypes. Their native organism labels are retained as reported
+metadata, not newly verified experimental taxonomy.
+
+The already cached LC231 paper, PMID:27929110 / DOI:10.1038/ncomms13803,
+provides a separate AAC(6')-34 context. Table 1 explicitly describes heterologous
+E. coli assays. Its AAC(6')-34 row reports a censored MIC of >128 ug/mL and an
+empty-vector control of 8 ug/mL, retained as >128 and 8 mg/L without changing
+the comparator or inferring a clinical R/S/I category. These are not native
+Paenibacillus MICs. The source isolate's cached UniProt taxonomy node is
+NCBITaxon:1120679, `Paenibacillus sp. (strain LC231)`, with native species rank;
+the word "strain" in its label does not change that rank. The assay-host species
+is separately grounded to E. coli, NCBITaxon:562. No exact experimental protein,
+strain or genome identifier is assigned.
+
+The table calls the compound "Kanamycin", whereas the existing AAC(6')-34
+membership is on kanamycin A, CHEBI:17630. The table-only review does not resolve
+the exact chemical form, so the measurement remains unassigned research context
+rather than a new exact-structure ActivityObservation. No construct, sequence,
+variant or protocol is exported. Export-limit flags concern experimental strain
+assignments and operational content, not native organism labels retained as
+reference metadata.
+
+Adversarial self-review and regression tests cover lowercase source selection,
+protein-name specificity, citation and taxonomy identity, held-source handling,
+MIC censoring and units, and donor-versus-assay-host scope. Native offline replay
+passes with network and Python file-write guards active; all 2,939 corpus record
+hashes match. The 24-module regression suite passed 1,010 tests with one historical
+checkpoint skip. With research-cache reads blocked, 65 public/synthetic tests
+passed and the one cache-dependent replay test skipped explicitly; real evidence
+files were not moved or deleted. The verification receipt records these outcomes and preservation of
+the 7,757-file baseline, with earlier report sections byte-identical. No source
+input, biological record, curation event, source adoption or GitHub state changed.
+Full authoritative QC was not rerun under the documented Intel macOS / pinned
+RDKit limitation. No NCBI request occurred; #1040 and reuse-terms review remain
+deferred. The full-corpus investigation remains open.
+
+## Complete AAC(6') Reference Index Reconciliation (2026-10-15)
+
+The successor `research/2026-10-15-card-aac6-memberships.json` and matching TSV
+retain all 2,939 records, 2,002 CARD terms and 4,538 CARD claim memberships.
+They reconcile the complete preceding 15-term AAC(6)-label dossier: 70 claims
+on 12 records, including both lowercase source labels. This is the selected
+source-label cohort, not a claim that every enzyme-family member is covered.
+
+Two previously qualified references now join the broad index:
+AAC(6')-29a / ARO:3002583 maps to UniProtKB:Q9AIK9, native gene `aacA29a`,
+and AAC(6')-29b / ARO:3002584 maps to UniProtKB:Q9AIK8, native gene `aacA29b`.
+Both retain their unreviewed submission-name status and verified reference
+taxonomy, Pseudomonas aeruginosa / NCBITaxon:287 / species. Their source-cited
+bibliography supports reference context, not tested-allele, strain or genome
+identity. Ten memberships across five records are not ten experimental results.
+The PMID:11158753 / PMC90325 primary-access hold remains linked without retry
+or an alternative route; primary experimental review remains open.
+
+The index now has 1,281 terms with selected references, 1,683 distinct reference
+proteins and 2,798 term-protein links on 223 records. Its 721 terms and 1,281
+claim memberships without selected references remain unresolved within these
+inputs, not biological negatives. The four ambiguous AAC(6) family contexts,
+five empty citation-query contexts and four terms without definition citations
+remain explicit. All 217 PHI-base claims, 133 curator claims, 467 score rules,
+and 2,666 records without CARD assertions retain their previous accounting.
+
+The companion `research/2026-10-15-aac34-followup.json` replays two successful
+UniProt release 2026_03 name queries captured earlier on 2026-10-15. Both the
+reviewed and unreviewed global queries for the ASCII source label in gene or
+protein names returned zero entries. The reviewed query completed before the
+unreviewed fallback. The earlier exact-organism query for TaxID 1120679 also
+returned zero entries. These are bounded query results, not a search of every
+spelling, alias, taxonomic descendant, reference organism or external resource.
+No request was restarted, and no experimental protein or genome was assigned.
+
+A narrow follow-up of the cached LC231 paper inspected the sole direct
+paragraph in its "Antibiotics and reagents" section. Its general supplier
+statement does not provide a kanamycin-specific product identifier in that
+paragraph. This is not an absence claim for the entire article or supplements.
+The paragraph is retained by hash rather than exporting its operational text.
+The earlier table's "Kanamycin" label therefore remains unassigned to the
+kanamycin A structure record. The table's heterologous assay-host context,
+censored MIC, units and unresolved experimental identities are preserved in
+the preceding dossier, without a new ActivityObservation or clinical category.
+
+Native offline replay reproduced the complete predecessor chain, both AAC(6)
+dossiers and the new index with network and Python file-write guards active.
+All live CARD claim hashes and positions were checked after collection-aware
+record loading. Adversarial tests cover missing memberships and lowercase terms,
+reference-to-experiment promotion, taxon rank, held-source handling, empty-query
+scope, inherited status columns, and evidence-pointer resolution. The public
+index projection uses only public research inputs and is also checked with request
+cache reads blocked, without moving or deleting the actual evidence caches.
+The companion verification receipt records the actual regression outcomes and
+preservation of the 7,762-file baseline; earlier report sections are unchanged.
+
+This reconciliation made zero network requests. Its two name-query receipts
+describe earlier requests, not new traffic. No biological record, source-owned
+input, curation event, page, embedding, source adoption or GitHub state changed.
+PR #1135's successful CI applies to its prior published tree, not these new
+changes. Full authoritative QC was not rerun under the documented pinned RDKit
+Intel macOS limitation. No NCBI request or outreach occurred; #1040 and
+reuse-terms review remain deferred. The full-corpus investigation remains open.
+
+## APH/ANT/aad/mph Citation and Nomenclature Review (2026-10-15)
+
+The [cohort dossier](2026-10-15-aph-ant-aad-mph-gaps.json),
+[frozen plan](2026-10-15-aph-ant-aad-mph-gaps-plan.json), and
+[offline audit](../scripts/audit_aph_ant_aad_mph_gaps.py) cover all **14** terms
+without selected references in the pinned AAC6 index whose source labels start
+with `aph`, `ant(`, `aad`, or `mph`, case-insensitively. This is a label-based
+cohort, not a claim that every included term denotes an enzyme; `aadT` remains
+included without an inferred enzymatic role. The cohort comprises **38 existing
+CARD claims across 16 complete, collection-aware records**. All **2,939** record
+hashes were checked, and their chemical identities and source claims preserved.
+
+All **14 cached citation queries** were complete for their precise queries in
+UniProt release `2026_03`. They contain **29 distinct entries**, with no new
+requests. Reusing the prior name-change assessment qualifies one reference:
+
+| Source term | Reference | Reference taxonomy | Evidence scope |
+| --- | --- | --- | --- |
+| `ARO:3002637`, `APH(2'')-IVa` | `UniProtKB:O68183`, native gene `aph(2'')-Id` | `NCBITaxon:37734`, Enterococcus casseliflavus, species | Historical nomenclature relation, source-citation concordance, and indirect structural reference; not an experimental allele. |
+
+The native entry is **unreviewed TrEMBL**, entry version **113**, sequence
+version **1**. Its name is a submission annotation, not expert review. Its
+11 bibliography entries include ten journal articles and one submission;
+reference 1 matches the source term's own citation, `PMID:9593155`. The active
+species node and its lineage were replayed from the cached UniProt taxonomy
+response. The historical `3N4T_1` structural path points to this accession,
+but the selected UniProt response has no direct CARD cross-reference. Neither
+an absent protein flag nor the structural link proves an exact tested protein.
+
+The Id-to-IVa name relation reuses the earlier assessment of the final
+nomenclature Discussion in `PMID:19158087`, DOI `10.1074/jbc.M808148200`.
+That assessment used publisher-indexed text; its native primary file was not
+cached, and Table 5, figures, supplements, and whole-paper review were not
+completed. **This pass does not claim to replay that primary text.** Its
+source-owned assessment and limits are retained unchanged. The qualified
+reference is associated with four existing memberships: `CHEBI:17630`,
+`CHEBI:2637`, `CHEBI:28418`, and `CHEBI:28864`. These are reference memberships,
+not four verified drug-specific assays or new biological observations.
+
+Seven terms retain nonmatching-hit contexts: `aadA2`, `aphA15`, and the five
+labels `mphF`, `mphL`, `mphM`, `mphI`, and `mphO`. In particular, generic `aph`
+annotation on Q9AF71 does not identify `aphA15`; a shared citation's other mph
+members cannot substitute for the focal labels. Six terms have complete empty
+citation-query contexts: `aadA8`, `APH(2'')-Ig`, `ANT(3'')-IIc`,
+`APH(3')-VIIIa`, `APH(9)-Ic`, and `aadT`. These are not biological absence
+findings, and do not claim exhaustive searches of all aliases or sources.
+
+The [verification receipt](2026-10-15-aph-ant-aad-mph-gaps-verification.json)
+records native replay, mutation tests, cache-free checks, and preservation.
+The focused regression run passed **1,160 tests**, with one documented
+historical-checkpoint replay skip. Simulated cache absence passed **38 tests**,
+with only the native replay intentionally skipped. Repository-wide Ruff,
+format checks for both new Python files, and whitespace checks passed.
+No biological record, source-owned input, page, embedding, or curation event
+changed. No experimental allele, host, genome, clinical category, or AST
+observation was assigned. Existing access holds remain in force; no NCBI
+request, outreach, adoption, reuse-terms work, or GitHub mutation occurred.
+Issue #1040 remains deferred. The broad AAC6 index is **not rewritten by this
+cohort dossier**; its 721 unselected terms remain its own checkpoint count,
+and this newly qualified reference is pending index reconciliation. Whole-record
+primary signoffs remain zero and the full-corpus investigation remains open.
+Full authoritative QC was not rerun: RDKit is absent from this virtualenv and
+the lockfile has no Intel macOS wheel for its pinned release. Earlier CI does
+not verify these local changes.
+
+## APH Reference Index Reconciliation (2026-10-15)
+
+The [successor reference index](2026-10-15-card-aph-memberships.json) and
+[all-record table](2026-10-15-card-aph-memberships.tsv) reconcile the complete
+14-label APH/ANT/aad/mph dossier with the preceding AAC6 index. The
+[plan](2026-10-15-card-aph-memberships-plan.json) pins both checkpoints,
+source inputs, census, and prior record table. The
+[offline audit](../scripts/audit_card_aph_memberships.py) replays the native
+predecessor chain and cohort dossier, loads all **2,939 complete records**, and
+checks every one of the **4,538 CARD claims** against its live position and hash.
+Network access and Python file writes were blocked during that replay.
+
+This adds **one term, one protein, one reference link, and four memberships**:
+`ARO:3002637` to `UniProtKB:O68183`, with reference species `NCBITaxon:37734`
+(Enterococcus casseliflavus). The added TSV status is
+`unreviewed_aph_nomenclature_reference_claims`. It distinguishes the historical
+Id-to-IVa name relation and source-citation concordance from a direct CARD
+cross-reference. The unreviewed entry remains version **113**, sequence
+version **1**; no experimental allele, host, genome, or clinical phenotype is
+assigned. The earlier nomenclature assessment is reused, not represented as
+newly replayed primary text or a whole-paper review.
+
+Only four existing memberships change reference status: `CHEBI:17630`,
+`CHEBI:2637`, `CHEBI:28418`, and `CHEBI:28864`. Their underlying biological
+claims, chemical identities, record hashes, and source counts do not change.
+All **14 cohort terms, 38 claims, and 16 records** retain their evidence
+contexts. The seven nonmatching-hit and six empty-query terms remain unselected;
+neither disposition means biological absence or exhaustive alias coverage.
+
+The complete index now contains **1,282 terms with selected references**,
+**1,684 distinct reference proteins**, and **2,799 term-protein links**, across
+the same **223 records with selected references**. **720 terms / 1,277 claims**
+remain without selected references. All **2,666 records without CARD claims**
+remain represented. The **217 PHI-base claims**, **133 curator claims**, and
+**467 score rules** are retained without reassessment. The source universe
+remains **2,002 CARD terms**; repeated memberships are not independent assays.
+
+Every inherited evidence pointer remains attached to its immutable prior owner,
+including AAC6, AAC34, SCO-1, and earlier primary-access holds. The prior summary
+is explicitly linked so this checkpoint's added-reference counts are not confused
+with cumulative or historical additions. The dossier's earlier statement that it
+had not rewritten the index remains true of that immutable checkpoint; this
+successor performs the pending reconciliation without editing the dossier.
+
+The [verification receipt](2026-10-15-card-aph-memberships-verification.json)
+records the native replay, adversarial self-review, regression tests, cache-free
+checks, and preservation audit. **1,228 focused regression tests passed**, with
+one documented historical-checkpoint replay skip; all **68 successor tests
+passed with native caches unavailable**. Repository-wide Ruff, formatting checks
+for both new Python files, and whitespace checks passed.
+No biological record, source-owned input,
+curation event, page, or embedding changed. No NCBI request, source adoption,
+outreach, reuse-terms work, or GitHub mutation occurred; #1040 remains deferred.
+Whole-record primary signoffs remain zero and the full investigation remains
+open. Full authoritative QC was not rerun: RDKit is absent from this virtualenv
+and the lockfile has no Intel macOS wheel for the pinned release. Historical CI
+does not verify these local changes.
+
+## Remaining CARD Protein-Name Screen (2026-10-15)
+
+The [protein-name dossier](2026-10-15-card-protein-name-screen.json) screens all
+**720 terms / 1,277 CARD claims** still unlinked in the APH reference index.
+Its [plan](2026-10-15-card-protein-name-screen-plan.json) pins the source labels,
+definition citations, index, census, and previously cached UniProt queries.
+The [offline audit](../scripts/audit_card_protein_name_screen.py) checks all
+**2,939 record hashes** and reads the **203 complete affected records** through
+the collection-aware loader. CARD ownership is checked before ARO identity:
+the curator-owned VanM claim sharing a screened term is not a CARD claim.
+
+All **643 cached citation queries** replay completely at UniProt release
+**2026_03**, yielding **6,920 entry appearances / 6,881 distinct entries**.
+Repeated entries agree across queries. The screen uses literal,
+case-insensitive bounded matches in recommended, alternative, and submission
+protein names, including full and short names. It does not normalize punctuation,
+invent gene symbols, search all aliases, or assign experimental identities.
+There are **10 term-protein matches across eight proteins**, with all matching
+native field paths and source-citation relationships retained in the dossier.
+
+| Source label | UniProt reference | Disposition |
+| --- | --- | --- |
+| AdeIJK | Q24LT6 | Withheld: the matching name identifies the AdeK subunit, not the whole complex. |
+| TEM-5, TEM-8, TEM-16 | P62593 | Three mappings withheld: alternative allele names on one entry do not identify three exact experimental alleles. |
+| QnrB65 | R4NN96 | Reference candidate only; no native gene field. |
+| msrC | Q9APB1 | Reference candidate only; no native gene field. |
+| eatAv | S5FUH0 | Reference candidate only; no native gene field. |
+| D-Ala-D-Ala ligase | Q47755 | Generic function and `ddl` symbol do not establish a resistance effect or resistant allele. |
+| tunicamycin resistance protein | P12921 | Reference candidate only; its existing `tmrB` CARD link belongs to another source term. |
+| MCR-4.3 | A0A2I6AXF4 | Reference candidate only; native gene symbol remains `mcr-4`, not an inferred allele-specific gene symbol. |
+
+Six cached native taxonomy nodes confirm these **reference** identities without
+NCBI requests. P12921's TaxID **224308** is a strain; its immediate parent
+**135461** is a subspecies, while species ancestor **1423** is Bacillus subtilis.
+A0A2I6AXF4's native TaxID **550** denotes Enterobacter cloacae. These are not
+experimental subject or genome assignments. Native entry/sequence versions,
+review status, protein flags, and bibliography counts remain explicit. The
+malformed native DOI `.1093/jac/dky290` on Q24LT6 is recorded as an anomaly,
+not silently repaired. No primary results or supplements were newly reviewed.
+
+The remaining dispositions distinguish **186 terms without definition
+citations**, **one DOI-only term** (`facT`, `DOI:10.1039/C2MD20038D`), **360 terms
+with empty complete PMID-query pools**, and **163 terms with citation entries
+but no literal protein-name match**. None establishes biological absence or
+exhaustive database coverage. All six non-withheld matches remain pending
+reference candidates; no term is promoted into the broad selected-reference
+index and none is curated into a biological record.
+
+The [verification receipt](2026-10-15-card-protein-name-screen-verification.json)
+records native replay with network and Python file writes blocked, adversarial
+self-review, source-ownership regression coverage, cache-free public-artifact
+checks, and preservation checks. **315 focused regression tests passed**, with
+no skips; **38 tests passed with native caches unavailable**, with the one
+native-replay test explicitly deselected. All **7,782 baseline files** were
+checked; only this appended report section changes earlier tracked or protected
+content. Repository-wide Ruff, new-file formatting, and whitespace checks passed.
+Earlier research artifacts and report text,
+biological records, source-owned inputs, pages, and embeddings are preserved.
+There were no network requests, NCBI requests, access-hold retries, source
+adoptions, outreach, reuse-terms work, or GitHub mutations; #1040 remains
+deferred. The broad index stays at **1,282 referenced terms / 1,684 proteins /
+2,799 links**, with **720 unselected terms**. Whole-record primary signoffs
+remain zero and the full investigation remains open. Full authoritative QC was
+not rerun: this Darwin x86_64 environment lacks RDKit, and the lockfile contains
+no Intel macOS wheel or source distribution for pinned RDKit 2026.3.5.
+Historical CI does not verify these local changes.
+
+## Protein-Name Candidates: Primary Evidence Scope (2026-10-15)
+
+The [evidence dossier](2026-10-15-card-protein-name-evidence.json) and
+[dated assessments](2026-10-15-card-protein-name-evidence-assessments.json)
+follow all **six pending name candidates**, retaining their **eight source
+claims in eight records**. The [audit](../scripts/audit_card_protein_name_evidence.py)
+checks all **2,939 record hashes**, reads the eight complete records through the
+collection-aware loader, and binds each claim to its exact source row. The
+native reference identities remain separate from experimental subjects,
+alleles and genomes; missing gene fields are not filled from protein names.
+
+This review is saved through the repository's shared validator as an immutable
+[Markdown review](../reviews/structured/20261015T131237Z-card-protein-name-primary-context/review.md)
+and [authoritative YAML](../reviews/structured/20261015T131237Z-card-protein-name-primary-context/review.yaml).
+Its verdict is **needs_curation**, completion **partial**, with **two major and
+two minor open findings** and source-owner actions. It is an agent self-review,
+not an independent assessment or whole-record signoff.
+
+- **MCR-4.3:** retain context-specific negative functional evidence and later
+  carrier observations without asserting universal inactivity or assigning
+  effects to individual colistin components.
+  [Functional study](https://journals.asm.org/doi/10.1128/aac.00649-18),
+  [later carrier study](https://journals.asm.org/doi/10.1128/aac.00133-19).
+- **eatAv:** evidence for a tested derivative does not establish the exact
+  parent-compound claim represented by the pleuromutilin record.
+  [Primary study](https://journals.asm.org/doi/10.1128/aac.01030-13).
+- **msrC:** the early association leaves causal and mechanistic limits; it
+  neither proves nor disproves CARD's current target-protection classification.
+  [Primary study](https://journals.asm.org/doi/10.1128/aac.45.1.263-266.2001).
+- **D-Ala-D-Ala ligase:** generic reference identity does not identify the
+  specific alteration-dependent subject; primary results remain incomplete.
+  [Primary abstract](https://onlinelibrary.wiley.com/doi/abs/10.1110/ps.39101).
+
+QnrB65 remains a citation-identity lead without obtained allele-specific
+results. TmrB remains abstract-supported reference context with full-paper,
+compound-form and experimental-subject checks pending. The separate Aus0004
+genome citation does not identify the later eatAv experimental derivative.
+Across **11 source contexts**, six had scoped primary-text inspection, two
+primary abstracts, one review abstract, one limited nomenclature context, and
+one citation-only context. Neither metadata retrieval nor an abstract is
+represented as full primary-results review.
+
+The [citation identity receipt](2026-10-15-card-protein-name-evidence-citation.json)
+also prevents a citation conflation: **PMID:30053115** identifies the naming
+proposal, **DOI:10.1093/jac/dky262**, not the separate functional study
+**DOI:10.1128/AAC.00649-18**. Existing local Europe PMC metadata supplied this
+crosswalk; it required no NCBI request. Web-reader internal errors are recorded
+as such, not misreported as HTTP 403 responses. All inherited access holds
+remain in force, and a later clinical Acinetobacter report remains an
+unreviewed lead rather than grounds for a universal activity conclusion.
+
+The [verification receipt](2026-10-15-card-protein-name-evidence-verification.json)
+records deterministic claim binding, structured-review validation, regression
+tests, cache-free checks and preservation. **116 focused regression tests** and
+**27 cache-free tests** passed with no skips. The shared review checker,
+repository-wide Ruff, new-file formatting and whitespace checks passed.
+All **7,787 baseline files** are preserved except this appended report section;
+the earlier report bytes remain unchanged. Native article bodies were not
+cached or replayed; figures, supplements and rendered tables were not visually
+verified. No new MICs, breakpoints, experimental identities or biological
+records were curated. No source adoption, outreach or GitHub mutation occurred.
+NCBI AST/#1040 and reuse-terms review remain deferred. The selected-reference
+index remains unchanged, and the full-corpus investigation is still open.
+Full authoritative QC was not rerun because this environment lacks RDKit and
+the lockfile has no Intel macOS build for its pinned version.
+
+## CARD Evidence-Scope Qualifications (2026-10-15)
+
+Three CARD assertions now carry reproducible qualifications from
+[`curation/card_evidence_reviews.json`](../curation/card_evidence_reviews.json):
+eatAv on parent pleuromutilin, and MCR-4.3 on colistin A and colistin B. The new
+loader pins the adopted inventory, individual source rows, record identifiers
+and exact InChIKeys. It adds only notes, preserving the original CARD evidence,
+mechanism classifications and ownership. Each changed record has one validated
+reseed event; no reference protein, taxon, experimental allele, genome or AST
+assignment is added.
+
+The later [MCR-4.3 clinical study](https://doi.org/10.1093/jac/dkz413) became
+readable through the publisher and supplies conflicting functional evidence.
+The qualification retains both positive and negative contexts, without claiming
+universal activity or resolving purified-component scope. Primary HTML results
+were read; figures and supplements were not reviewed. The prior reader error
+was not an HTTP access denial. No NCBI request or held-source retry was made.
+The eatAv note preserves the tested-derivative versus parent-compound limit
+documented in the preceding primary-evidence checkpoint.
+
+These notes mitigate presentation gaps but do not close the two major findings:
+exact-compound experimental grounding and complete source reconciliation remain
+open. The earlier msrC and ddl findings are not reassessed. The broad reference
+index and all earlier research/review artifacts remain historical, unchanged
+snapshots. Tests now check their immutable public content independently of live
+replay; replay is skipped explicitly when the original corpus bytes differ.
+
+The pleuromutilin canary was inspected before writing the two colistin records.
+Verification and a linked successor review are recorded in
+[`2026-10-15-card-evidence-qualifications-verification.json`](2026-10-15-card-evidence-qualifications-verification.json).
+`just qc` was attempted but cannot start because locked RDKit 2026.3.5 lacks an
+Intel macOS distribution. Separate available checks are not a full QC pass.
+The corpus-wide investigation remains open; #1040 and NCBI contact remain deferred.
+
+## Mex Component References and Erm(36) Access Hold (2026-10-15)
+
+The [bounded Mex dossier](2026-10-15-mex-component-references.json) covers all
+16 remaining Mex-prefixed source terms: 77 CARD claims on 27 complete records.
+All 2,939 current record hashes were checked against the historical census plus
+the three explicit evidence-qualification deltas above. This is a separate
+component-reference layer, not an update to the historical single-protein index.
+
+Four sequence-free UniProt searches, including the inspected MexA canary,
+returned 20 reference entries for 19 of 29 searched symbols in release 2026_03:
+13 reviewed and seven unreviewed. The remaining ten symbols are gaps in these
+bounded queries, not biological absences or exhaustive alias/strain searches.
+Two already-cached UniProt taxonomy responses establish the reference ranks:
+PAO1 is `NCBITaxon:208964` at strain rank; its species ancestor and the two OprA
+entries are `NCBITaxon:287` at species rank. No NCBI or new taxonomy request was made.
+
+Twelve native component annotations across 11 proteins cover four named
+complexes. Seven source terms, representing 43 claims, have annotations for
+every label-named component. This count includes regulatory-context terms but
+does not validate their alterations or effects. MexT, MexS and MvaT reference
+candidates remain separate from structural components. Native "Probable" and
+"probably" qualifiers are retained; mixed whole-comment ECO evidence is not
+promoted to relation-level primary proof. The OprA candidates are not combined
+with PAO1 MexX/MexY into an asserted MexXY-OprA complex. The remaining native
+gene-symbol matches are explicitly candidate-only.
+
+The [Erm(36) hold](2026-10-15-erm36-access-hold.json) records a new publisher
+full-text HTTP 403 for PMID:12177341, DOI:10.1099/00221287-148-8-2479. The abstract
+was accessible, but full text was not inspected. No redirect, retry or alternate
+route followed the denial. The older Erm(36)/ErmD identity conflict remains open;
+the reference entry is not an experimental allele or genome assignment.
+
+The [verification receipt](2026-10-15-mex-component-references-verification.json)
+records offline replay, focused regression and preservation checks. No biological
+record, source inventory, generated page, experimental identity or AST observation
+changed in this pass. Whole-record primary signoffs remain zero; the corpus-wide
+investigation remains open. The earlier full-QC Intel macOS/RDKit limitation still
+applies; these research checks are not a full-QC pass. #1040 remains deferred, with
+no NCBI contact, reuse-terms review, source adoption or GitHub mutation.
+
+## Mex Citation and Species Follow-Up (2026-10-15)
+
+The [successor dossier](2026-10-15-mex-citation-followup.json) examines all nine
+terms lacking complete native component annotations in the preceding Mex
+checkpoint: **34 claims across 18 records**. Its offline replay checks all
+2,939 record hashes, rereads the preceding 27 complete records, and preserves
+every selected claim's exact compound identity, position and content hash.
+
+Eleven complete cached own-citation queries contain eight entries. Exact native
+gene symbols identify seven candidate references: five additional unreviewed
+entries for MexP, MexQ, OpmE, MexM and MexN, plus the two previously documented
+OprA entries. All seven have species-rank `NCBITaxon:287`; no PAO1 or experimental
+strain assignment is inferred. The additional reference entries are G3XCL7 and
+Q4LDT6 through Q4LDT9, with their native versions retained. MexZ is explicitly
+excluded from the MexXY-OprA component candidates.
+
+Citation ownership remains separate from biological interpretation. PMID:16301811
+is MexPQ-OpmE's own definition citation, but only an adjacent follow-up lead for
+MexMN-OprM, whose own citation is PMID:19713238. The indexed abstract names both
+complexes; neither a shared bibliography nor its abstract establishes an exact
+experimental protein accession, complete complex, resistant allele or assay join.
+
+Species-wide unreviewed exact-symbol queries for MexJ, MexK, MexV and MexW
+returned no entries. The MexJ canary's two different-symbol suggestions were not
+followed or accepted as aliases. The earlier complete species-level OpmH zero-hit
+query was replayed without another request. These are scoped database nonmatches,
+not biological absence; broader aliases and exact subject identity remain open.
+
+The DOI for [Mima et al. (2005)](https://doi.org/10.1111/j.1348-0421.2005.tb03696.x)
+returned one manually followed publisher redirect, then **HTTP 403**. Full text
+was not inspected. No retry or alternate route followed; revisit requires new
+direction or a supplied copy. Index subscription flags alone were not treated
+as an access denial or reuse decision. Five native HTTP requests and two web
+search calls occurred; the web service's underlying HTTP count is unknown.
+
+The [verification receipt](2026-10-15-mex-citation-followup-verification.json)
+records actual offline replays, regression checks and preservation. No biological
+record, prior research artifact, source inventory or generated page changed in
+this pass. No experimental identity, quantitative AST or complex-membership
+assertion was curated, and the historical broad index remains unchanged.
+NCBI requests, outreach, source adoption and GitHub mutations remain zero;
+#1040 and reuse-terms work remain deferred. Primary review and the corpus-wide
+goal remain open. Separate research checks do not replace full authoritative
+QC, which retains the previously recorded Intel macOS/RDKit limitation.
+
+## MexJK and MexVW Own-Paper Access Review (2026-10-15)
+
+The [own-paper dossier](2026-10-15-mex-jkvw-evidence.json) binds all four
+MexJK/MexVW source terms to their **eight claims across five records**. The
+offline replay checks all 2,939 current record hashes and rereads the preceding
+27 complete records. All four distinct definition citations now have inspected,
+checksum-pinned EBI bibliographic metadata and abstract provenance.
+
+| Citation | Inspected scope and access disposition |
+| --- | --- |
+| [PMID:12193619](https://doi.org/10.1128/JB.184.18.5036-5044.2002) | MexJK characterization metadata; the listed Europe PMC HTML route returned HTTP 403. Full text is held, not reviewed. |
+| [PMID:12951344](https://doi.org/10.1093/jac/dkg390) | MexVW metadata; the DOI returned a manually followed Oxford publisher redirect, then HTTP 403. Full text is held, not reviewed. |
+| [PMID:15855505](https://doi.org/10.1128/AAC.49.5.1844-1851.2005) | Metadata identifies a MexL-regulation study. Full text was not requested after the Europe PMC canary denial; no denial or global unavailability is inferred for this paper. |
+| [PMID:15855547](https://doi.org/10.1128/AAC.49.5.2133-2136.2005) | Metadata names substrate-dependent component context. Full text was not requested after the Europe PMC canary denial; no denial or global unavailability is inferred for this paper. |
+
+The MexL citation is not an exact OpmH or MexJ/MexK accession crosswalk.
+Abstracts and titles are not promoted into primary-results review, exact assay
+joins, experimental alleles, or corrections of inherited CARD claims. No new
+UniProt candidates or taxonomy assignments were established in this pass.
+The earlier exact-symbol nonmatches remain scoped queries, not gene absence.
+
+Two web-reader attempts failed without HTTP status; only the subsequent native
+403 responses establish these new holds. Seven native HTTP requests comprised
+four metadata reads, two full-text canaries at distinct providers and the
+MexVW DOI redirect. No retry or alternate route followed either denial.
+Full-text copies were requested from the user. Existing holds, #1040 and the
+NCBI reuse-terms deferral remain intact; no NCBI request occurred.
+
+The [verification receipt](2026-10-15-mex-jkvw-evidence-verification.json)
+records actual offline replay, regression and preservation checks. Biological
+records, earlier research artifacts, source inventories and generated pages
+remain unchanged. No source adoption, outreach or GitHub mutation occurred.
+These access findings advance the evidence audit but do not complete primary
+review or the corpus-wide investigation. The previously recorded Intel
+macOS/RDKit limitation still prevents a full authoritative QC claim.
+
+## Mex Component Cross-References and Role Conflict (2026-10-15)
+
+The [offline component audit](2026-10-15-mex-component-xrefs.json) adds a
+separate reference layer for the five still-unresolved MexJK/MexVW component
+symbols. It replays all **4,182 native CARD-linked UniProt entries across nine
+pages**, release **2026_03**, and checks the exact component cross-references
+against the pinned ARO ontology dated `12:08:2026 11:14`. It does not update the
+broad single-protein reference index or make a subunit stand for a whole complex.
+
+| Component | Explicit UniProt reference | Native reference context | Disposition |
+| --- | --- | --- | --- |
+| MexV, ARO:3003030 | Q9HW28 | PAO1 strain TaxID 208964; no native gene symbol | Species-compatible reference only |
+| MexW, ARO:3003031 | Q9HW27 | PAO1 strain TaxID 208964; no native gene symbol | Species-compatible reference only |
+| MexJ, ARO:3003692 | Q9HXW3 | PAO1 strain TaxID 208964; no native gene symbol | Species-compatible reference only |
+| OpmH, ARO:3003682 | A0A448BTW6 | P. fluorescens species TaxID 294; native symbol tolC_3 | Withheld from P. aeruginosa context |
+| MexK, ARO:3003693 | A0A448BGH9 | P. fluorescens species TaxID 294; native symbol mexB_1 | Withheld from P. aeruginosa context |
+
+All five references are unreviewed UniProt entries. Their entry/sequence
+versions, native locus/ORF metadata, exact CARD cross-references, citation
+contexts and cached active taxonomy responses remain attached to each entry.
+The three PAO1 references have species ancestor TaxID 287, not a newly inferred
+experimental strain or genome. Missing native gene symbols remain missing;
+the CARD short-name property is not copied into that field. The two
+different-species candidates are not asserted to be erroneous CARD annotations,
+but cannot fill the P. aeruginosa identity gaps. None of these five accessions
+was in the previous 25-candidate Mex dossiers or broad reference index.
+
+The pinned ontology contains a **source-role inconsistency**: MexJ is assigned
+the inner-membrane role for MexJK-OpmH but the periplasmic-adaptor role for
+MexJK-OprM and MexJK; MexK has the opposite assignments in those contexts.
+Their definitions also distinguish the membrane-fusion and inner-membrane
+roles. Both sets of explicit restriction triples and hashed definition
+annotations are preserved. This confirms an internal source conflict, not an
+independently established biological correction. Named superclasses are kept
+separate from component restrictions; the additional OpmH-to-TriABC-OpmH edge
+is outside this selected record cohort and is not used to transfer evidence.
+
+The [saved review](../reviews/structured/20261015T150217Z-mex-component-xrefs/review.md)
+([YAML](../reviews/structured/20261015T150217Z-mex-component-xrefs/review.yaml))
+records one open major finding affecting the two component nodes. Existing
+generated records do not store these subcomponent-role assignments, so no
+record correction or evidence qualification is justified from this conflict
+alone. Primary identity resolution remains open, including the two prior
+paper-specific HTTP403 holds and two unrequested papers. No held route was
+retried; the earlier TriABC paper hold also remains intact.
+
+The audit preserves **four complex terms, eight CARD claims and five record
+bindings**, rechecks all **2,939 current record hashes**, and replays the prior
+collection-aware inspection of 27 complete Mex records. The regression suite
+passed **274 tests**, with **two historical-live replay skips**; current native
+component replay and portable artifact checks ran. Repository lint, formatting,
+diff, source-queue and provenance checks passed. See the
+[verification receipt](2026-10-15-mex-component-xrefs-verification.json).
+This is not full `just qc`: its earlier Intel macOS/RDKit dependency failure
+remains unresolved, and it was not rerun for this research-only pass.
+
+There were **zero new network requests**, including zero NCBI requests, and no
+biological record edits, experimental allele assignments, AST observations,
+source adoption, outreach, GitHub mutations, reuse-terms review, or whole-record
+signoffs. **#1040 remains deferred; the corpus-wide investigation remains open.**
+
+## mdeA Own-Citation and Species-Name Follow-Up (2026-10-15)
+
+The [mdeA dossier](2026-10-15-mdea-evidence.json) follows the own citation for
+`ARO:3007011`, retaining **seven CARD claims in seven exact-structure records**.
+The complete records were read through the collection-aware loader, and all
+**2,939 current record hashes** were checked against the historical census plus
+the three explicit qualification deltas. This is not a whole-record review.
+
+- Europe PMC metadata identifies the cited paper as PMID:23462018,
+  [DOI:10.4014/jmb.1301.01028](https://doi.org/10.4014/jmb.1301.01028), a study
+  of MdeA from **Streptococcus mutans**. Its indexed abstract distinguishes
+  the source organism from a heterologous test context. Neither that metadata
+  nor the source-name mapping establishes resistance in the native organism,
+  an exact tested allele, or an experimental strain/genome identifier.
+- The complete UniProt species-name query, release **2026_03**, returns four
+  candidates. Only **NCBITaxon:1309**, active *S. mutans* at species rank,
+  matches the exact scientific name. The other three results are retained and
+  rejected for this exact-name crosswalk. This is a named-study-organism
+  reference, not a newly curated experimental subject.
+- Replayed the earlier complete UniProt own-citation query with zero results.
+  New sequence-free exact-gene queries for `mdeA` within taxon 1309, reviewed
+  first and then unreviewed, also return zero results. **No protein accession
+  is assigned.** These bounded negative results do not establish gene or
+  protein absence, and similarly named proteins from another species are not
+  substituted. The broad reference index remains unchanged.
+- The DOI returns a 302 to the publisher's older HTTP article URL. A single
+  deliberate HTTPS request to the same host/path/query ends in a connection
+  failure **without an HTTP response**. It was not retried and no alternate
+  full-text route was requested. This is a transport failure, not a confirmed
+  access denial, a paywall conclusion, or proof of global unavailability.
+  No new paper-specific access-denial hold is created. Primary text, figures,
+  supplements and exact experimental identity remain unreviewed.
+
+Saved the [native replay plan](2026-10-15-mdea-evidence-native-plan.json) and
+[verification receipt](2026-10-15-mdea-evidence-verification.json).
+The audit replays native receipts and body hashes, exact request parameters,
+the species-name disambiguation, the reviewed-query canary, all seven current
+claim bindings, and the separate no-response publisher disposition. It exports
+no abstract text, sequence, variant, construct, protocol, genome or AST values.
+
+The regression suite passed **297 tests**, with **two historical-live replay
+skips**; current mdeA and Mex replays and portable artifact checks ran. Repository
+lint, formatting, diff, source-queue and provenance checks passed. All earlier
+artifacts and review bundles remain unchanged, and all earlier report bytes are
+preserved. Full `just qc` was not rerun: its prior Intel macOS/RDKit dependency
+failure remains unresolved, so this is not authoritative QC signoff.
+
+This pass made **six native request attempts**, yielding five HTTP responses
+and one transport error, plus three web-search calls and one unsuccessful
+web-reader call; underlying web-tool HTTP request counts are unknown. There
+were no retries, automatic redirects, NCBI requests, source adoptions, outreach,
+GitHub mutations, reuse-terms review, biological record changes or experimental
+identity assignments. **#1040 remains deferred; the corpus-wide goal is open.**
+
+## mdeA Primary Reference-Identity Context (2026-10-15)
+
+The [follow-up dossier](2026-10-15-mdea-primary.json) preserves all seven
+`ARO:3007011` claim/record bindings and adds selected primary identity context.
+The [author-uploaded text](https://www.researchgate.net/publication/235796115_Gene_Cloning_and_Characterization_of_MdeA_a_Novel_Multidrug_Efflux_Pump_in_Streptococcus_mutans)
+names the UA159 reference locus as `SMU 2109`, renamed `mdeA`, and Table 2 lists
+unversioned `NP_722397`. The experimental donor is distinguished from UA159,
+and the heterologous test host is kept separate. The paper's reported identity
+to the reference was not independently compared. These details do not establish
+a UniProt crosswalk or identify the complete tested construct.
+
+This review used the author-uploaded **web text**, not a visually verified PDF.
+The [saved assessment](2026-10-15-mdea-primary-assessment.json) records the
+specific Results, Table 2 and Discussion locations. It retains the original
+reference/donor distinctions and does not select other listed homologs as
+experimental identities. Figures, table layout, supplements, numeric AST,
+exact assay-compound correspondence and whole-paper review remain open. No
+sequence, variant, construct or protocol details are exported.
+
+Crossref's native metadata supplies a publisher-registered PDF link alongside
+the older article route. Its `similarity-checking` designation is registration
+metadata, not access or redistribution permission. A single request to that
+PDF host ends without an HTTP response. Separately, the author-page PDF link
+returns a web-reader-reported 404, while its text transcription is readable.
+Neither the transport failure nor the missing download is recorded as a
+confirmed access denial. The old article-page transport failure remains a
+separate historical observation. A PDF copy has been requested from the user
+for visual verification; no author or NCBI contact occurred.
+
+Two complete sequence-free UniProt queries, release **2026_03**, return zero
+results: the paper's RefSeq reference prefix and a species-scoped `SMU_2109`
+locus prefix. Converting the paper's space to an underscore is an explicitly
+labeled discovery query, not a verified alias. A separate one-entry control
+for *S. mutans*, taxon 1309, returns a protein and declares 2,451 total entries.
+Its remaining pages were deliberately not followed: it is **not** a completed
+protein census, and its control accession is **not** an mdeA candidate.
+Thus the species filter works, but the selected identifier searches remain
+unresolved. No biological absence or cause of the missing matches is inferred.
+
+The [verification receipt](2026-10-15-mdea-primary-verification.json) records
+**327 passing regression tests**, with **two historical-live replay skips**,
+plus the final focused rerun. Native metadata/identifier responses, current
+claim bindings, and the saved assessment reproduce offline; the primary web
+text and figures themselves are explicitly **not** replayed offline. All
+**2,939 record hashes** and the seven complete records are rechecked through
+the prior audit. Lint, formatting, diff, source-queue and provenance checks
+pass; earlier report bytes and artifacts remain unchanged. Full `just qc` is
+not rerun or claimed because of the documented Intel macOS/RDKit limitation.
+
+This pass makes **five native request attempts**, yielding four HTTP responses
+and one transport error, plus five web-reader tool calls (including three
+find commands in one call); underlying web HTTP request counts are unknown.
+There are no new UniProt candidates, biological edits, experimental assignments,
+NCBI requests, source adoptions, outreach, GitHub mutations or reuse-terms review.
+**#1040 remains deferred; the corpus-wide investigation remains open.**
+
+## Corpus-Wide Explicit CARD Members (2026-10-15)
+
+The [member audit](2026-10-15-card-complex-members.json),
+[frozen plan](2026-10-15-card-complex-members-plan.json), and
+[verification receipt](2026-10-15-card-complex-members-verification.json)
+extend reference grounding without assigning a protein accession to a complex
+or an experimentally tested allele. All **2,002 CARD determinant terms** were
+screened against the pinned ARO ontology. Only direct `part_of`,
+`inner_membrane_protein_of`, `outer_membrane_protein_of`, and
+`periplasmic_adaptor_protein_of` restrictions were selected. Regulatory,
+inhibitory, evolutionary-variant, derivation and ordinary subclass relations
+were not propagated as membership. A `part_of` member is not necessarily a
+structural subunit, and this selection does not prove complete biological
+composition.
+
+| Scope | Verified reference-audit coverage |
+| --- | --- |
+| Parent terms with selected members | 63 |
+| Distinct member terms / direct member edges | 193 / 225 |
+| Existing CARD claims / complete records read | 199 / 57 |
+| Native member cross-reference candidates | 155 proteins for 155 member terms |
+| Reference taxa with native taxonomy receipts | 47 |
+| Parents with a candidate for every selected member | 34, not complete biological identity |
+| Parents with multiple reference taxa | 35, not one experimental background |
+| Corpus record checksums verified | All 2,939 |
+
+All nine pages of the existing UniProt CARD search were replayed, covering
+4,182 native entries at release `2026_03`. Of the selected 155 reference
+proteins, 154 are absent from the chosen broad reference index. This is **not**
+a claim that they are new to every earlier dossier; earlier Mex and other
+research is retained. The broad index itself is unchanged. Thirty-eight
+selected member terms have no native cross-reference candidate in this query;
+that is not protein absence or lack of resistance.
+
+An ignored-file-inclusive search reused 25 native taxonomy receipts, including
+older receipt naming conventions. After a verified canary, 22 UniProt-only
+taxonomy requests supplied the remaining nodes, with no retries or followed
+redirects. Reference taxonomy rank, lineage and protein-entry versions are
+retained. No NCBI endpoint was contacted.
+
+Three distinctions remain explicit:
+
+- The AcrAB-TolC canary has three ontology members, but its selected native
+  references cover only two and span two reference taxa. Neither membership
+  completeness nor a single experimental organism follows from this result.
+- Two VanI-cluster member candidates carry TaxID `1076179`, whose native name
+  is **bioreactor metagenome** despite a native `species` rank. The environmental
+  label is flagged; it is not a cultured organism, experimental isolate, or
+  verified genotype-phenotype linkage.
+- RosAB references `UniProtKB:Q56876` and `UniProtKB:Q56877` share TaxID `34054`
+  with their taxonomy receipt, but the protein scientific names omit the
+  taxonomy label's `type O:8` qualification. Both native labels are preserved,
+  not silently normalized. The previous strict name-comparison behavior stays
+  the default for other audits.
+
+The corpus-wide relation scan also reproduces the two previously documented
+MexJ/MexK source-role variations; it does not establish a biological correction
+or resolve issue #1142. Source citation identifiers and hashed annotations
+remain database assertions, not new primary-results reviews. No biological
+records, AST observations, experimental alleles, genomes or source-adoption
+decisions changed. NCBI AST / #1040 and reuse-terms work remain deferred.
+Primary evidence review and the full-corpus goal remain **OPEN**.
+
+## RosAB Primary-Text Scope (2026-10-15)
+
+The [dossier](2026-10-15-rosab-primary.json),
+[manual assessment](2026-10-15-rosab-primary-assessment.json), and
+[verification](2026-10-15-rosab-primary-verification.json) cover all four current
+RosAB claims in polymyxin B1-B4. Both member references were replayed from the
+pinned UniProt release, retaining their native bibliography and taxonomy.
+
+The [2000 publisher text](https://onlinelibrary.wiley.com/doi/full/10.1046/j.1365-2958.2000.01956.x)
+uses polymyxin B without establishing component-specific assays. Its tested
+derivative remains distinct from the reference parent. Sensitivity, survival,
+diffusion estimates and proposed mechanism are not interchangeable evidence.
+Numeric import is withheld pending compound and displayed-unit verification;
+figures and typeset tables were not visually reviewed.
+
+The paper's species name matches the cached species ancestor `NCBITaxon:630`;
+the protein reference node `NCBITaxon:34054` is a **serotype**, not a strain.
+Neither crosswalk assigns a tested derivative or experimental allele. The
+[second cited paper](https://onlinelibrary.wiley.com/doi/full/10.1046/j.1365-2958.2002.02940.x)
+returned HTTP 403 and remains access-held, without retry or alternate route.
+
+The assessment is a manual primary-text reading, not an experiment independently
+verified by code. All four source assertions, all biological records and earlier
+dossiers remain unchanged. The result is a qualification handoff, not completed
+biological curation or a whole-record review. No new UniProt or NCBI requests
+were made; web-reader operations are recorded separately. #1040 remains deferred,
+and the full-corpus investigation remains **OPEN**.
+
+## KpnEF Paper-Locus Reference Grounding (2026-10-15)
+
+The [dossier](2026-10-15-kpn-locus.json),
+[manual assessment](2026-10-15-kpn-locus-assessment.json), and
+[verification](2026-10-15-kpn-locus-verification.json) cover all 28 current
+KpnEF/KpnGH-TolC source claims across 26 exact-structure records. The earlier
+KpnEF metadata-only status is historical: its
+[primary publisher text](https://journals.asm.org/doi/10.1128/aac.02284-12)
+was now read for locus and reference-background context. This is not whole-paper,
+figure, supplement or quantitative AST signoff.
+
+The paper's two locus labels each match one UniProt reference in release
+2026_03: `KP1_2583` to
+[A0ACD7U1E6](https://www.uniprot.org/uniprotkb/A0ACD7U1E6/entry), and
+`KP1_2584` to
+[A0ACD7U1G2](https://www.uniprot.org/uniprotkb/A0ACD7U1G2/entry).
+Both unreviewed entries have entry version 2 and sequence version 1. Native
+primary symbols remain `ydgF` and `ydgE`; the latter also lists `mdtI`.
+The pair label `kpnEF` does not independently establish which individual
+component alias belongs to each locus.
+
+Both reference entries resolve through UniProt taxonomy to NTUH-K2044,
+`NCBITaxon:484021`, rank **strain**, with species ancestor `NCBITaxon:573`.
+The source's unversioned `NC_012731` label agrees with the base accession of
+UniProt's `NC_012731.1` nucleotide cross-reference. The source text does not
+establish that version. Neither this cross-reference nor native EMBL `AP006725`
+is an assembly identifier or a genome assigned to a tested derivative. No
+NCBI endpoint was queried, and the native nucleotide providers were not
+independently verified.
+
+Four earlier member references remain intact. KpnEF's MGH78578 and species-level
+references are distinct from the new NTUH-K2044 pair. KpnGH-TolC's TolC candidate
+`A0A1X3IY90` belongs to *Escherichia coli* TA447, while the KpnH-linked
+`A0AAX3MPZ5` belongs to *Escherichia albertii* and retains native symbol `emrB`.
+Their native CARD annotations are preserved, but neither is assigned to the
+paper's *Klebsiella pneumoniae* experimental background. The selected KpnG
+member still lacks a native cross-reference candidate; this is not absence.
+
+Two exact-locus queries and one taxonomy request were made, with the first
+locus inspected before the second request. Native responses are pinned for
+offline replay; code does not independently verify the manual primary reading.
+All source assertions and biological records remain unchanged. No experimental
+allele, measured phenotype, clinical resistance interpretation or single-protein
+complex assignment was added. #1040 and reuse-terms work remain deferred.
+The broad reference index is unchanged, and the full-corpus goal remains **OPEN**.
+
+## Mex Source and Assay-Host Context (2026-10-15)
+
+The [dossier](2026-10-15-mex-host-context.json),
+[manual assessment](2026-10-15-mex-host-context-assessment.json), and
+[verification](2026-10-15-mex-host-context-verification.json) cover all 22
+MexAB-OprM and MexCD-OprJ source claims across 17 current exact-structure records.
+The shared [1998 primary paper](https://journals.asm.org/doi/10.1128/aac.42.1.65)
+was read at the relevant results and subject locations. Its *P. aeruginosa*
+gene-source context is not its *E. coli* assay-host identity. Expression alone,
+different hosts, and different compounds do not imply interchangeable effects.
+
+Six claim-specific qualifications preserve negative or limited host-context
+results and the unresolved erythromycin versus erythromycin A wording. These
+do not establish absence of a donor-species effect or invalidate all evidence
+behind the original CARD assertions. The other 16 claims are not thereby
+verified. Numerical measurements, clinical calls, exact experimental alleles,
+and genome assignments remain uncurated; figures and typeset table layouts were
+not visually verified, and the other definition citations remain pending.
+
+Cached native taxonomy responses separately ground the paper's species names
+to `NCBITaxon:287` and `NCBITaxon:562`. Neither assigns a tested strain TaxID.
+The source-reported KZM120/HN818 alias remains a paper annotation, not an
+independently verified strain crosswalk. Six existing component references
+retain their PAO1 reference context, `NCBITaxon:208964`; a seventh, species-ranked
+MexD entry remains separate. `Q51396` and `Q9HVI9` are not collapsed into one
+experimental allele. The complete cached own-citation UniProt query has no
+entries; this is neither biological absence nor authority to assign a reference.
+
+All reference projections and current source claims replay offline. The code
+checks provenance and scope, not the truth of the manual reading independently.
+No new UniProt or NCBI requests, biological edits, access-hold retries, source
+adoption or GitHub changes occurred. Previous dossiers remain intact. Full QC
+was not rerun under the existing Intel macOS/RDKit limitation. #1040 and reuse
+terms remain deferred, and the full-corpus investigation remains **OPEN**.
+
+## MexXY Reference and Host Context (2026-10-15)
+
+The [dossier](2026-10-15-mexxy-context.json),
+[manual assessment](2026-10-15-mexxy-context-assessment.json), and
+[verification](2026-10-15-mexxy-context-verification.json) cover all 21
+MexXY-OprM/MexXY-OprA source claims across 12 current exact-structure records.
+Seven distinct component-reference candidates remain separate across the
+native component-annotation and CARD-member views. No individual accession is
+assigned to a whole complex, and symbol-only candidates are not upgraded into
+experimentally verified components.
+
+The [1999 primary text](https://journals.asm.org/doi/10.1128/aac.43.2.415)
+separates its PAO1 gene-source background from its *E. coli* assay backgrounds.
+Its native-complex inference is not a direct native-complex measurement.
+The reported unversioned nucleotide deposit `AB015853` remains source-reported:
+it was not independently retrieved or assigned as a genome or assembly, and
+does not identify the assay host. No numerical AST, clinical resistance call,
+exact chemical-form verification, or experimental allele assignment is made.
+Figures and typeset table layouts were not visually verified.
+
+Five cached UniProt bibliography contexts retain literal strain comments:
+
+| Reference | Native gene | Citation | Bibliography strain | Disposition |
+| --- | --- | --- | --- | --- |
+| `Q9ZNG8` | `mexY` | PMID:9925549 | PAO1 | Source reference, not heterologous host |
+| `Q9ZNG9` | `mexX` | PMID:9925549 | PAO1 | Source reference, not heterologous host |
+| `I0IYR4` | `oprA` | PMID:22282519 | PAGU 1504 | Experimental join unresolved |
+| `I0IYR5` | `oprA` | PMID:22282519 | PAGU 1503 | Experimental join unresolved |
+| `I0IYR3` | `mexZ` | PMID:22282519 | PAGU 1504 | Regulator excluded from structural components |
+
+All five native protein entries retain species-ranked `NCBITaxon:287`.
+Their bibliography comments do not create strain TaxIDs. The older MexX/MexY
+native citations lack DOI fields; the publisher DOI is not inserted into those
+native annotations. Cached species nodes ground source and host names separately
+to `NCBITaxon:287` and `NCBITaxon:562`; PAO1 component references retain their
+separate `NCBITaxon:208964` context. Different field exports are preserved as
+distinct views, not silently merged into one native-entry hash.
+
+The [2012 OprA paper's landing page](https://www.microbiologyresearch.org/content/journal/micro/10.1099/mic.0.054320-0)
+provided its abstract and advertised a full-text endpoint. The web reader could
+not access that endpoint and supplied no HTTP status. One subsequent recorded
+native request returned HTTP 403: the full text is now access-held, with no
+retry or alternate route. Abstract inspection does not count as primary-results
+review. PAGU 1503/1504 crosswalks to PA7 or other named strains remain unresolved,
+not disproven. The 1999 citation belongs to MexXY-OprM's definition; it is not
+transferred to MexXY-OprA. Other MexXY-OprM definition citations remain unreviewed
+by this pass, not access-held.
+
+Offline replay checks source claims, native metadata, taxonomy and access
+receipts; it does not independently verify the manual primary reading. All
+2,939 biological records and prior dossiers remain unchanged. No new UniProt
+or NCBI requests, source adoption, outreach or GitHub mutations occurred.
+Full QC remains unrun under the Intel macOS/RDKit limitation. #1040 and reuse
+terms remain deferred; whole-record signoffs and the full-corpus goal remain
+**OPEN**.
+
+## MexXY Definition-Citation Follow-Up (2026-10-15)
+
+The [successor dossier](2026-10-15-mexxy-definitions.json),
+[assessment](2026-10-15-mexxy-definitions-assessment.json), and
+[verification](2026-10-15-mexxy-definitions-verification.json) cover all 11
+MexXY-OprM source claims. A complete definition-citation scan found only this
+parent using the three selected citations. The previous 21-claim MexXY dossier
+and its OprA access hold remain unchanged.
+
+The [2003 primary paper](https://journals.asm.org/doi/10.1128/aac.47.4.1371-1375.2003)
+supports a transient-adaptation context, not a newly identified heritable allele.
+Its killing endpoint is not an MIC, and its generic gentamicin label does not
+verify the exact gentamicin C record. Laboratory *E. coli* hosts are not the
+resistance-assay subjects. A cached own-citation UniProt query supplies the
+PAO1 MexY reference `G3XCW2`; the native bibliography supports a reference link,
+not identity of the tested derivatives.
+
+The [2011 primary paper](https://journals.asm.org/doi/10.1128/aac.01252-10)
+requires keeping regulator effects, transport, permeability and membrane changes
+distinct. PAO1Bes is not silently equated with the pinned PAO1 reference.
+The meropenem claim receives a multi-mechanism qualification; chloramphenicol
+induction is not treated as transport proof or global substrate absence.
+Background-dependent and negative results remain in scope. Its literal
+reference identifier `NC-002516` is preserved without silent normalization or
+experimental genome assignment. Disk-diffusion and MIC results remain separate;
+no numerical measurements or clinical calls are imported.
+
+Two metadata-only UniProt queries, with the first inspected before the second,
+ground the source loci to reference proteins:
+
+| Source locus | Native gene | UniProt reference | Native reference taxonomy |
+| --- | --- | --- | --- |
+| PA1799 | parR | Q9I2U3 | NCBITaxon:208964, strain |
+| PA1798 | parS | Q9I2U4 | NCBITaxon:208964, strain |
+
+These regulators are not structural efflux components or tested-allele
+assignments. Cached taxonomy separately supplies the species node
+`NCBITaxon:287`. The complete cached 2011 own-citation query is empty; this does
+not establish biological absence or invalidate a source-locus reference match.
+
+The [2012 Frontiers publication](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2012.00408/full)
+is explicitly labeled a review by its publisher. The conflicting cached
+discovery value, `research-article; journal article`, is retained as native
+metadata rather than overwritten. This citation is not counted as a new
+primary experiment. Its historical sequence commentary is not independently
+verified, and it is not used to reconstruct the held OprA paper.
+
+All four MexXY-OprM definition citations now have scoped dispositions: three
+primary text-context readings, including the prior 1999 pass, and one secondary
+review. This is not a whole-paper, whole-claim or whole-record signoff. Figure
+images, typeset tables, exact compound forms and experimental identities remain
+unverified. The three qualifications are research handoffs, not completed
+biological curation. All 2,939 records and prior dossiers remain unchanged.
+Offline replay and focused tests check provenance and scope, not the truth of
+manual reading independently. No NCBI requests, access-hold retries, outreach,
+source adoption or GitHub changes occurred. Full QC remains unrun under the
+Intel macOS/RDKit limitation. #1040 and reuse terms stay deferred; the broader
+investigation remains **OPEN**.
+
+## Shared Mex Substrate-Specificity Context (2026-10-15)
+
+Reviewed the publisher text of [PMID:11083635](https://journals.asm.org/doi/10.1128/aac.44.12.3322-3327.2000),
+including the selected Results tables and their footnotes. The collection-aware
+audit covers **33 current CARD claims across 21 records** for MexAB-OprM,
+MexCD-OprJ and MexXY-OprM. This is adjacent primary evidence, not an own CARD
+definition citation: the complete pinned definition-citation scan found no
+owning term. Existing citation ownership remains unchanged.
+
+| Claim-level table scope | Claims | Disposition |
+| --- | ---: | --- |
+| Same drug label | 20 | Exact structure remains unverified |
+| Generic erythromycin or gentamicin label | 5 | Do not infer erythromycin A or gentamicin C identity |
+| Drug label absent from selected Tables 2/3 | 8 | Table-scope gap, not biological absence |
+
+The generic gentamicin/MexCD-OprJ comparison is retained as non-supporting in
+that background, separately from its chemical-identity limitation. Amoxicillin,
+polymyxin B and S-4661 are not substituted for ampicillin, colistin A/B or
+panipenem. Different experimental backgrounds remain separate; no transport
+kinetics, clinical resistance calls or numerical AST observations are exported.
+All **nine prior study-specific qualifications** remain attached to their
+unchanged claims rather than being superseded by this paper.
+
+Replayed **eight existing component reference entries** from cached UniProt
+release `2026_03`, retaining native genes, ordered loci, versions and reference
+taxonomy. Three selected bibliography entries share one citation. The species
+context is `NCBITaxon:287`; the component references use `NCBITaxon:208964`.
+Neither identifies an experimental derivative, allele or genome. No complex is
+assigned a single component accession, and no new protein accession is claimed.
+
+The [dossier](2026-10-15-mex-substrate-context.json),
+[manual assessment](2026-10-15-mex-substrate-context-assessment.json),
+[input plan](2026-10-15-mex-substrate-context-plan.json) and
+[verification receipt](2026-10-15-mex-substrate-context-verification.json)
+retain the evidence boundaries and preservation checks. The 42 new focused
+tests passed; the receipt records the broader regression and offline replay
+results. Tests validate bindings and scope, not the correctness of manual paper
+reading. Figure images and typeset tables were not visually verified.
+
+All **2,939 biological records remain unchanged**. This is a research handoff,
+not completed biological curation. Full authoritative QC remains unavailable
+on this Intel macOS environment because of the pinned RDKit distribution;
+historical Linux QC does not validate this change. No new UniProt or NCBI
+requests, held-source retries, outreach, reuse-terms work or GitHub mutations
+were made. **#1040 remains deferred; the corpus-wide investigation remains open.**
+
+## Erm Native Names and Reference Context (2026-10-15)
+
+Audited **all 47 current Erm-prefixed CARD terms**, retaining **562 claims
+across 32 complete collection-aware records**. Replayed the pinned UniProt
+`2026_03` metadata for **44 selected reference entries and five additional
+earlier candidates**, with **40 reference taxon contexts**. The five earlier
+candidates remain separate from the selected broad index, not silently promoted.
+No new accession, experimental organism, allele or genome is assigned.
+
+| Native name comparison | Term-reference pairs | Interpretation |
+| --- | ---: | --- |
+| Case-insensitive symbol match | 15 | Not exact allele identity |
+| Case-insensitive synonym match | 1 | Not interchangeable experimental context |
+| Punctuation-only similarity | 2 | Alias evidence still needed |
+| Different native name | 20 | Context review, not an automatic source error |
+| Only locus-name fields | 9 | Native symbol remains unavailable |
+| Gene field absent | 2 | Not evidence of gene absence |
+
+Four terms have no selected broad-index reference. Earlier Erm(36) and
+Erm(O)-lrm candidates remain available in the separate follow-up context;
+Erm(55) and Erm(56) retain their prior query limitations and published deposit
+leads without invented UniProt accessions. These are gaps in the selected
+inputs, not a finding that the genes or other references do not exist.
+
+For **ErmC / ARO:3000250**, the explicit CARD reference `UniProtKB:P06572`
+retains native gene name **ermM**, entry version 113, sequence version 1 and
+species context `NCBITaxon:1282` (*Staphylococcus epidermidis*). Selected
+Results and Discussion text in [PMID:3091582](https://journals.asm.org/doi/10.1128/jb.167.3.888-892.1986)
+relates differently named determinants in distinct source contexts. This does
+not establish interchangeable regulation, experimental subjects or exact
+compound phenotypes. The qualification is attached to the **24 existing ErmC
+claims** without rewriting the source label, native gene name or claim.
+The paper is a native-reference bibliography item, not an own CARD definition
+citation for ErmC; those definition citations remain unchanged and were not
+newly primary-reviewed in this pass.
+
+All earlier candidate-specific limitations remain intact: distinct ErmX strain
+references, the susceptible partial reference, the historical species-label
+conflict, the Erm(36)/ErmD definition conflict, access holds and prior Erm55
+curation. Native taxonomic ancestry still does not identify experimental strains.
+
+The [dossier](2026-10-15-erm-name-context.json),
+[manual assessment](2026-10-15-erm-name-context-assessment.json),
+[input plan](2026-10-15-erm-name-context-plan.json) and
+[verification receipt](2026-10-15-erm-name-context-verification.json)
+retain source hashes, claim fingerprints, query provenance and preservation
+checks. Regression tests cover lexical distinctions, cached-response drift,
+scope limits and offline reproduction; they do not independently verify manual
+paper interpretation. Two screenshot operations exposed no inspectable image
+data, so figures and typeset tables are **not visually verified**.
+
+All **2,939 biological records remain unchanged**. This is a research
+qualification, not completed biological curation or whole-record primary
+signoff. Full authoritative QC remains unrun because the pinned RDKit release
+has no compatible Intel macOS distribution; historical Linux QC does not
+validate this change. No new UniProt or NCBI requests, held-source retries,
+outreach, reuse-terms work or GitHub mutations occurred. **#1040 remains
+deferred; the corpus-wide investigation remains open.**
+
+## PBP Reference Names and Evidence Scope (2026-10-15)
+
+Investigated **all 14 current PBP-labelled CARD terms**, covering **25 claims
+across 12 complete collection-aware records**. Eight source species names now
+have explicit cached UniProt taxonomy grounding in this dossier. The source
+spelling `Neisseria meningititis` remains unresolved rather than silently
+corrected or assigned a substitute organism.
+
+Twelve complete sequence-free UniProt `2026_03` searches and **29 reused
+own-citation queries** yield **13 qualified reference entries for eight terms
+and 16 claims**. These comprise 11 reviewed references and two unreviewed
+candidates. Multiple references remain separate, including different
+pneumococcal backgrounds and the reviewed/unreviewed gonococcal PBP2 pair.
+Seven additional name-matched entries are withheld from the unresolved
+Neisseria term. All 20 name-matched entries retain native names, versions and
+eight reference taxon contexts; none identifies a tested resistant allele.
+
+The match requires a complete native PBP name, not a substring, gene-name guess,
+included domain or shared abbreviation. This excludes an activator, adapter
+proteins and phosphate-binding proteins. Five terms with resolved species
+still lack a qualified match in these selected queries; the sixth unresolved
+term has the source-name conflict. Reviewed-only name searches plus selected
+citation pools are not an exhaustive search for all proteins or alleles.
+
+Two primary text contexts and one source-label comparison qualify nine claims:
+
+- [PMID:29352811](https://link.springer.com/article/10.1186/s13104-018-3169-0)
+  links `ftsI` to PBP3 but reports ampicillin genotype-phenotype discordance and
+  correlated substitutions. The reference background is not a tested-isolate
+  assignment. Its Figure 2 caption names cefditoren pivoxil, whereas the
+  corresponding corpus record is cefditoren; the chemical-form join remains
+  unresolved. No independent variant effect or numerical AST observation is
+  curated from this review.
+- [PMID:16940068](https://journals.asm.org/doi/full/10.1128/aac.00626-06), an
+  own citation of the `Neisseria meningititis` term, studies N. gonorrhoeae.
+  Other species discussed in the paper do not make the experimental subjects
+  interchangeable. Preserve the source assertion and flag the citation-species
+  discrepancy; the other five definition citations still need primary review.
+- The Klebsiella PBP3 source term names ceftazidime-avibactam while its record
+  membership is ceftazidime. This source-label comparison does not establish
+  a single-agent phenotype, and its primary paper was not reviewed here.
+
+The [dossier](2026-10-15-pbp-reference-context.json),
+[assessment](2026-10-15-pbp-reference-context-assessment.json),
+[initial plan](2026-10-15-pbp-reference-context-plan.json),
+[native-source plan](2026-10-15-pbp-reference-context-native-plan.json) and
+[verification receipt](2026-10-15-pbp-reference-context-verification.json)
+retain complete claim fingerprints, native provenance and explicit gaps.
+There were **13 successful new UniProt HTTP responses**, plus one preserved
+local DNS failure followed by an explicitly permitted network retry. No
+automatic retry, NCBI request, held-publication retry, outreach or reuse-terms
+work occurred. Cached requests were replayed, not sent again.
+
+All **2,939 biological records and the earlier dossiers remain unchanged**.
+The broad reference index is not rewritten by this separate dossier. This is
+reference grounding and research qualification, not completed biological
+curation. Figures and supplements remain unreviewed. Tests verify bindings and
+scope, not manual interpretation independently. Full authoritative QC remains
+unrun under the Intel macOS/pinned-RDKit limitation. No publication or GitHub
+mutation occurred; **#1040 remains deferred and the full investigation is open**.
+
+## Bacterial Acr Reference Context (2026-10-15)
+
+Audited all **11 current CARD terms with Acr-labelled determinants**, covering
+**31 claims in 16 complete, collection-aware records**. This is separate from
+the historical yeast ACR locus curation; shared lettering is not an identity
+join. All **2,939 biological-record hashes** match the pinned census plus its
+three previously recorded qualification deltas.
+
+Replayed the pinned native CARD-linked UniProt pages and taxonomy receipts.
+Four terms retain direct reference links. Two named complexes retain their
+explicit ontology-member views, yielding **eight distinct reference proteins
+across four reference taxa** after overlap. These are reference contexts, not
+tested alleles, isolate identifiers, genomes or newly curated resistance events.
+The AcrAD-TolC term has no selected direct member context in that dossier; this
+does not establish biological absence. AcrEF-TolC's `part_of` list includes
+AcrS, whose native protein name describes a probable repressor. Ontology
+membership therefore must not be treated as verified structural composition.
+
+Of **19 own-definition citations**, **11 cached UniProt citation queries** were
+replayed, including **seven complete zero-hit queries**. The other **eight were
+not queried in the selected inputs**, not searched-and-absent. The 11 distinct
+query hits are not automatically added to the selected reference set.
+
+Scoped publisher-text reading adds two different evidence dispositions:
+
+- [Rosenberg et al. (2000)](https://journals.asm.org/doi/10.1128/jb.182.6.1754-1756.2000)
+  supports an AcrD-associated susceptibility effect in tested backgrounds, but
+  does not by itself verify the named three-component complex. Its final
+  discussion and medium dependence remain explicit limitations.
+- [Poole (2004)](https://onlinelibrary.wiley.com/doi/10.1111/j.1469-0691.2004.00763.x)
+  is a review article, not a second independent experiment. It is not used to
+  close the primary-evidence or complex-identity gaps.
+
+No exact structure-to-subject joins, experimental identifiers, clinical calls,
+numerical AST values, sequences, variants or protocols were exported. The
+reading was text-only, not visual figure review or whole-record signoff.
+Biological records and source-owned curation inputs remain unchanged; the
+broader investigation remains open. No UniProt or NCBI endpoint requests were
+made. Search-index results incidentally included NCBI pages, but none was opened
+or used as primary evidence. **#1040 remains deferred**, with no outreach or
+reuse-terms work.
+
+Artifacts: `research/2026-10-15-acr-reference-context{,-plan,-canary,-assessment}.json`,
+`scripts/audit_acr_reference_context.py`, and
+`tests/test_acr_reference_context.py`. The offline audit preserves source claim
+hashes, exact-structure bindings, citation-query status, native entry versions,
+reference taxonomy and unresolved member contexts.
+
+## Source-Qualified Gene References (2026-10-15)
+
+The Acr follow-up exposed a broader matching limitation: earlier literal-gene
+matching compared symbols with whole source labels, which can include a species
+name and a resistance description. This successor screens **all 178 labels
+matching a frozen species-token/gene-token grammar among the 720 terms without
+selected references in the pinned index**. It retains all 542 grammar exclusions
+explicitly and does not claim to cover every possible gene-label form. Parsing
+is not taxonomic identification: labels such as `Ethambutol resistant iniC`
+remain unresolved rather than becoming invented species.
+
+Read **83 complete collection-aware records**, binding **225 CARD claims** to
+their source labels, exact-structure identities and current claim hashes. All
+**2,939 record hashes** remain unchanged. Replayed **113 complete own-citation
+queries**, including 86 zero-hit queries, and screened 990 distinct native
+UniProt entries. No new protein or publication requests were made.
+
+Whole-symbol matching against native gene names and explicit gene synonyms
+finds **42 candidate references for 19 terms**. Verified **20 native taxonomy
+nodes**, including standalone source-species nodes. A single new UniProt
+Taxonomy response resolves reference taxon 1125630 to strain rank with species
+ancestor 573; the other nodes reuse existing receipts. Source species names
+must match a verified scientific name or explicit synonym, not a fuzzy name,
+strain list or incidental `otherNames` entry.
+
+This supports **38 reference links for 17 terms**, attached to **24 inherited
+claim memberships**. These counts are relative to the frozen index, not claims
+that every protein is newly discovered or that prior dossiers lacked context.
+The index itself remains unchanged. The Acr subset now has separately qualified
+references for the Klebsiella pneumoniae acrR, historical Enterobacter aerogenes
+acrR, and Enterobacter cloacae acrA labels. The historical aerogenes name is
+supported by the native synonym on species taxon 548, without rewriting CARD's
+label or transferring a tested isolate identity.
+
+**Four same-symbol citation hits are withheld for species mismatch**: one embB
+candidate, the pgsA and YybT candidates, and one of the two acrA candidates.
+They remain visible with their native reference taxonomy, rather than being
+discarded or silently assigned to the source species. Multiple references and
+fragment flags remain intact; a matching symbol does not identify one exact
+resistant allele or prove a complete protein.
+
+The unresolved work is explicit: **102 terms have no own-definition citations**,
+**57 have citations but no literal gene match in their query pools**, and **two
+have only species-mismatched candidates**. An initial draft incorrectly gave
+empty bibliographies a vacuous query-complete flag. The corrected artifact and
+regression test distinguish missing citations from completed zero-hit queries;
+the initial draft is retained locally under ignored `reports/`.
+
+This is database-reference grounding, not new primary experimental evidence.
+No biological record or source-owned curation input changed, and no tested
+allele, isolate, genome, clinical interpretation, sequence, variant, protocol or
+numerical AST value was assigned or exported. No NCBI request, outreach,
+source adoption or reuse-terms work occurred. **#1040 remains deferred and the
+full investigation remains open.**
+
+Artifacts: `research/2026-10-15-card-species-gene-context{,-plan,-taxonomy-inspection}.json`,
+`scripts/audit_card_species_gene_context.py`, and
+`tests/test_card_species_gene_context.py`. Native data attribution is CARD/ARO
+and UniProt, CC BY 4.0. Taxonomy is the pinned UniProt response context, not a
+claim that an NCBI endpoint was queried.
+
+## Bounded Named-Gene Reference Follow-Up (2026-10-15)
+
+This follow-up accounts for all **161 terms** without a qualified reference in
+the preceding species/gene audit: **201 source claims across 79 complete
+collection-aware records**. All **2,939 current record hashes** were checked
+against the frozen corpus and its three already-qualified deltas. The prior
+audit, its 17 qualified terms, rejected species-mismatched candidates, and the
+broader reference index remain unchanged. These are additional reference links
+for this selected cohort, not a claim that every protein is newly discovered.
+
+An ignored-file-inclusive scan of cached native UniProt taxonomy responses
+resolved **36 of 54 source-name strings** by exact species scientific name or
+explicit synonym. The other **18 strings** remain unresolved, without silent
+spelling corrections or taxon invention. Their **43 terms were not queried**.
+The cache inventory retains failed requests and excluded response formats;
+none was retried. Lack of a cached name binding is not biological absence.
+
+After a frozen plan and inspected 38-entry canary, **36 complete metadata-only
+reviewed-protein queries** returned **167 distinct reference proteins**;
+**19 queries returned zero entries**. All **59 reference taxon nodes** were
+independently checked against native taxonomy responses: 58 reused from cache
+and one new UniProt taxonomy request for the Borreliella reference strain.
+There were no retries, redirects, sequence exports or NCBI requests. The
+reviewed-only restriction bounds this search; it is not an exhaustive search
+of strains, alleles, unreviewed entries or every gene alias.
+
+Exact native gene-name, synonym or ordered-locus fields plus matching verified
+species identities support **185 reference links for 71 terms**, covering
+**78 claim memberships in 37 records**. All matches remain references, not
+tested organisms or alleles. **31 terms retain multiple references**; none was
+collapsed to one representative. Two terms match the same ordered locus rather
+than a gene-name field, and retain that distinction explicitly. Reviewed entry
+status does not establish resistance, nor does a reference genome identify a
+tested isolate. **None of these 185 links overlaps its term's own definition
+citations in the inspected native bibliography**; they are named-reference
+grounding, not newly verified primary resistance evidence.
+
+Of the **90 terms still without a qualified reference**, 43 have the unresolved
+source-name status above and **47 have no exact native-field match in the
+bounded reviewed query**. Empty results do not establish gene or protein
+absence, susceptibility, or absence of relevant unreviewed entries. The
+source claim copies preserve their prior index status and ownership; the new
+term-level reference assessment does not rewrite those historical statuses.
+
+The offline auditor validates request coverage, immutable pins, complete
+responses, native taxonomy and claim/structure bindings. Regression tests cover
+exact-versus-substring matches, locus-versus-gene identity, species conflicts,
+missing canary approval, unaccounted requests, redirects, retries, pagination,
+wrong taxon endpoints, output preservation and read-only replay. The dated
+verification receipt records the final test outcomes and environmental limits.
+
+No biological record or source-owned curation input changed. No experimental
+protein, allele, subject or genome identifiers were assigned, and no primary
+results, AST values or whole-record signoffs were added. NCBI AST remains
+BLOCKED / REFERENCE / UNVERIFIED, **#1040 remains deferred**, and the corpus-wide
+investigation remains open. Metadata identity alone does not justify biological
+curation through the experimental-identity slots.
+
+Artifacts: `research/2026-10-15-card-gene-reference-followup{,-plan,-canary,-taxonomy-plan,-verification}.json`,
+`scripts/audit_card_gene_reference_followup.py`, and
+`tests/test_card_gene_reference_followup.py`. Native metadata attribution is
+CARD/ARO and UniProt, CC BY 4.0; taxonomy IDs are grounded through UniProt
+responses, not newly queried NCBI endpoints.
+
+## Unresolved Source-Name Follow-Up (2026-10-15)
+
+Investigated every source-name gap from the preceding gene-reference batch:
+**43 terms, 50 claim memberships, 31 complete collection-aware records, and
+18 source-name strings**. All **2,939 current record hashes** remain verified
+against the frozen census and its existing qualification deltas. The prior
+protein-reference audit and its assignments remain unchanged.
+
+An ignored-file-inclusive native-cache search recovered **seven complete
+previous name queries**, which were reused without another request. Three
+strings are not individual organism names: `Ethambutol resistant` and
+`Kanamycin resistant` describe phenotypes, and `Salmonella serovars` describes
+a collective group. They remain explicit contexts, not failed taxonomy queries
+or invented species. All **eight remaining exact-name queries** completed
+through UniProt after an inspected canary, without retries, redirects, NCBI
+access, or alteration of the source spelling.
+
+The **15 new-or-reused queries** retain all **25 candidate-node occurrences**.
+Five source names now have one exact active species scientific-name or explicit
+synonym match, covering **seven terms, 12 claim memberships and 10 records**:
+
+| Source Name | Native Reference TaxID | Native Scientific Name |
+| --- | --- | --- |
+| Debaryomyces hansenii | NCBITaxon:4959 | Debaryomyces hansenii |
+| Microsporum canis | NCBITaxon:63405 | Arthroderma otae |
+| Mucor circinelloides | NCBITaxon:36080 | Mucor circinelloides |
+| Neobacillus vireti | NCBITaxon:220686 | Neobacillus vireti |
+| Streptococcus mitis | NCBITaxon:28037 | Streptococcus mitis |
+
+`Microsporum canis` is explicitly in the selected node's native `synonyms`;
+the source label is retained rather than rewritten. The Mucor response also
+contains separately ranked species, including the qualified lusitanicus name;
+these are not interchangeable with the exact source species. The Streptococcus
+canary includes a phage, an unspecified-species entry, and a species group in
+addition to the exact species. Query membership and a requested rank filter
+therefore do not replace checking each native name, rank and lineage.
+
+**Ten names, spanning 32 terms, still lack an accepted exact species match**.
+Six have only `otherNames` matches, which are retained as leads needing an
+independent taxonomic-name crosswalk, not silently promoted to explicit
+synonyms. Three exact spellings return no candidates. The historical
+`Salmonella gallinarum` query retains its three candidates without substituting
+a modern serovar, strain or species. The three non-individual strings above
+cover the remaining four terms. No unresolved status establishes biological
+absence, invalidity of every historical name, or susceptibility.
+
+An additional ignored-file-inclusive search found no prior native
+`gene_exact` / `taxonomy_id` query receipts or attempts using the five newly resolved species
+IDs in `reports/`. This is a query-history check, not absence of relevant
+proteins elsewhere in UniProt or prior citation dossiers. **Protein searches
+for these seven terms remain pending**; the present audit makes no new gene,
+protein, allele, genome or experimental-subject assignment. Broader unreviewed
+and alias coverage, primary evidence, and exact subject joins remain part of
+the full investigation rather than being replaced by the earlier bounded
+reviewed-reference search.
+
+The offline audit retains immutable native provenance, source claim and
+structure bindings, ambiguous candidates, rank distinctions and the complete
+selection. A separate adversarial pass tightened canary approval to check the
+selected TaxID, scientific name and exact-match count, not just the response
+count; a synthetic regression fixture tests each mismatch without relying on
+ignored caches. Final tests and environmental limits are recorded in the
+verification receipt.
+
+No source-owned curation input or biological record changed. Metadata name
+resolution does not support new experimental-identity assignments or whole-
+record signoff. **#1040 remains deferred**, NCBI AST remains BLOCKED / REFERENCE /
+UNVERIFIED, and the full corpus-wide investigation remains open.
+
+Artifacts: `research/2026-10-15-card-unresolved-name-context{,-plan,-canary,-verification}.json`,
+`scripts/audit_card_unresolved_names.py`, and
+`tests/test_card_unresolved_names.py`. Native metadata attribution is CARD/ARO
+and UniProt, CC BY 4.0.
+
+## Reviewed and Unreviewed Gene References (2026-10-15)
+
+Expanded beyond the earlier reviewed-only searches for **all 54 remaining
+terms with independently verified source-species names**, representing **85
+claim memberships across 56 complete collection-aware records**. The other
+**36 terms** remain explicitly name-unresolved or non-individual contexts;
+they are preserved rather than assigned guessed taxa. Together these account
+for all 90 terms still lacking a qualified reference after the previous
+protein audit. All **2,939 current record hashes** were checked against the
+frozen corpus and its existing qualification deltas.
+
+The frozen plan covers **32 species queries without an entry-status filter**.
+An ignored-file-inclusive preflight found an existing complete Candida glabrata
+YOR1 query, including an additional ordered-locus alternative. Its native
+query, result and provenance are reused unchanged, not fetched again or
+misrepresented as a newly issued narrower query. The other **31 queries**
+completed after an inspected canary, with no retries or redirects. The canary
+was a complete zero-result query; it is not evidence of gene absence.
+
+The auditor validates native counts, release, immutable bodies, accession
+ordering, exact query parameters and cursor termination. Multi-page completion,
+duplicate entries, query drift, missing continuations and cursor cycles have
+synthetic regression coverage. **Every live response in this batch was a
+single complete page**; no live multi-page retrieval is claimed. The returned
+metadata contains **13 distinct proteins, all unreviewed**, and **23 complete
+zero-hit queries**. Metadata-only fields exclude sequences, feature tables,
+variant descriptions and protocols.
+
+Verified all **11 reference taxon nodes** independently of the protein query:
+ten reused cached native responses and one required a new UniProt taxonomy
+request. The latter is a strain-rank reference beneath Enterobacter cloacae;
+neither the strain identifier nor the reference's ORF name becomes a tested
+isolate or experimental genome assignment. No NCBI endpoint was queried.
+
+Exact native gene-name, synonym or ordered-locus matches plus verified species
+agreement support **16 reference links for 12 terms**, covering **15 claim
+memberships in 14 records**. Four terms retain multiple protein references.
+Two links match an ordered locus whose native gene symbol differs from CARD's
+locus label; the fields remain distinct rather than renaming the gene or
+asserting an allele. Both Candida tropicalis MDR1 references carry native
+**Fragment** flags, which remain visible without selecting one representative
+or claiming complete proteins. None of the 16 links overlaps its term's own
+definition citations in the inspected native bibliography. Unreviewed
+annotation and reference identity do not establish a resistance effect.
+
+The **42 searched terms without an exact native-field match** remain open for
+source-supported aliases, locus identifiers, primary evidence and other
+appropriate identity work. The **36 name-unresolved terms** retain their
+separate holds. Across the three protein-reference passes, **100 of the 178
+frozen grammar-selected terms** now have qualified reference context and
+**78 remain unresolved**. This is not completion of the broader 2,002-term
+CARD inventory or the full 2,939-record investigation. Earlier dossiers may
+already discuss some of these proteins; these counts describe this explicit
+cohort, not universal novelty or new experimental evidence. The broader index
+and previous dossier bytes remain unchanged.
+
+No biological record or source-owned curation input changed. No experimental
+allele, subject, genome, AST value or whole-record primary signoff was added.
+The dated verification receipt records the test outcomes, source-pin checks,
+report preservation and full-QC environment limitation. **#1040 remains
+deferred**, NCBI AST remains BLOCKED / REFERENCE / UNVERIFIED, and the full
+investigation remains open.
+
+Artifacts: `research/2026-10-15-card-all-status-gene-references{,-plan,-canary,-taxonomy-plan,-taxonomy-inspection,-verification}.json`,
+`scripts/audit_card_all_status_genes.py`, and
+`tests/test_card_all_status_genes.py`. Native metadata attribution is CARD/ARO
+and UniProt, CC BY 4.0.
+
+## Explicit Source Aliases (2026-10-15)
+
+Inspected the pinned CARD/ARO definitions and synonym annotations for all
+**42 species-resolved terms** still lacking reference matches after the
+all-entry-status search. The offline audit binds the ontology's exact RDF
+annotations to the earlier definition hashes, source labels, bibliography
+and record memberships. It reads **48 complete collection-aware records**
+covering **70 source claims**, with all **2,939 record hashes** checked.
+
+The source contains **17 synonym annotations** in this cohort. Four inspected
+identity leads across three terms are retained separately as a gene symbol,
+an ordered locus, and two accession-like strings. A synonym that names a
+protein, organism or source model is not automatically a gene alias. No
+functional-name or homology-based alias is inferred.
+
+An ignored-file-inclusive, case-sensitive cache discovery supplied six
+existing citation-query leads. Replaying their complete native responses and
+the seven own-definition-citation queries for the three alias-bearing terms
+checks **13 complete cached queries**, containing **18,770 result occurrences**.
+This is a bounded cache screen, not an exhaustive UniProt alias search or a
+count of unique proteins. No network request or source-access retry occurred.
+
+The explicit source alias plus exact native gene field and independently
+verified reference species support **two references for one additional term**,
+covering **one claim in one record**. Both references are retained. Three
+other matches belong to different verified species and remain withheld; a
+fourth lacks a node in the pinned taxonomy inventory and remains unresolved.
+That cache gap is not absence from UniProt. None of the candidate references
+appears in the term's own definition-citation query results. These are
+reference identities, not validated resistance alleles or tested subjects.
+The other two alias-bearing terms still lack a matching reference in this
+bounded cache screen; their leads remain open, not negative biological results.
+
+Two source inconsistencies are recorded without automatic correction:
+**ARO:3009450** and **ARO:3009454** name MDR2 and MDR4, respectively, while
+their pinned definitions begin with MDR1. The audit retains the conflicting
+tokens and definition hashes, but does not decide which gene is correct,
+transfer resistance evidence between genes, or rewrite either assertion.
+
+This leaves **41 of the 42 terms** unresolved. Together with the preceding
+disjoint reference passes, **101 of the 178 grammar-selected terms** now have
+reference context; **77 remain unresolved**, including the 36 source-name
+holds. This count does not imply completion of the 2,002-term CARD inventory
+or the full 2,939-record investigation. The broad index and all earlier
+dossier artifacts remain unchanged.
+
+No biological records, source-owned curation inputs, experimental identifiers,
+AST measurements or primary-review signoffs changed. **#1040 remains deferred**
+and NCBI AST remains BLOCKED / REFERENCE / UNVERIFIED. The verification receipt
+records regression results, immutable-source checks, report preservation and
+the unchanged full-QC environment limitation. The overall investigation
+remains open.
+
+Artifacts: `research/2026-10-15-card-source-aliases{,-plan,-verification}.json`,
+`scripts/audit_card_source_aliases.py`, and `tests/test_card_source_aliases.py`.
+Native source attribution is CARD/ARO and UniProt, CC BY 4.0.
+
+## Reference Name Crosswalks (2026-10-15)
+
+Reconciled all **36 terms** retained as name-unresolved by the preceding
+species-only screen: **13 source-name contexts**, **38 source claims**, and
+**22 complete collection-aware records**, with all **2,939 record hashes**
+checked. The new dossier separates current name and protein-query statuses
+from the complete historical assessment; a newly queried term no longer
+inherits the older "not queried" status.
+
+Four reference name contexts now resolve, covering **five terms**:
+
+- **Mycobacterium abscessus** has an explicit validly published homotypic
+  synonym relation to **Mycobacteroides abscessus**, independently bound to the
+  cached UniProt species node **NCBITaxon:36809**. The selected LPSN row is the
+  1992 name, not the separately listed invalidly published 1953 name. This
+  establishes reference nomenclature, not a preferred genus or tested strain.
+  [LPSN species entry](https://lpsn.dsmz.de/species/mycobacteroides-abscessus).
+- **Mycosphaerella fijiensis** is explicitly named as a synonym of
+  **Pseudocercospora fijiensis** in the author-institution publication title
+  and abstract, independently bound to **NCBITaxon:1873960**. This is a
+  title-and-abstract name crosswalk, not review of the full-text results,
+  phylogeny, or resistance experiments.
+  [Author-institution publication record](https://research.wur.nl/en/publications/combating-a-global-threat-to-a-clonal-crop-banana-black-sigatoka-/).
+- **Nakaseomyces glabratus** reuses the already reviewed formal new-combination
+  evidence and its cached **Candida glabrata / NCBITaxon:5478** reference
+  context. The pinned review records printed pages 126 and 128 and the
+  paper-reported MycoBank identifier. No new primary review is claimed.
+  [Previously reviewed nomenclature paper](https://doi.org/10.3314/mmj.22.004).
+- **Salmonella gallinarum / NCBITaxon:594** reuses an exact active native name
+  at **no rank**. This reconciles the earlier folP audit with the species-only
+  screen; it is not a new taxonomic discovery. Its species ancestor is retained
+  as ancestry and is not substituted for the named subject.
+
+Three new complete, all-entry-status UniProt metadata queries return four
+unreviewed protein references, all independently checked against four existing
+cached taxonomy nodes. Exact native gene fields and the resolved species
+support **four reference links for two terms**, covering **two claims in two
+records**. Both references for each term are retained. The third query is
+complete with zero results. Four earlier complete zero-result queries,
+partitioned by reviewed status for two other terms, are replayed rather than
+reissued. A zero result is not biological absence; a reference protein is not
+an exact resistant allele or a verified experimental organism or genome.
+
+The two successful new nomenclature requests returned native HTML. The planned
+Tapesia nomenclature PDF request returned **HTTP 302** and was not followed
+under the frozen zero-redirect plan. No PDF, alternate route, retry, or new
+primary nomenclature review was obtained for those names. The hold does not
+establish permanent unavailability. Both Tapesia names remain unresolved,
+along with unsupported spellings and non-individual organism contexts.
+
+Within this batch, **31 terms remain name-unresolved** and **34 lack qualified
+protein references**. Across the five disjoint reference passes, **103 of 178
+grammar-selected terms** now have reference context and **75 remain
+unresolved**. These are not completion counts for the 2,002-term CARD inventory
+or the full 2,939-record investigation. The broad index and prior dossiers are
+unchanged.
+
+The batch made three nomenclature and three UniProt protein metadata requests,
+with no new taxonomy requests or direct NCBI requests. One discovery search
+was mistakenly restricted to indexed PubMed results; no NCBI page was opened
+and those results are not evidence in this audit. No outreach, reuse-terms
+review, source adoption, biological-record write, experimental-identifier
+assignment, numeric AST export, or primary-resistance signoff occurred.
+**#1040 remains deferred**, and NCBI AST remains BLOCKED / REFERENCE /
+UNVERIFIED. The full investigation remains open.
+
+Artifacts: `research/2026-10-15-card-name-crosswalks{,-plan,-protein-plan,-verification}.json`,
+`scripts/audit_card_name_crosswalks.py`, and `tests/test_card_name_crosswalks.py`.
+The verification receipt records regression results, immutable-source checks,
+report preservation, and the RDKit-related full-QC limitation. Native metadata
+attribution is CARD/ARO and UniProt, CC BY 4.0; nomenclature pages remain in the
+ignored research cache rather than being adopted as a bulk source.
+
+## Name Holds and AIF1 Primary Context (2026-10-15)
+
+Audited the **31 remaining name-unresolved terms**, plus the related Candida
+AIF1 term, against the pinned ontology and complete records. This covers
+**32 terms, 34 source claims and 18 complete collection-aware records**, with
+all **2,939 record hashes** checked. No source spelling is automatically
+corrected. The earlier Tapesia HTTP 302 hold remains unchanged.
+
+Five additional source inconsistencies require review: **ARO:3009254**,
+**ARO:3009255**, **ARO:3009256**, **ARO:3009257**, and **ARO:3009258** have
+Mdr3 labels but definitions naming Mdr2. The audit preserves both tokens,
+definition hashes and record memberships. It neither selects the correct
+gene nor transfers evidence between them. The broader definitions and missing
+source citations do not independently resolve the suspected spelling errors.
+
+Reviewed all six pages and both figures of
+[Chin et al. (2014)](https://microbialcell.com/wp-content/uploads/2014/01/2014A-Chin-Microbial_Cell.pdf).
+The reported growth comparisons and cell-death observations do not establish
+clinical breakpoints, resistant-allele MICs, or aneuploidy. The named formulation
+is not equated with the neutral corpus structure. Negative controls remain
+study-specific, not global claims that the control genes are irrelevant.
+
+The paper's species contexts are grounded separately to **NCBITaxon:4932** and
+**NCBITaxon:5476**. A new complete reviewed-only query supports
+**UniProtKB:P52923** as a Saccharomyces AIF1 reference. Its S288c reference
+strain is not substituted for the experimental background, and the reference
+does not correct CARD's `Saccharomyces cerevasiae` spelling by itself.
+
+The Candida context exposes a material identity discrepancy. The paper's
+**orf19.3362** maps in the cached CGD tables to **C4_03350C_A /
+CAL0000191273**. The previously found gene-name reference
+**UniProtKB:A0A1D8PI22** carries **orf19.9721**, which maps to the distinct
+**C2_08100W_A / CAL0000195769**. CGD uses AIF1 as a primary name on the former
+and as an alias on the latter. A shared gene name does not merge those loci or
+assign the UniProt entry to the experiment. The new complete exact paper-locus
+query returned zero results; it is not an exhaustive alias search or evidence
+of biological absence. The discrepancy remains unresolved rather than being
+silently repaired.
+
+Research-source retrieval used two new UniProt metadata queries and one
+successful publisher PDF request; the existing Candida query and four taxonomy
+nodes were reused. The first local PDF attempt failed at DNS resolution before
+any HTTP response. A separately recorded, network-enabled attempt retrieved
+the same URL successfully. Both histories are retained: this is not described
+as a single attempt, zero local retries, or bypass of a publisher denial.
+No redirect or alternate source URL was used. The original NC-ND article and
+review renders remain in the ignored cache; no bulk source adoption occurred.
+
+The new primary context and reference do **not** increase the frozen
+**103-of-178** qualified source-term count. All **31 source-name holds** remain
+open. No biological record, source-owned curation input, experimental allele,
+strain/genome assignment, numeric AST export or whole-record signoff changed.
+**#1040 remains deferred**; no NCBI endpoint or outreach was used. Primary
+context does not complete either the caspofungin record or the corpus-wide goal.
+
+Artifacts: `research/2026-10-15-card-name-holds{,-plan,-protein-plan,-primary-assessment,-verification}.json`,
+`scripts/audit_card_name_holds.py`, and `tests/test_card_name_holds.py`.
+The verification receipt records regression results, preserved earlier
+artifacts and report bytes, the reviewed identity conflict, and the unchanged
+RDKit-related full-QC limitation.
+
+## Explicit Identifier Follow-Up (2026-10-15)
+
+Followed the two remaining explicit source-identifier leads and the CGD aliases
+of the Candida paper locus. The audit reads **10 complete collection-aware
+records and 10 source claims**, with all **2,939 record hashes** checked.
+Source labels, exact ontology synonyms, definition citations, record memberships
+and independent reference taxonomy remain separately bound to their native sources.
+
+For **ARO:3004578**, the source-provided accessions
+[A0A225SC95](https://www.uniprot.org/uniprotkb/A0A225SC95/entry) and
+[Q2FD57](https://www.uniprot.org/uniprotkb/Q2FD57/entry) both return **Inactive /
+DELETED**, with the native reason `Not part of a reference proteome`, in release
+2026_03. The complete query explicitly includes primary and secondary accession
+fields without a taxon prefilter. These responses do not provide active gene or
+organism metadata. Neither accession is promoted to an active reference, assigned
+the source organism, or replaced by inference. No archive traversal was attempted;
+deletion is not biological absence or a conclusion about historical identity.
+
+For **ARO:3004977**, the source's exact ordered-locus synonym supports
+[UniProtKB:P9WI57](https://www.uniprot.org/uniprotkb/P9WI57/entry), a reviewed
+reference with entry version 57 and sequence version 1. Its native locus agrees
+with the source synonym, while its gene name is `pnp`, not the source token
+`gpsI`. The audit preserves that distinction rather than silently rewriting the
+source label. Cached native taxonomy places reference strain **NCBITaxon:83332**
+within source species **NCBITaxon:1773**. This is reference-locus grounding only:
+the reviewed-only query is not an exhaustive allele search, and no experimental
+protein, strain, genome or resistance phenotype is assigned.
+
+The Candida alias follow-up separates two candidates:
+
+- [UniProtKB:A0A1D8PLT0](https://www.uniprot.org/uniprotkb/A0A1D8PLT0/entry)
+  has native ordered-locus alias `orf19.10870` and the exact CGD cross-reference
+  **CAL0000191273**, matching the cached **C4_03350C_A / orf19.3362** feature
+  crosswalk. It is unreviewed, entry version 36, sequence version 1, with reference
+  strain **NCBITaxon:237561**. This resolves a reference-feature lookup, not the
+  paper's experimental derivative, allele or haplotype.
+- [UniProtKB:C4YHD5](https://www.uniprot.org/uniprotkb/C4YHD5/entry) matches
+  `CAWG_03481` in the native **ORF-name** namespace, not a gene-name field. It is
+  unreviewed, entry version 61, sequence version 1, with reference strain
+  **NCBITaxon:294748**, WO-1. Its projected response has no CGD cross-reference;
+  it remains a cross-strain alias reference, not a verified same-feature or
+  paper-subject assignment. Native UniProt taxonomy independently places this
+  strain within **NCBITaxon:5476**.
+
+The previously found AIF1-name reference **A0A1D8PI22** still maps to the distinct
+CGD feature **CAL0000195769**. It is not substituted for the paper locus or silently
+merged with the new reference. The earlier exact `orf19.3362` query's zero-result
+response is reused unchanged; a zero result for that spelling is compatible with
+the new alias-based match. CGD's allelic and cross-strain labels do not identify
+the tested haplotype. The prior primary paper's formulation and experimental
+subject limitations remain unchanged; this batch performs no new primary review.
+
+Retrieval comprised **three complete UniProt protein metadata queries and one
+UniProt taxonomy request**, after inspection of the accession-query canary.
+Five other taxonomy nodes and the prior exact-locus query were reused. Request
+history checks included ignored files; the taxonomy preflight was limited to
+literal request URLs and the pinned registry, not every possible cached search
+result. All four requests succeeded without retries or redirects. No sequence,
+variant specification, numeric AST or experimental construction detail is exported.
+
+The disjoint prior coverage sets are replayed rather than incremented by hand:
+**103 prior qualified terms + 1 new term = 104 of 178**, leaving **74** unresolved
+in that cohort. The Candida term was already counted as a gene-name reference,
+so the new feature crosswalk adds no second term. This is not complete coverage
+of the 2,939-record corpus. No biological record or source-owned curation input
+changed, and no whole-record primary signoff or experimental identity was added.
+**#1040 remains deferred**; no NCBI endpoint, outreach or source adoption occurred.
+
+Artifacts: `research/2026-10-15-card-explicit-identifiers{,-plan,-taxonomy-plan,-audit-plan,-verification}.json`,
+`scripts/audit_card_explicit_identifiers.py`, and
+`tests/test_card_explicit_identifiers.py`. The verification receipt records
+offline replay, regression checks, preserved earlier report bytes and the
+unchanged RDKit-related full-QC limitation. CARD/ARO and UniProt metadata retain
+CC BY 4.0 attribution; CGD is a cited reference crosswalk, not a newly adopted source.
+
+## VmlR2 Deposited Reference Context (2026-10-15)
+
+Followed **ARO:3007646**, `Neobacillus vireti vmlR2`, through independent
+deposition metadata after its cached own-citation and exact-gene queries both
+returned complete zero-result responses. Those responses remain query-specific
+observations, not biological absence. The audit reads **six complete
+collection-aware records and six source claims** and checks all **2,939 corpus
+record hashes**. Exact chemical identities and inherited CARD assertions are
+preserved; no compound-specific phenotype is newly validated.
+
+[PDB 8BUU](https://www.rcsb.org/structure/8BUU), revision 1.2, has a VmlR2 entry
+title and the source term's own citation, **PMID:36951104 /
+DOI:10.1093/nar/gkad193**. Among its 51 polymer entities, **8BUU_51** is the unique
+entity with the source species **NCBITaxon:220686**, *Neobacillus vireti*.
+Its native description remains **ExpZ**, its deposited gene label is
+**BAVI_03309**, and its UniProt reference is **W1SM44**. Identifying this entity
+as the focal VmlR2 reference is explicitly an inference from the entry title,
+matching citation and unique source-organism entity, not an exact native
+gene-name match. The deposited donor-strain field is absent. The separate
+expression host is **NCBITaxon:224308**, and the entity is engineered; neither
+the host nor a reference protein is assigned as the tested resistance subject.
+
+A complete, metadata-only UniProt query of the explicit accession, secondary
+accession and deposited locus returns two entries in release **2026_03**:
+
+- [W1SM44](https://www.uniprot.org/uniprotkb/W1SM44/entry) is **Inactive /
+  DELETED**, with reason `Not part of a reference proteome`. It supplies no
+  active gene or organism metadata in this response.
+- [A0AB94ITE9](https://www.uniprot.org/uniprotkb/A0AB94ITE9/entry) is unreviewed,
+  entry version **5**, sequence version **1**, with submitted name **ExpZ**.
+  Its native **ORF-name** field is exactly `BAVI_03309`; this is not relabeled
+  as a gene-name field. Its reference organism is *Neobacillus vireti*
+  **LMG 21834**, **NCBITaxon:1131730**. Native UniProt taxonomy independently
+  places that strain within **NCBITaxon:220686**.
+
+Both entries report **UniParc:UPI0003D5C4F7**. Together with the native locus and
+independent species agreement, this supports a qualified **reference
+crosswalk**, not an official replacement-accession assertion. The current
+response has no reciprocal PDB cross-reference in the selected projection.
+[UniParc's archive identity semantics](https://www.ebi.ac.uk/training/online/courses/uniprot-quick-tour/the-uniprot-databases/uniparc/)
+do not establish the identity of an engineered construct, resistant allele,
+experimental donor strain, sample or genome. No sequence was retrieved.
+
+The primary paper's results, figures and supplements remain **unreviewed**.
+An author-hosted PDF request returned **403 Forbidden**; no alternate article
+copy was requested after that denial. A simultaneously attempted, unverified
+publisher-page candidate was inaccessible through the web tool: its page ID
+was not verified, and no publisher HTTP status is asserted. Cached publication
+metadata and independent PDB metadata do not replace primary-results review.
+Unverified search-snippet strain and RefSeq leads are not accepted crosswalks.
+
+Retrieval comprised one PDB metadata request, one complete UniProt protein query
+and one UniProt taxonomy request. Two other taxonomy nodes and both earlier
+complete queries were reused. All three native requests succeeded without
+retries or redirects; preflight searches included ignored files within their
+documented scopes. No variant specifications, protocols, numeric AST or
+experimental genome assignments are exported. **#1040 remains deferred**,
+with no NCBI endpoint requests, outreach or reuse-terms work.
+
+The bounded reference cohort advances from **104 to 105 of 178 qualified
+terms**, leaving **73** unresolved. This is not completion of the corpus-wide
+investigation. No biological record, source-owned input or broad index is
+rewritten, and no whole-record primary signoff is granted. Claim-level
+`reference_status` values retain their input-index checkpoint; their resolvable
+`term_pointer` links lead to the new assessment rather than overwriting history.
+
+Artifacts: `research/2026-10-15-vmlr2-structure{,-plan,-protein-plan,-taxonomy-plan,-audit-plan,-access-review,-verification}.json`,
+`scripts/audit_vmlr2_structure_context.py`, and
+`tests/test_vmlr2_structure_context.py`. The verification receipt records
+offline replay, adversarial regression checks, preservation of earlier report
+bytes and the RDKit-related full-QC limitation. CARD/ARO and UniProt retain
+CC BY 4.0 attribution; PDB metadata is CC0 and remains reference-only, not a new
+source adoption.
+
+## Daptomycin Reference Locus Follow-Up (2026-10-15)
+
+Revisited four unresolved CARD terms on **CHEBI:600103**, daptomycin, through
+**one complete collection-aware record and four source claims**, with all
+**2,939 corpus record hashes** checked. The record's 35 resistance assertions
+and 19 activity observations were read, not replaced by the selected subset.
+
+A scoped [publisher HTML review](https://journals.asm.org/doi/full/10.1128/aac.01473-13)
+of **PMID:23959318** supplies reference loci **EF1797** for `drmA` and **EF1753**
+for `YvlB`. Its functional descriptions include other-species homology;
+`drmA` remains functionally uncertain, and `gdpD` is prior clinical context
+rather than a newly observed changed gene in this endpoint cohort. These
+distinctions do not establish independent allele effects.
+
+Two complete UniProt metadata queries in release **2026_03** resolve:
+
+| Source Term | Reference | Native Fields | Qualification |
+| --- | --- | --- | --- |
+| ARO:3003813, drmA | [Q833X7](https://www.uniprot.org/uniprotkb/Q833X7/entry) | Ordered locus `EF_1797`; DUF998 domain-containing protein; unreviewed; entry version 83, sequence version 1 | Reference locus, not a tested resistant allele |
+| ARO:3003815, YvlB | [Q834B6](https://www.uniprot.org/uniprotkb/Q834B6/entry) | Ordered locus `EF_1753`; native gene `liaX`; reviewed; entry version 97, sequence version 1 | Reference locus, not verified official renaming or experimental identity |
+
+The crosswalks explicitly normalize **one namespace separator**, `EF####` to
+`EF_####`; they do not claim literal spelling equality. The audit accepts only
+the ordered-locus namespace and the independently verified reference context.
+Both entries belong to **NCBITaxon:226185**, *Enterococcus faecalis* V583 / ATCC
+700802. Cached UniProt taxonomy places that reference strain within
+**NCBITaxon:1351**. The source supplies V583 for the `drmA` comparison but no
+strain in the selected `YvlB` locus statement; the latter is not filled in by
+inference. No reference is assigned to a tested derivative, allele or genome.
+
+**ARO:3003797 (YybT)** and **ARO:3003800 (gdpD)** remain ungrounded. The earlier
+other-species YybT candidate remains withheld. The reused pooled exact-gene
+query has **one result**, but no native gene-field match for any of these four
+terms; it is not a zero-result query or evidence of biological absence. Two
+complete own-citation queries are also reused without broadening their scope.
+
+The [2013 paper's correction](https://journals.asm.org/doi/10.1128/aac.02297-13)
+replaces Figure 6; its notice was read, but the replacement image, original
+figures and supplements were not reviewed. Displayed correction dates are
+retained without resolving their chronology. The publisher reference-linkout
+for **DOI:10.1128/AAC.00207-11** returned **403**: this is not an observed HTTP
+status for the canonical article. No alternate route was requested.
+
+Q834B6's newer nomenclature citation, **PMID:31818937 /
+DOI:10.1073/pnas.1916037116**, was inaccessible through the DOI web tool.
+No HTTP status is inferred, no alternate copy was requested, and a secondary
+search result was not promoted to primary evidence. The native `liaX` field is
+preserved while official-renaming and newer-primary-results review remain open.
+
+The first locus query was inspected as a canary before the second. Both native
+requests succeeded without retries or redirects; no new taxonomy request was
+needed. Ignored files were included in the documented history searches.
+No sequence, variant specification, protocol or numeric AST is exported.
+
+The bounded reference cohort advances from **105 to 107 of 178 terms**, leaving
+**71** unresolved. There is no biological record mutation, source adoption,
+experimental identifier assignment or whole-record signoff. The full-corpus
+investigation remains open; **#1040 and NCBI work remain deferred**.
+
+Artifacts: `research/2026-10-15-daptomycin-locus{,-plan,-audit-plan,-primary-assessment,-nomenclature-hold,-verification}.json`,
+`scripts/audit_daptomycin_locus_context.py`, and
+`tests/test_daptomycin_locus_context.py`. The verification receipt records scoped
+regression tests, read-only cache replay, earlier-artifact preservation and the
+unchanged RDKit-related full-QC limitation. CARD/ARO and UniProt retain CC BY 4.0
+attribution; papers remain cited references, not adopted data sources.
+
+## M35 Porin Reference Context (2026-10-15)
+
+This follow-up reopens two unresolved porin labels through their own citations.
+The collection-aware loader read all **8 target records and 8 CARD-owned claims**;
+all **2,939 record hashes** were checked with the previously documented three
+qualification changes retained. Six complete native queries and two independent
+taxonomy nodes were replayed from cache. No new native protein or taxonomy
+requests were made.
+
+| Source term | Reference result | Scope retained |
+| --- | --- | --- |
+| ARO:3004124, Moraxella catarrhalis M35 | UniProtKB:Q3MK85 and UniProtKB:Q3MK87; NCBITaxon:480, species | Exact native protein full name, same publication PMID/DOI, independently checked species; not native gene-symbol or experimental allele grounding |
+| ARO:3004128, Serratia marcescens Omp1 | No qualified protein; NCBITaxon:615 remains source-species context | Archive access unresolved; previous PigE exclusion and FS14 species limitations retained |
+
+The [2005 M35 paper](https://journals.asm.org/doi/full/10.1128/jb.187.18.6528-6535.2005)
+identifies the protein across multiple isolates. Its selected identity context
+supports the two same-paper UniProt references, both unreviewed, entry versions
+65 and 87 respectively, sequence version 1. Neither has a native `M35` gene
+field. Q3MK87's ORF names `EJK53_1371` and `EJK54_2095` remain reference annotations,
+not renamed genes or verified study-isolate assignments. No individual
+paper-nucleotide-to-UniProt crosswalk was established.
+
+The [2010 study](https://academic.oup.com/jac/article-pdf/65/10/2089/2088349/dkq312.pdf)
+distinguishes parent strains O35E, 300 and 415 from their derivatives and an
+expression host. Selected abstract, introduction and parsed table labels were
+read; figures, supplements and AST results were not reviewed for curation.
+The earlier protein references are **not assigned to those later subjects**.
+The manual publisher review has no local publisher-body replay receipt.
+
+A title search found the society's [1997 journal issue archive](https://crinoidea.semicrobiologia.org/info/revista_hist/13_3.pdf)
+for the Omp1 citation, PMID:9353750. The web tool returned **502 Bad Gateway**;
+the article was not verified from a fetched PDF, and no retry or alternate route
+was requested. This does not establish the origin server's HTTP status, a paywall
+or global unavailability. Cached native metadata lists both `Review` and
+`Journal Article`; abstract comparisons involving Omp2/Omp3 do not identify Omp1.
+The previous bounded review of PMID:25856195 is replayed, not counted as a new
+primary review. Its PigE entry remains excluded from Omp1 grounding.
+
+One newly qualified source term raises this **178-term reference cohort from
+107 to 108**, leaving **70 unresolved**. Two proteins count as one source-term
+addition. These are reference-level findings, not completion of experimental
+gene/allele grounding or of the full-corpus investigation. Biological records,
+source-owned inputs and the broad reference index are unchanged. No sequences,
+variant specifications, protocols or numeric AST are exported. NCBI / #1040
+remains deferred; no outreach, source adoption or GitHub mutation occurred.
+
+Artifacts: `research/2026-10-15-m35-porin-context{,-plan,-assessment,-verification}.json`,
+`scripts/audit_m35_porin_context.py`, and `tests/test_m35_porin_context.py`.
+Verification is recorded in the dedicated receipt, including native-cache replay,
+scope regression tests and preservation of every earlier report byte. The
+environment lacks RDKit; no authoritative full-QC pass is claimed.
+
+## CdsA Taxonomic Scope and CYP51 Discovery (2026-10-15)
+
+This follow-up checked **13 complete records, 13 CARD-owned claims and six
+source terms**, with all **2,939 corpus record hashes** checked. Two new
+metadata-only UniProt requests followed an inspected canary; six complete
+queries and three independent source-taxonomy nodes were reused from cache.
+
+The [CdsA paper's addendum](https://journals.asm.org/doi/full/10.1128/aac.02435-16)
+favors S. oralis for strain 351 but retains the combined S. mitis/oralis name.
+Accordingly, the CARD label's S. mitis species node, NCBITaxon:28037, is not an
+experimental subject assignment. The reported ORF `sm351-26` returned no exact
+UniProt result. `PRJNA358614` remains a paper-reported BioProject, not a verified
+assembly or genotype-to-phenotype join. Figures and supplements remain unreviewed.
+
+A **note-only curation draft**, pinned to the exact CdsA source row and
+daptomycin InChIKey, passed the existing review loader and an in-memory
+projection check. Only the note changed in that projection. The draft is saved
+under `research/`, **not activated in `curation/card_evidence_reviews.json`**;
+no generated record, history entry or page was written. Source-owned application,
+canary, validated writing, reproduction, rendering and authoritative QC remain
+pending. This is a prepared qualification, not a completed curation.
+
+| Remaining source scope | New evidence or access limit | Grounding disposition |
+| --- | --- | --- |
+| ARO:3004097, CdsA | Paper taxonomic addendum; exact ORF query complete with zero results | Species uncertainty preserved; no experimental TaxID or protein assigned |
+| ARO:3009535-3009538, Pyrenopeziza brassicae CYP51 | Discovery PMID:24298976 / DOI:10.1111/mpp.12106; complete citation query with zero results | Discovery is not an inherited CARD citation; primary identity remains open |
+| ARO:3004578, AbuO | Publisher page fetch failed; prior source-accession query replayed | A0A225SC95 and Q2FD57 remain inactive, with no inferred replacement |
+
+The [CYP51 author-repository PDF](https://repository.rothamsted.ac.uk/download/d691add8b8d898fdc35d342aa5f216a5cc0ffc97304fd167cd612019bb2800ea/3845595/Carter_et_al-2014-Molecular_Plant_Pathology.pdf)
+was inaccessible through the web tool. The [AbuO publisher URL](https://journals.asm.org/doi/full/10.1128/aac.03626-14)
+returned a fetch error without a reported HTTP status. No alternate primary
+routes were requested after either failure, and no global inaccessibility or
+paywall is inferred. The unrelated pbc1 cutinase search hit was not treated as
+CYP51. The eight suggested alternative native queries were ignored.
+
+The bounded reference cohort remains **108/178**, with **70 unresolved terms**.
+Zero-result searches are not evidence of biological absence. The new progress
+is a reviewed taxonomic limitation and a validated, inactive curation handoff,
+not newly assigned experimental genes, alleles or genomes. No sequences,
+variant specifications, protocols or numeric AST were exported. NCBI / #1040
+and reuse-terms work remain deferred; no outreach, adoption or GitHub mutation
+occurred. The full-corpus investigation remains open.
+
+Artifacts: `research/2026-10-15-cdsa-cyp51-context{,-plan,-audit-plan,-assessment,-proposed-review,-verification}.json`,
+`scripts/audit_cdsa_cyp51_context.py`, and `tests/test_cdsa_cyp51_context.py`.
+The dedicated verification receipt records regression results and preservation
+of prior artifacts and report bytes. RDKit remains unavailable; no authoritative
+full-QC pass or completed biological curation is claimed.
+
+## Pinned QC Environment and Historical Replay Repairs (2026-10-15)
+
+The earlier local dependency limitation is resolved in an isolated Intel macOS
+environment at `/private/tmp/antibioticmech-qc-2026-10-15`. Conda-forge supplies
+the exact RDKit version, including the Intel build absent from PyPI. The
+environment uses Python 3.13.16, RDKit 2026.3.5, NumPy 2.2.6, Numba 0.67.0,
+and llvmlite 0.49.0. All **157 active requirements exported from the frozen
+lockfile** match installed versions; the package-compatibility check also passes.
+RDKit import/chemistry and Numba/LLVM execution canaries succeeded. Neither the
+repository dependency pins nor the original `.venv` dependencies were changed.
+
+The unchanged authoritative QC runner now executes in this environment. An
+initial interrupted run exposed two historical replay failures. After those
+repairs, a complete suite reported **9,105 passed, 12 failed and eight skipped**.
+These are pre-repair results, not a clean QC pass. Across both runs, thirteen
+failed cases compared historical snapshots with the three records qualified
+earlier. They now use the existing checksum-verified pre-qualification fixture,
+including its cached inputs and older record fixtures. Expected scientific
+artifacts and the live corpus are not rewritten, and no new skips were added.
+
+The fourteenth failed case had a different cause: the aureobasidin checkpoint
+records RDKit 2025.03.6, whereas the pinned current runtime reports 2026.03.5.
+Only its three explicit runtime-version fields differ; every other recomputed
+field matches. Its test now verifies that distinction while retaining the
+CLI's rejection of a non-byte-identical replay. The historical artifact retains
+its original version and bytes.
+
+Post-repair regression passed **687 tests with no skips**, including every
+observed failing case and live CARD ownership/corpus-progress checks. A final
+aureobasidin-module run passed **42 tests**. The five gates not reached by the
+failed full run also passed separately: closed-schema validation of all 2,939
+records, exact corpus reproduction with zero drift, chemical-map consistency,
+generated-site consistency, and the corpus report. Lint and `git diff --check`
+passed. A **clean post-repair end-to-end QC rerun remains pending**; separate
+checks are not presented as an authoritative full-run pass.
+
+The verification receipt checks 7,753 baseline files and their membership.
+Before adding this receipt and report section, only thirteen test/fixture files
+changed. Live records, source inventories, curation inputs, generated pages,
+production scripts, and all earlier research artifacts remained unchanged.
+The CdsA qualification remains an inactive draft. Reference coverage remains
+108/178 in the bounded cohort; no experimental identities were assigned.
+NCBI / #1040 and reuse-terms work remain deferred, with no outreach, source
+adoption or GitHub mutation. The full-corpus investigation remains open.
+
+The next clean run can use the unchanged runner directly:
+
+```bash
+/private/tmp/antibioticmech-qc-2026-10-15/bin/python scripts/run_qc.py
+```
+
+This does not change the normal `just qc` bootstrap or add an Intel PyPI wheel.
+Exact native package builds, dependency versions, failure accounting, repaired
+test checksums and gate-log pins are recorded in
+`research/2026-10-15-qc-environment-verification.json`.
+
+## CdsA Taxonomic Qualification Applied (2026-10-15)
+
+The verified CdsA draft is now active in `curation/card_evidence_reviews.json`.
+It qualifies CARD's `ARO:3004097` assertion on daptomycin (`CHEBI:600103`):
+the cited paper's addendum favors *S. oralis* for the originally *S. mitis*-labelled
+strain 351 but retains *S. mitis/oralis*. The CARD species label is therefore
+not a verified experimental species assignment. This is an addendum-level
+qualification, not whole-paper review, experimental allele grounding, or a
+replacement taxon, protein or genome assignment. The original CARD label,
+mechanism and database evidence are retained.
+
+Normal source seeding applied one note and one history event to the daptomycin
+canary. Adding the review changes the shared review-file checksum, so three
+existing qualifications on pleuromutilin and colistin A/B received only that
+provenance update and one history event each. Full-record comparison verified
+that no other content changed; **2,935 other records remained byte-identical**.
+Repeat seeding wrote **zero records**, with all four already current.
+
+The exact previous review file is archived as a test fixture. Checksum-verified
+temporary corpus fixtures reconstruct both the pre-CdsA state and the older
+pre-qualification state, preserving dated research artifacts and their original
+pins. Unexpected record or receipt changes fail rather than becoming new
+historical exceptions. One previously skipped lineage replay now executes;
+no new skips were introduced by this curation.
+
+Focused regression passed **142 tests with no skips**. A clean run of the
+unchanged authoritative QC runner in the pinned temporary environment passed
+**all 12 gates**, including **9,128 tests passed and seven skipped**, strict
+validation of all 2,939 records with zero errors, exact corpus reproduction
+with zero drift, both the chemical-map and generated-site checks, and the corpus
+report. The remaining skips comprise four older historical-checkpoint replays
+and three empty skill-frontmatter parameter sets. Their exact reasons are saved
+in the verification receipt. This supersedes the earlier pending-QC and inactive
+CdsA statuses above; those dated statements are retained as history.
+
+All four rendered qualification notes were checked against the records, and
+daptomycin's regenerated complete-record download equals its collection-aware
+record. The four embedding documents are unchanged, so no vector or projection
+refresh was performed. The transition and verification receipts are
+`research/2026-10-15-cdsa-qualification-transition.json` and
+`research/2026-10-15-cdsa-qualification-verification.json`.
+
+No experimental identifiers were assigned, and no new measurements, variant
+specifications or protocols were added. Reference coverage remains
+**108/178 in the bounded cohort**, not a claim of full-corpus completion.
+NCBI / #1040 and reuse-terms work remain deferred; there were no new source
+requests, outreach, source adoption or GitHub mutations. The broader
+investigation remains open.
+
+## Bcmfs1 Publication Reference Lead (2026-10-15)
+
+Investigated the unresolved oxpoconazole assertion `ARO:3009459` in the complete
+collection-aware record `antibioticmech:aro-1224dc3554`, bound to InChIKey
+`FJBGIXKIXPUXBY-UHFFFAOYSA-N`. The earlier exact `MFS1` UniProt query was
+complete but empty; that result did not cover the distinct spelling `Bcmfs1`.
+The current compound definition cites PMID:12324349, while the determinant's
+own pinned definition has no citation. These evidence locations remain distinct.
+
+The [author-institution publication record](https://research.wur.nl/en/publications/bcmfs1-a-novel-major-facilitator-superfamily-transporter-from-bot/)
+identifies Bcmfs1 in *Botrytis cinerea* and relates its expression and compound
+accumulation to oxpoconazole sensitivity. Only its title, abstract and
+bibliographic metadata were reviewed. The publisher full-text request failed
+without a reported HTTP status; figures, supplements, tested chemical form and
+experimental subject identity remain unreviewed.
+
+Two planned metadata-only UniProt searches, with an inspected canary, returned
+complete HTTP 200 responses in release `2026_03`. The exact Bcmfs1/species query
+returned **nine unreviewed entries**. Eight carry the same gene name at distinct
+ORFs in reference strain B05.10, `NCBITaxon:332648`; no representative is selected.
+The separate citation query returned only **UniProtKB:Q9P8L8**, entry version
+88, sequence version 2, with native gene name Bcmfs1, species
+`NCBITaxon:40559`, and the paper's PMID and DOI together. Both taxonomy nodes
+were verified from existing UniProt caches. Its native bibliography includes
+a SAS56 strain comment, retained as reference provenance, not assigned to any
+tested resistant derivative.
+
+**Adversarial disposition:** the inspected evidence does not explicitly establish
+CARD's `MFS1` label as an alias of `Bcmfs1`. Q9P8L8 is therefore a
+publication-qualified reference **lead**, not a completed CARD determinant
+mapping or exact resistant allele. The eight other candidates remain visible.
+Bounded source-term coverage stays **108/178, with 70 unresolved**; this is not
+full-corpus completion. No experimental identifiers, sequences, variant
+specifications, protocols or susceptibility measurements were added.
+
+A separate nomenclature follow-up requested the destination recorded in the
+earlier Tapesia HTTP 302 receipt. This request returned **HTTP 403**; no retry
+or alternate route followed the denial. The two names remain unresolved, and
+the historical receipt is unchanged. This does not establish global source
+unavailability.
+
+The audit checks all **2,939 current record hashes** through the original census
+and both explicit curation transitions. Focused regression passed **43 tests**
+with no skips; offline read-only replay, Ruff and diff checks passed. The
+verification receipt checks preservation of existing records, source inputs,
+pages, code and earlier research, including exact reconstruction of the report
+before this appended section. Full authoritative QC was not rerun for this
+research-only change; the preceding successful curation QC remains historical.
+NCBI / #1040 and reuse-terms work remain deferred. There were no NCBI requests,
+source adoption, biological-record writes or GitHub mutations.
+
+Artifacts: `research/2026-10-15-bcmfs1-reference{,-plan,-audit-plan,-assessment,-verification}.json`,
+`scripts/audit_bcmfs1_reference.py`, and `tests/test_bcmfs1_reference.py`.
+
+## Current Corpus Reference Reconciliation (2026-10-15)
+
+Reconciled the ten verified reference follow-ups into a current corpus-wide
+index, with twenty additional context-only dossiers retained by explicit
+pointers. This is integration of previously investigated evidence, not new
+primary research or experimental grounding. All **2,939 records** were read
+through the collection-aware loader and checked against the pinned census and
+both exact note/history transitions. The new JSON and per-record TSV cover
+every current record, all **2,002 CARD terms** and **4,538 CARD assertions**.
+
+| Reference accounting | Previous index | Current index |
+| --- | ---: | ---: |
+| Terms with selected reference context | 1,282 | 1,398 |
+| Terms without selected references | 720 | 604 |
+| Distinct selected UniProt references | 1,684 | 1,920 |
+| Term-to-reference links | 2,799 | 3,064 |
+| Records with selected reference context | 223 | 242 |
+
+The successor adds **116 terms, 265 links and 236 distinct proteins**, covering
+**146 previously unlinked claim memberships**. It preserves every inherited
+link's evidence type and every protein's version and reference taxonomy.
+Repeated use of one native entry is shared provenance, not an additional
+biological replicate; conflicting identities or versions fail validation.
+These figures include the eight PBP terms outside the separate 178-term
+name/gene cohort. That narrower cohort remains at 108/178.
+
+The **604-term reference worklist** retains ontology scope: 87 RNA terms,
+14 whole-cluster terms, 106 efflux complex/subunit contexts and 397 other terms
+whose entity granularity remains unresolved. Component references are not
+promoted to whole-complex identities. The Bcmfs1 publication lead remains
+unassigned to CARD MFS1; nomenclature conflicts, inactive accessions, access
+holds and prior negative query results remain accessible in their original
+dossiers. Ordering by record-membership count is not a clinical-risk ranking.
+
+All four active source-qualified claims are rebound to their current note
+hashes. The original source claims are recoverable through the documented
+transitions; unrelated fields cannot change silently. The per-record rows also
+retain **217 PHI-base claims**, **133 curator claims** and **467 score rules**
+as separate, non-reassessed source categories. The 2,666 records without CARD
+assertions are not marked reviewed or assumed to lack resistance evidence.
+
+The separate adversarial pass corrected duplicate counting of shared reference
+provenance and ensured context-only findings are attached even when a dossier
+has no top-level claim list. **60 focused tests passed**, including full public
+pointer resolution, source/record binding, duplicate and version-conflict
+checks, taxonomy and evidence-scope guards, and both curation transitions.
+Network-disabled, write-disabled replay reproduces the JSON and TSV. Existing
+biological records, generated pages, production code and earlier research
+artifacts remain unchanged. Only this report's appended section and current
+remaining-work counts changed among previously existing files. Full
+authoritative QC was not rerun for this research-only integration.
+
+Artifacts: `research/2026-10-15-card-current-references{,-plan,-verification}.json`,
+`research/2026-10-15-card-current-references.tsv`,
+`scripts/audit_card_current_references.py`, and
+`tests/test_card_current_references.py`. The verification receipt records
+input pins, full-corpus replay and working-tree preservation. No new source
+requests, biological writes, experimental allele/genome assignments, source
+adoption or GitHub mutations occurred. NCBI / #1040 and reuse-terms work remain
+deferred. The full investigation remains open.
+
+## Primary Identifier Follow-up for Three Beta-Lactamases (2026-10-15)
+
+The previous turn made progress by reconciling the corpus-wide reference
+index. This follow-up inspected selected primary-paper sections for three
+still-unresolved determinants, bound to **18 CARD claims in 12 complete
+collection-aware records**. All **2,939 current record hashes** were checked.
+The ignored-file search first recovered the existing cipA access hold; that
+paper was not retried. Earlier empty citation queries were reused.
+
+| Determinant | Paper-reported identity context | UniProt taxonomy result |
+| --- | --- | --- |
+| EBR-5, ARO:3007437 | Empedobacter stercoris SCVM0123; chromosome CP104209, locus NZD85_03605, protein UWX67704 | Exact species-name match NCBITaxon:1628248; no strain-node assignment |
+| PRC-1, ARO:3007085 | Pseudomonas wenzhouensis A20; chromosome CP072610, gene MW854031 | Exact species-name match NCBITaxon:2906062, rank species; not a separate strain ID |
+| PSZ-1, ARO:3007648 | Paper labels X85 Pantoea endophytica; chromosome CP121108, plasmid CP121109, gene OQ725878 | Species-name match NCBITaxon:92488; separate Pantoea sp. X85 node NCBITaxon:3037258 remains under unclassified Pantoea |
+
+These identifiers come from the papers' accession/identity sections:
+[EBR-5](https://journals.asm.org/doi/10.1128/spectrum.00039-23),
+[PRC-1](https://www.frontiersin.org/articles/10.3389/fmicb.2021.732932/full),
+and [PSZ-1](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2023.1222703/full).
+Unversioned deposited accessions remain unversioned and source-reported;
+they were not verified at NCBI. Selected text and captions were inspected,
+not figure pixels or supplements, and no whole-record signoff is implied.
+The reports distinguish native-isolate, heterologous-host and biochemical
+evidence; no numeric AST, sequence, variant or protocol was exported.
+
+Three complete UniProtKB metadata queries in release **2026_03** returned
+zero entries: exact locus NZD85_03605 and EMBL cross-references MW854031 and
+OQ725878. Similar-string suggestions were retained as nonmatches, not followed.
+These empty results do not establish biological absence. Three additional
+UniProt taxonomy queries returned four active native nodes. The source
+species is not an ancestor of the X85 node in that response, so no
+Pantoea species/strain equivalence was asserted. Taxonomy name matches alone
+do not establish a resistant organism, an experimental allele or a protein.
+
+**69 focused tests passed**, including source membership, exact-name scope,
+inactive/ambiguous taxonomy, non-equivalent X85 context, query suggestions,
+pagination, changed release, denial, duplicate results and metadata-only
+guards. The initial test-import setup error was corrected to the repository's
+existing audit-test pattern. The verification receipt records offline,
+write-disabled replay and biological/source/site byte preservation. Full
+authoritative QC was not rerun because this follow-up changes research only.
+
+Artifacts: `research/2026-10-15-bla-primary-identifiers*.json`,
+`scripts/audit_bla_primary_identifiers.py`, and
+`tests/test_bla_primary_identifiers.py`. The broad index remains immutable at
+**1,398/2,002 terms with reference context and 604 without selected proteins**.
+No protein, experimental subject or genome assignment was added to a record.
+No biological curation, source adoption, GitHub mutation, NCBI request or
+reuse-terms work occurred. NCBI / #1040 remains deferred; the full
+investigation remains open.
+
+## Sal Reference Identity Follow-up (2026-10-15)
+
+This continuation made progress on **four Sal determinants, 16 CARD claims
+and five complete collection-aware records**. All **2,939 current record
+hashes** match the broad reference checkpoint. Searches of prior plans and
+receipts included ignored files; the earlier 42-entry citation response was
+reused. Its entries describe ribosomal components, not Sal proteins.
+
+| Determinant | Paper-reported protein context | Current reference disposition |
+| --- | --- | --- |
+| Sal(B), ARO:3007026 | MBW0770001; source S. lentus B3; WGS master JAHWBZ000000000 | PDB entity 7P48_6 links A0A7D7YNB9, but current UniProt marks it deleted; not selected |
+| Sal(C), ARO:3007027 | MBW0764195; source S. fleurettii A6; WGS master JAAQPD000000000 | No result from the bounded free-text identifier query; not an exhaustive CDS crosswalk |
+| Sal(D), ARO:3007028 | WP_082039181.1; source S. gallinarum | UniProtKB:A0ABQ0Y1N0 has the exact versioned RefSeq cross-reference; unreviewed, entry version 4, sequence version 1 |
+| Sal(E), ARO:3007029 | WP_096809342.1; source S. nepalensis | No result from the exact versioned RefSeq cross-reference query |
+
+Identity sections in the [primary paper](https://eprints.whiterose.ac.uk/id/eprint/183494/1/gkac058.pdf)
+distinguish donor organisms from the heterologous S. aureus RN4220 host.
+Its structural section describes an engineered Sal(B) construct. Therefore
+the deposited zero-mutation count does not establish a wild-type allele.
+WGS masters remain source-reported, unversioned project identifiers, not
+verified assembly accessions. Selected text was reviewed; PDF screenshots
+timed out, and figures and supplements were not visually reviewed.
+
+Seven bounded native metadata requests completed without redirects or retries.
+The [7P48 component metadata](https://www.rcsb.org/structure/7P48) distinguishes
+source TaxID 42858 from host TaxID 1280 and supplies locus H3V22_03170. Its
+UniProt accession is retained only as historical deposition provenance.
+UniProt release **2026_03** resolves all four source species names: lentus
+to **NCBITaxon:42858**, fleurettii to **NCBITaxon:150056**, gallinarum to
+**NCBITaxon:1293**, and nepalensis to **NCBITaxon:214473**. The first two use
+explicit native name fields under Mammaliicoccus, not inferred renaming.
+None is an experimental strain assignment or species-wide resistance claim.
+The Sal(D) cross-reference is database identity context, not independent
+verification of the experimental allele. No numeric AST, sequence, variant
+specification or protocol was exported.
+
+**75 focused tests passed**, covering exact identifier versions, donor/host
+scope, inactive references, component-specific selection, taxonomy aliases,
+ambiguous names, pagination, changed releases and nested non-metadata fields.
+Offline, write-disabled replay and preservation of all **6,353 biological,
+source and site files** are recorded in the verification receipt. Full
+authoritative QC was not rerun for this research-only follow-up.
+
+Artifacts: `research/2026-10-15-sal-reference-context*.json`,
+`scripts/audit_sal_reference_context.py`, and `tests/test_sal_reference_context.py`.
+The immutable broad index remains at **1,398/2,002 terms with reference
+context and 604 without selected proteins**; this supplement resolves one
+additional current reference crosswalk, pending a successor index. No record,
+source adoption or GitHub mutation occurred. NCBI / #1040 and reuse-terms work
+remain deferred. The full investigation remains open.
+
+## APH/Mph Primary Identity Follow-up (2026-10-15)
+
+This continuation investigated six unresolved determinant labels, bound to
+**18 CARD claims across 11 complete collection-aware records**. All
+**2,939 current record hashes** still match the broad reference checkpoint.
+The earlier citation responses were reused rather than queried again.
+
+The [Mph paper](https://doi.org/10.1038/s41467-017-02680-0) and its supplement
+were retrieved from EBI Europe PMC. Supplementary Table 1 and footnotes on
+page 9 were visually inspected. The dossier preserves five explicit source
+identifiers and historical names, including distinct determinants previously
+called MphE. Its mixed accession namespaces remain distinct: a nucleotide
+accession is not relabeled as a protein. The selected primary Results and
+Table 2 distinguish biochemical activity from host-dependent resistance;
+engineered derivatives are not substituted for the original determinant.
+Only this supplement page was reviewed, not the whole supplement or paper.
+
+Five complete UniProtKB metadata searches in release **2026_03** returned
+zero entries. Their exact queries, receipts and unselected suggestions are
+retained. The MphF free-text identifier search is not an exhaustive CDS
+mapping, and none of these results establishes biological absence. No new
+UniProt protein was selected. Cached native taxonomy supports MphL/M source
+name context at **NCBITaxon:1396** and MphI context at **NCBITaxon:1120679**;
+the latter has native rank **species**, despite its strain-like label.
+A new UniProt taxonomy response resolves the MphO source name to
+**NCBITaxon:173362**, also species. The uncultured MphF source is not assigned
+a species. These references do not establish experimental strain IDs.
+
+The separate aphA15 primary-reader request returned **HTTP 403**. No retry,
+alternate route or challenge workaround followed. Its candidate Q9AF71 has
+native gene `aph` and synonym `apaA15`; that spelling was not silently
+corrected to `aphA15`. Shared bibliography and generic annotation remain
+insufficient for selection. The candidate's taxonomy is retained only as
+candidate context, not as the organism of the unavailable experiment.
+
+**98 focused tests passed**. The native PDF replay initially exposed a
+column-boundary error that mixed reference numbers and footnotes into cells;
+the parser was corrected against the rendered page, with regression coverage
+for both problems. Tests also cover accession versions and namespaces,
+historical-name conflation, uncultured scope, access denial, incomplete
+responses and unchanged source memberships. Offline, write-disabled replay
+and byte preservation of all **6,353 biological, source and site files** are
+recorded in the verification receipt. Full authoritative QC was not rerun.
+
+Artifacts: `research/2026-10-15-aph-mph-primary*.json`,
+`scripts/audit_aph_mph_primary.py`, and `tests/test_aph_mph_primary.py`.
+No biological curation, experimental identity assignment, source adoption or
+GitHub mutation occurred. The broad index was not rewritten. NCBI / #1040
+and reuse-terms work remain deferred; the full investigation remains open.
+
+## PJM-1 and AMZ-1 Primary Follow-up (2026-10-15)
+
+This continuation binds **10 CARD claims across seven complete records** to
+two source-identity investigations. All **2,939 current record hashes** match
+the broad checkpoint. The earlier empty citation searches were reused.
+
+The [AMZ-1 primary paper](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2023.1252427/full)
+and its native EBI XML identify chromosome `CP123364` and gene nucleotide
+deposit `OQ948417` for source strain Y3. The comparison assembly belongs to
+LMG 26685, not Y3. Its reported cellular ampicillin effect and undetectable
+hydrolysis remain separate observations. The abstract and methods also use
+inconsistent assay wording; no normalized AST record or direct biochemical
+inactivation claim was added. This is a research qualification candidate,
+not an applied source-owned correction.
+
+The [PJM-1 publisher text](https://journals.asm.org/doi/10.1128/aac.00691-22)
+associates TUM20250 with WGS master `NZ_BOUK00000000`, not a protein accession
+or versioned assembly. The subsequent native publisher request returned
+**HTTP 403**. Its planned figure request was not performed, and no retry or
+alternate primary route followed. The earlier web-text observation is retained
+with that native-snapshot limitation; it is not presented as an offline-verified
+primary-text extraction.
+
+Two complete UniProtKB metadata queries in release **2026_03** returned no
+entries: the AMZ-1 gene-deposit cross-reference and a PJM gene-alias/species
+query. Suggestions changing the accession were not accepted. These results
+do not establish biological absence. UniProt Taxonomy resolves source species
+**Achromobacter mucicolens, NCBITaxon:1389922**, and **Pseudoxanthomonas
+japonensis, NCBITaxon:69284**. Both nodes have rank species; their comparison
+strain aliases do not provide identifiers for experimental Y3 or TUM20250.
+
+**60 focused tests passed**, including a regression rejecting reversed
+chromosome/gene identifiers. The verification receipt records offline,
+write-disabled replay and byte preservation of all **6,353 biological,
+source and site files**. Full authoritative QC was not rerun for this
+research-only follow-up. No experimental protein, allele, genome or strain
+TaxID was assigned, and the broad index was not rewritten.
+
+Artifacts: `research/2026-10-15-pjm-amz-primary*.json`,
+`scripts/audit_pjm_amz_primary.py`, and `tests/test_pjm_amz_primary.py`.
+Only the stated primary sections were inspected, not entire papers, figures
+or supplements. No GitHub mutation or source adoption occurred. NCBI / #1040
+and reuse-terms work remain deferred. The corpus-wide investigation remains open.
+
+## DnaA, Sigma Factors and HP1184 References (2026-10-15)
+
+This continuation investigated **12 CARD claims across eight complete records**.
+All **2,939 current corpus hashes** match the broad checkpoint. Earlier empty
+own-citation searches were reused; three new exact-gene/locus metadata queries
+returned four proteins in UniProt release **2026_03**:
+
+| Source context | UniProt reference | Reference taxonomy | Scope |
+| --- | --- | --- | --- |
+| DnaA | P03004, reviewed, entry 211 / sequence 2 | K12, NCBITaxon:83333; species NCBITaxon:562 | Named-gene reference, not CM735 or a tested allele |
+| Sigma32 / RpoH | P0AGB3, reviewed, entry 151 / sequence 1 | K12, NCBITaxon:83333; species NCBITaxon:562 | Named component of the primary comparison, not WAM106 identity |
+| Sigma70 / RpoD | P00579, reviewed, entry 227 / sequence 2 | K12, NCBITaxon:83333; species NCBITaxon:562 | Comparator, excluded from determinant-reference accessions |
+| HP1184 | O25796, unreviewed, entry 121 / sequence 1 | 26695, NCBITaxon:85962; species NCBITaxon:210 | Exact native locus HP_1184; not strain 1061 or a clinical-isolate allele |
+
+The [DnaA primary text](https://onlinelibrary.wiley.com/doi/10.1111/j.1365-2958.2008.06585.x)
+concerns context-dependent replication initiation and partial transcriptional
+protection. Those endpoints do not establish a resistant-isolate classification
+or effects across all rifamycins. The [sigma-factor paper](https://febs.onlinelibrary.wiley.com/doi/10.1016/S0014-5793(98)01449-5)
+compares sigma32 and sigma70, with inhibition of both under stronger exposure.
+The broad determinant label is not a single resistant allele.
+
+For HP1184, the [2005 paper](https://journals.asm.org/doi/10.1128/aac.49.4.1477-1482.2005)
+separates reference-genome numbering from experiments in strain 1061, reports
+negative antibiotic susceptibility comparisons, and does not attribute the
+HP0605/HP0971 double-knockout result to HP1184. The [2016 study](https://brieflands.com/journals/jjm/articles/56634)
+distinguishes the HP1184/ethidium-bromide association from broader HP1181
+antibiotic-efflux associations. Its susceptible 26695 control also carries
+both genes. Neither locus presence nor the native UniProt name MepA upgrades
+these observations to antibiotic-specific causality.
+
+The assessment preserves the inspected text locations and limitations. Primary
+review used the publisher web reader; no native primary-body snapshot was
+captured, so offline verification covers metadata, memberships and the saved
+assessment, not a replay of the publications. Figure pixels, supplements and
+whole papers were not reviewed. No sequence, variant, construct, protocol or
+numeric AST data are exported in the dossier.
+
+**91 focused tests passed**. The verification receipt records offline
+write-disabled replay and byte preservation of all **6,353 biological,
+source and site files**.
+Four native taxonomy responses were reused, with explicit species ancestry
+and reference-strain ranks. No new taxonomy or NCBI request was made.
+
+Artifacts: `research/2026-10-15-dnaa-sigma-hp1184*.json`,
+`scripts/audit_dnaa_sigma_hp1184.py`, and `tests/test_dnaa_sigma_hp1184.py`.
+These are three new determinant-reference contexts plus one comparator, not
+four new resistance claims. The broad index was not rewritten. No biological
+curation, GitHub mutation or source adoption occurred; full QC was not rerun.
+NCBI / #1040 and reuse-terms work remain deferred. The full investigation remains open.
+
+## Successor Corpus Reference Reconciliation (2026-10-15)
+
+Integrated the five subsequent dossiers into a new immutable successor of the
+earlier broad index. All **2,939 records** were read through the collection-aware
+loader and rebound to the same current hashes, identities and source claims.
+The five follow-ups cover **18 terms, 74 claims and 36 records**. This is offline
+integration of existing evidence, not new primary research or biological curation.
+
+| Reference accounting | Predecessor | Successor |
+| --- | ---: | ---: |
+| Terms with selected reference context | 1,398 | 1,402 |
+| Terms without selected references | 604 | 600 |
+| Distinct selected UniProt references | 1,920 | 1,924 |
+| Term-to-reference links | 3,064 | 3,068 |
+| Records with selected reference context | 242 | 242 |
+
+The four additions are SalD / `UniProtKB:A0ABQ0Y1N0`, DnaA /
+`UniProtKB:P03004`, sigma-32 / `UniProtKB:P0AGB3`, and HP1184 /
+`UniProtKB:O25796`. They supply reference identity for **16 claim memberships**,
+not experimental alleles or drug-specific resistance validation. The sigma-70
+`UniProtKB:P00579` comparator is retained separately and excluded from determinant
+reference counts. SalD retains its exact source-reported RefSeq crosswalk and
+species rank; the three other references retain their native strain ranks and
+independently verified species ancestry. HP1184 remains an unreviewed entry.
+
+All earlier evidence pointers, accession versions, memberships and the four
+source-qualified claims' historical hashes are preserved. New primary-identity
+qualifications, negative results, comparator distinctions and access holds remain
+reachable in the pinned dossiers, including the three beta-lactamases, APH/Mph,
+and PJM/AMZ. Neither empty searches nor comparator accessions become selected
+determinant references. No new experimental protein, allele, genome or strain
+identifier is assigned.
+
+The remaining reference worklist contains **87 RNA terms, 14 whole-cluster
+terms, 105 efflux complex/subunit contexts and 394 other terms**. It is not a
+clinical-risk ranking. The **217 PHI-base claims, 133 curator claims, 467 score
+rules and 2,666 records without CARD assertions** remain accounted for, not
+newly reviewed or signed off. Every whole-record primary review remains open.
+
+Artifacts: `research/2026-10-15-card-reference-successor{,-plan,-verification}.json`,
+`research/2026-10-15-card-reference-successor.tsv`,
+`scripts/audit_card_reference_successor.py`, and
+`tests/test_card_reference_successor.py`. Earlier checkpoints remain immutable.
+**181 focused tests passed**, including adversarial component-omission,
+experimental-scope, identity-conflict, historical-hash and pointer-resolution
+checks. The verification receipt records network-disabled, write-disabled
+JSON/TSV replay and preservation of all **6,353 biological, source and site files**.
+No network requests, biological writes, GitHub mutations or source adoption
+occurred. Full authoritative QC was not rerun for this research-only integration.
+NCBI / #1040 and reuse-terms work remain deferred. The full investigation remains open.
+
+## Rifampin-Inactivation Reference Context (2026-10-15)
+
+Investigated **rgt1438, rphB and the Arr family term**, covering **12 CARD
+claims in four complete rifamycin records**. All 2,939 record hashes match the
+successor index. Earlier searches, including ignored caches, were checked before
+the four new native metadata requests; all four completed with HTTP 200 and no
+retries or redirects. UniProt responses use release **2026_03**.
+
+The [Rgt1438 paper](https://journals.asm.org/doi/10.1128/aac.01166-12)
+reports nucleotide deposit **JX028276**. Its exact UniProt cross-reference
+query was empty. Native taxonomy instead resolves the exact source-name alias
+`Streptomyces sp. WAC1438` to **NCBITaxon:2203204**, currently named
+`Streptomyces sp. WAC 01438`, at **species rank**. The paper's 16S-related
+S. speibonae is not substituted for WAC1438. Primary biochemical and
+organismal findings remain distinct; the examined substrate tables do not
+include rifapentine.
+
+The [Arr study](https://www.pnas.org/doi/10.1073/pnas.0711939105) deposits
+**PDB 2HW2** as Arr-ms. Native RCSB metadata maps its sole protein entity to
+**UniProtKB:A0QRS5**; the cached UniProt entry independently cites that paper
+and structure and names locus **MSMEG_1221**. It is unreviewed, entry version
+118, sequence version 1, with reference strain **NCBITaxon:246196** under
+species **NCBITaxon:1772**. PDB reports source species but no source strain.
+This is one family-member reference, not an identity for Arr-2, Arr-sc or every
+Arr allele. The source-reported expression host remains separate.
+
+The cached [LC231 study](https://www.nature.com/articles/ncomms13803)
+keeps rphB's heterologous-host measurement scope explicit. Its WGS accession
+**JFOM00000000** and determinant range **KX531043-KX531056** do not assign an
+individual rphB accession. The gene query scoped to **NCBITaxon:1120679** was
+empty; query suggestions that change identifiers were not selected. That native
+taxonomy node has **species rank**, despite its strain-bearing name. Neither
+empty protein query is evidence of biological absence.
+
+The older Arr paper, PMID:9869590, remains primary-unreviewed after web-reader
+technical errors; no native HTTP denial status was returned. Rgt1438 and the
+2008 Arr paper were reviewed through selected publisher text and table headings,
+not native body caches. Only selected LC231 XML elements are replayed. Figures,
+supplements and whole papers were not newly reviewed. No sequences, variants,
+constructs, protocols or numeric AST data are exported in this dossier.
+
+**144 focused tests passed**. Offline, write-disabled replay reproduces the
+saved dossier and selected cached LC231 evidence. The verification receipt
+records byte preservation of all **6,353 biological, source and site files**.
+
+Artifacts: `research/2026-10-15-rifampin-inactivation-context*.json`,
+`scripts/audit_rifampin_inactivation_context.py`, and
+`tests/test_rifampin_inactivation_context.py`. The broad index remains immutable
+at **1,402/2,002 terms with reference context and 600 unresolved**; the new Arr
+family-member reference is retained in this supplement, not silently added to
+that checkpoint. No biological curation, GitHub mutation or source adoption
+occurred. Full authoritative QC was not rerun. NCBI / #1040 and reuse-terms work
+remain deferred, and the full investigation remains open.
+
+## Recent Beta-Lactamase Identifier Gaps (2026-10-15)
+
+The [bounded dossier](2026-10-15-bla-recent-identifiers.json) revisits WUS-1,
+SSA, FRI-11 and VIM-92 across **14 CARD claims in 9 complete records**. It
+checks all 2,939 record hashes against the successor index. The
+[primary assessment](2026-10-15-bla-recent-identifiers-assessment.json) preserves
+review locations and access limitations; selected web text is not a replayed
+native paper body or a whole-paper review.
+
+- **WUS-1:** the primary availability statement supplies `UPP01678.1` and
+  two nucleotide deposits, but does not individually map chromosome and
+  plasmid accessions. A literal UniProt metadata query is empty, not an
+  exhaustive CDS crosswalk. UniProt Taxonomy resolves *Myroides albus* to
+  species `NCBITaxon:2562892`, not isolate P34. Native susceptibility,
+  heterologous effects and biochemical activity remain separate evidence.
+  [Primary paper](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2022.1059997/full).
+- **SSA:** accessible publisher previews establish a functional-metagenomics
+  study, not an exact cultured source organism or allele crosswalk. Primary
+  results and source identity remain on hold; no host species is guessed and
+  no CARD detection-model content is adopted.
+  [Publisher preview](https://www.sciencedirect.com/science/article/abs/pii/S0048969723001201).
+- **FRI-11:** the CARD-cited clinical paper exposes an abstract and deposit
+  range for strain 155105. The earlier environmental paper explicitly names
+  `WP_223174987.1`, but is a different study and subject. Its scoped negative
+  heterologous result cannot be generalized or erased. The UniProt RefSeq
+  cross-reference query is empty; the clinical deposit range is not expanded
+  into guessed gene or replicon assignments.
+  [Clinical paper](https://link.springer.com/article/10.1007/s10096-023-04565-1),
+  [environmental paper](https://academic.oup.com/jac/article/77/5/1237/6524127).
+- **VIM-92:** `PQ563311` is an explicitly reported gene nucleotide accession,
+  not a protein or assembly. Its UniProt EMBL cross-reference query is empty.
+  The existing *Pseudomonas aeruginosa* species node `NCBITaxon:287` is reused
+  without assigning a strain taxon. Comparator deposits and VIM-24 remain
+  separate from the focal allele and subjects.
+  [Primary paper](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2025.1543509/full).
+
+Four new native requests were canary-gated, metadata-only, complete and pinned
+to UniProt release `2026_03`, without retries or redirects. Altered-query
+suggestions are retained but not selected. No new protein reference or
+experimental identifier is assigned, and no biological records are changed.
+The broad index remains immutable; its 600 unresolved terms are not reduced
+by empty searches. NCBI access, #1040 and reuse-terms review remain deferred.
+See the [verification receipt](2026-10-15-bla-recent-identifiers-verification.json)
+for offline replay, focused tests and byte-preservation checks. Full authoritative
+QC was not rerun for this research-only supplement.
+
+## MSH2 and Hmg1 Reference Context (2026-10-15)
+
+The [source-specific dossier](2026-10-15-msh-hmg-reference.json) binds
+**9 CARD claims across 8 complete records**, checking all 2,939 record hashes.
+One new UniProt query and four reused taxonomy nodes establish reference context:
+
+- **MSH:** `UniProtKB:Q6FQA9` is an unreviewed MSH2 entry, version 119,
+  sequence version 1, with the paper's exact locus `CAGL0I07733g`.
+  Its reference strain is `NCBITaxon:284593`, under species `NCBITaxon:5478`.
+  The entry does not carry the focal paper's citation. CBS138 is a reference,
+  not a stand-in for clinical isolates or experimental derivatives. Baseline
+  susceptibility and resistance-emergence frequency are distinct endpoints;
+  neither a mutator association nor MSH2 annotation establishes a direct drug
+  target or a resistant isolate.
+  [Primary study](https://www.nature.com/articles/ncomms11128).
+  A separate cohort's negative resistance association remains explicit.
+  [Later primary study](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2016.02038/full).
+- **Hmg1:** `UniProtKB:Q4WHZ1` is reviewed, entry version 126 and sequence
+  version 1, with native ORF name `AFUA_2G03700` and the matching primary
+  citation. Its Af293 reference strain `NCBITaxon:330879` belongs to
+  *Aspergillus fumigatus*, `NCBITaxon:746128`; this does not ground every
+  *Aspergillus* species or identify the experimental background. The same-paper
+  erg10B entry `B0YA65` is excluded. Hmg1 is already counted elsewhere in the
+  corpus index, so this adds a term link, not another distinct protein.
+  [Primary study](https://journals.asm.org/doi/full/10.1128/mbio.00437-19).
+
+The [assessment](2026-10-15-msh-hmg-reference-assessment.json) retains selected
+text-review limits; no figure, supplement, allele, protocol or quantitative AST
+data are exported. The [verification](2026-10-15-msh-hmg-reference-verification.json)
+records 111 passing focused tests and offline, write-disabled replay. All 6,353
+biological/source/site files remain unchanged. Full QC was not rerun. No NCBI
+requests, source adoption, GitHub changes or experimental identifier assignments
+were made; #1040 remains deferred.
+
+## Reconciled Corpus Reference Index (2026-10-15)
+
+The immutable `2026-10-15-card-reference-reconciled` JSON/TSV index integrates
+the verified rifampin-inactivation, MSH2/Hmg1 and recent beta-lactamase dossiers.
+It reads all 2,939 complete collection-aware records and preserves the 4,538
+CARD claim bindings, historical hashes, and existing evidence pointers.
+
+Reference context now covers **1,405 of 2,002 CARD terms**, with **597 unresolved**,
+**1,926 distinct reference proteins**, and **3,071 term-reference links**.
+The three added term links cover 13 claim memberships. Hmg1's existing Q4WHZ1
+reference is reused, not counted as a new protein; same-citation erg10B remains
+an excluded comparator. Empty beta-lactamase searches remain scoped gaps.
+
+These are reference mappings, not experimental alleles, resistant-isolate joins,
+or whole-record primary signoffs. All four source-qualified claim histories are
+preserved. PHI, curator, and score-rule claims are not reassessed by this index;
+records without CARD assertions are not declared reviewed. Reconciliation makes
+no network requests or biological-record changes. NCBI and #1040 remain deferred.
+
+## Salmonella Evidence-Scope Follow-up (2026-10-16)
+
+The [successor dossier](2026-10-16-salmonella-evidence-scope.json) binds the two
+broad-serovar gyrB/parE terms to **26 claims across 13 complete records**.
+All **2,939 record files** match the reconciled-index snapshot. The earlier
+Salmonella dossier remains unchanged; this follow-up adds selected Table 1 and
+Table 3 text review, not visual table, figure, supplement or whole-paper signoff.
+The scoped findings and exact source locations are retained in the
+[primary assessment](2026-10-16-salmonella-evidence-scope-assessment.json).
+
+The existing UniProt `lit_pubmed:19104017` query was replayed from its pinned
+2026_03 cache: complete for that query, with no entries. That is not evidence
+of protein absence. Prior genus-level taxonomy and ambiguous historical strain
+names remain context only. No reference protein, experimental allele, taxon or
+genome was assigned; the corpus-wide reference counts remain **1,405 terms with
+reference context and 597 unresolved**.
+
+The [proposed source-owned review](2026-10-16-salmonella-evidence-scope-proposed-review.json)
+passes the production review loader and an in-memory note-only projection for
+**13 parE claims**. It is **not active curation**: generated records, their
+histories, active reviews and the site are unchanged. Applying it still requires
+the curation canary, validated writes, reproduction, rendering and authoritative
+QC. The replay is offline; no new NCBI requests were made and #1040 stays deferred.
+
+## Salmonella Qualification Applied (2026-10-16)
+
+This section supersedes the pending curation status in the preceding historical
+draft. The verified source-owned qualification is now active for **13 parE
+claims**. The four pre-existing qualified notes also receive the new review-file
+provenance hash. The [exact transition](2026-10-16-salmonella-qualification-transition.json)
+records **17 changed records**, each with one reseeding history event; every
+non-note claim field is preserved and the other **2,922 records are byte-identical**.
+The ciprofloxacin canary preceded the bulk write. Generated pages and six
+collection-aware record downloads were regenerated from the maintained owners.
+
+The [current corpus index](2026-10-16-card-qualified-current.json) and
+[record table](2026-10-16-card-qualified-current.tsv) retain all **2,939 records**
+and **4,538 CARD claim bindings**, including original historical claim hashes.
+Reference context remains **1,405 terms with 597 unresolved**, **1,926 proteins**
+and **3,071 term-reference links**. This batch adds no reference identities,
+experimental assignments or whole-record primary signoffs. The earlier draft
+and earlier evidence artifacts remain unchanged and replay against exact
+historical fixtures, not relaxed hashes.
+
+The [verification receipt](2026-10-16-salmonella-qualification-verification.json)
+records the complete authoritative local QC result: **9,598 passed, 7 skipped**,
+with strict schema validation, corpus reproduction, chemical-map, rendered-site,
+provenance and source-queue gates passing. The cache-free regression passed
+**325 tests**, with **110 optional-cache skips**. The initial fixed-three-review
+test failure was filed as **#1154**, corrected while retaining prior assertions,
+and passed in the subsequent targeted, cache-free and full runs. Separate
+preservation checks verified all 17 rendered notes, unchanged embedding text,
+and six downloads equal to the complete collection-aware records.
+
+The qualifications preserve the scoped negative result and unresolved indirect
+role; they do not suppress CARD assertions or infer universal inactivity.
+Experimental allele, protein, taxon and genome assignments remain unset.
+No new NCBI request was made, #1040 remains deferred, and the full corpus-wide
+investigation remains open.
+
+## QnrC Deposit and Family Context (2026-10-16)
+
+The [Qnr identity dossier](2026-10-16-qnr-identity-context.json) binds the generic
+Qnr term and its QnrC member to **eight source claims across seven complete
+records**, while checking all **2,939 current record hashes**. One metadata-only
+UniProt query for the paper-reported deposit returned four proteins. Gene,
+protein-identifier, citation and source-isolate agreement distinguish
+**UniProtKB:C0J7J6** from the other three deposit entries. The verified crosswalk
+retains **EU917444**, **ACK75961.1**, and the existing **NCBITaxon:584** species
+context without inventing a strain TaxID, genome, or experimental allele.
+
+Selected publisher text identifies the native **Proteus mirabilis 06-489**
+isolate as quinolone-susceptible; its gene carriage must not become a resistant
+taxon claim. Laboratory-host results remain separate. The pinned ontology
+confirms QnrC's direct family membership, but neither that edge nor a shared
+citation makes the parent family a single protein. The reference is retained as
+a named-member crosswalk, not a new whole-corpus reference selection. Current
+index counts therefore remain **1,405 terms with reference context and 597
+unresolved**. No generated biological record was changed.
+
+The [primary assessment](2026-10-16-qnr-identity-context-assessment.json) limits
+the inspection to selected text, not tables, figures, supplements or a
+whole-paper signoff. Another parent citation returned a web-tool internal error
+without an HTTP status; this is not classified as permission denial. The third
+parent citation was not requested in this follow-up. Their primary review
+remains open. The [native metadata projection](2026-10-16-qnr-identity-context-native.json)
+supports cache-independent replay while retaining checksums for optional native
+replay. NCBI was not contacted, and #1040 remains deferred.
+
+## Unresolved Qnr Members (2026-10-16)
+
+The follow-up [dossier](2026-10-16-qnr-unresolved.json) binds all seven remaining
+unselected named Qnr members to their seven CARD claims in the complete,
+collection-aware ciprofloxacin record. All 2,939 current record hashes agree
+with the prior index. This is a scoped self-review, not a whole-record signoff.
+
+- QnrVC2's cited primary paper distinguishes its sequence-based identification
+  from the measured phenotype reported for QnrVC1. Do not transfer that phenotype
+  between members. The source organism label has species-name context
+  `NCBITaxon:666`; no experimental isolate, protein or genome is assigned.
+- The qnrE1 paper identifies the native isolate separately from laboratory hosts.
+  Its organism label has species-name context `NCBITaxon:573`, not a strain-level
+  identity or a species-wide resistance conclusion.
+- Two exact deposition lookups in UniProt release `2026_03` returned complete
+  zero-result responses. Spelling suggestions were preserved but not followed.
+  Deposited regions are not assemblies, and empty queries are not biological
+  absence. Existing native UniProt taxonomy receipts were reused without requests.
+- QnrB5 remains abstract-only; QnrB65's earlier name candidate remains unselected
+  after another web-tool internal error without HTTP status. QnrVC5 and QnrVC6
+  share a correspondence citation whose primary body remains unreviewed. QnrS12's
+  citation concerns nomenclature auditing; its exact row remains unreviewed and
+  is not automatically an AST result or a finding that this allele is erroneous.
+
+The [assessments](2026-10-16-qnr-unresolved-assessments.json) retain source URLs,
+locations, access limits and subject distinctions. Publisher bodies are not
+cached; the offline audit reproduces the metadata and record bindings, not the
+primary-paper observations. No records or reference selections changed: the
+current index remains at 1,405 selected-reference terms and 597 unresolved terms.
+NCBI access, #1040 and reuse-terms review remain deferred; the full investigation
+remains open.
+
 ## Remaining work
 
 1. Review primary results for every existing PHI-base association, including
@@ -10950,9 +16072,11 @@ review remain open, as does the corpus-wide goal.
    The Ma reference-ID correction does not resolve the access-limited main-text
    assessment or the source-row/experimental-subject crosswalk.
 2. Finish curator-claim review beyond the taxon and reference assignments already
-   documented, including unresolved exact alleles. Review the 978 CARD
-   determinants with reference candidates and investigate the 1,024 without
-   explicit links. The direct-reference lineage audit now scopes all 979 proteins,
+   documented, including unresolved exact alleles. Review all 2,002 CARD
+   determinants: the current broad index has reference context for 1,405, with
+   597 lacking selected references. The separate explicit-member audit covers 63
+   parent terms; it does not assign a single accession to each complex or cluster.
+   The earlier direct-reference lineage audit scoped 979 proteins,
    and its successor supplies standalone evidence for all 288 species nodes;
    label warnings and reference ancestry still do not resolve experimental identity.
    The ontology-scope audit identifies 88 rRNA-ancestor terms
