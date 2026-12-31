@@ -79,7 +79,7 @@ Both inventories converge on the sole adopted original PMID, whose abstract, acc
 
 ### F1: The indole SMILES omits its required nitrogen hydrogen
 
-major / open / confirmed; issue key: lugdunin-invalid-indole-n-smiles.
+blocker / open / confirmed; issue key: lugdunin-invalid-indole-n-smiles.
 
 chemical_structure.smiles contains Cc2cnc3ccccc23 and fails RDKit kekulization. The retained InChI, current official molfile, PubChem and original structures instead contain indole NH. A scratch-only n→[nH] repair reproduces the exact retained key and formula without changing stereochemistry. Current ChEBI repeats the invalid string, so correction must occur through source handling rather than blindly refreshing it.
 
@@ -987,7 +987,7 @@ findings:
 - finding_id: F1
   issue_key: lugdunin-invalid-indole-n-smiles
   category: identity
-  severity: major
+  severity: blocker
   status: open
   certainty: confirmed
   title: The indole SMILES omits its required nitrogen hydrogen
