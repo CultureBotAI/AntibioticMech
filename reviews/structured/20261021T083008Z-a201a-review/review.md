@@ -367,7 +367,7 @@ checks:
   summary: Exit 0; inspected covered organism/dataset keys.
   target_ids:
   - antibioticmech:aro-e83eaf8a8a
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 datasets
   exit_code: 0
   expected_exit_code: 0
@@ -380,7 +380,7 @@ checks:
   summary: Exit 0; one gene key and no iModulon hit. No module summary was warranted.
   target_ids:
   - antibioticmech:aro-e83eaf8a8a
-  command: env PYTHONDONTWRITEBYTECODE=1 /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
+  command: env PYTHONDONTWRITEBYTECODE=1 $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/.venv/bin/kg-microbe-sources
     imodulondb --timeout 15 search --organism b_subtilis --dataset modulome --query
     vmlR
   exit_code: 0
