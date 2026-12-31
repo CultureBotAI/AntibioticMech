@@ -373,7 +373,7 @@ checks:
   evidence_ids:
   - adapter
   command: env UV_NO_SYNC=1 UV_CACHE_DIR=/private/tmp/am-review-uv-cache PYTHONDONTWRITEBYTECODE=1
-    uv run --project /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
+    uv run --project $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
     kg-microbe-sources imodulondb --timeout 15 search --organism s_pneumoniae --dataset
     precise718 --query pbp
   exit_code: 0
@@ -388,7 +388,7 @@ checks:
   evidence_ids:
   - adapter
   command: env UV_NO_SYNC=1 UV_CACHE_DIR=/private/tmp/am-review-uv-cache PYTHONDONTWRITEBYTECODE=1
-    uv run --project /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
+    uv run --project $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
     kg-microbe-sources imodulondb --timeout 15 search --organism m_tuberculosis --dataset
     modulome --query blaC
   exit_code: 0
@@ -403,7 +403,7 @@ checks:
   evidence_ids:
   - adapter
   command: env UV_NO_SYNC=1 UV_CACHE_DIR=/private/tmp/am-review-uv-cache PYTHONDONTWRITEBYTECODE=1
-    uv run --project /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
+    uv run --project $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
     kg-microbe-sources imodulondb --timeout 15 search --organism s_pyogenes --dataset
     modulome --query pbp2x
   exit_code: 0

@@ -425,7 +425,7 @@ checks:
   evidence_ids:
   - adapter
   command: env UV_NO_SYNC=1 UV_CACHE_DIR=/private/tmp/am-review-uv-cache PYTHONDONTWRITEBYTECODE=1
-    uv run --project /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
+    uv run --project $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
     kg-microbe-sources imodulondb --timeout 15 search --organism e_coli --dataset
     precise_mg1655 --query acrB
   exit_code: 0
@@ -441,7 +441,7 @@ checks:
   evidence_ids:
   - adapter
   command: env UV_NO_SYNC=1 UV_CACHE_DIR=/private/tmp/am-review-uv-cache PYTHONDONTWRITEBYTECODE=1
-    uv run --project /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
+    uv run --project $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
     kg-microbe-sources imodulondb --timeout 15 search --organism p_aeruginosa --dataset
     precise364 --query mexB
   exit_code: 0
@@ -457,7 +457,7 @@ checks:
   evidence_ids:
   - adapter
   command: env UV_NO_SYNC=1 UV_CACHE_DIR=/private/tmp/am-review-uv-cache PYTHONDONTWRITEBYTECODE=1
-    uv run --project /Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
+    uv run --project $HOME/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw
     kg-microbe-sources imodulondb --timeout 15 search --organism s_aureus --dataset
     staph_precise108 --query mdeA
   exit_code: 0
