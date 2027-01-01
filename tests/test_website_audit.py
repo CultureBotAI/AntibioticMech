@@ -251,3 +251,16 @@ def test_family_footer_is_shared_and_preserves_the_license(tmp_path, monkeypatch
             assert footer.count(f'href="https://culturebotai.github.io/{name}/"') == 1
         navigation.append(footer.split('<p class="fam">', 1)[1])
     assert navigation[0] == navigation[1]
+
+
+def test_all_class_descriptions_reach_browse_and_class_pages(tmp_path, monkeypatch):
+    folders = _render_sample_site(tmp_path, monkeypatch)
+    assert "antiviral" in folders
+    browse = (tmp_path / "browse.html").read_text()
+    for folder in folders:
+        description = site.CLASS_BLURB.get(folder, "").strip()
+        assert description, folder
+        row = browse.split(f'href="class/{folder}.html"', 1)[1].split("</tr>", 1)[0]
+        assert description in row
+        page = (tmp_path / "class" / f"{folder}.html").read_text()
+        assert description in page.split('class="lede">', 1)[1].split("</p>", 1)[0]

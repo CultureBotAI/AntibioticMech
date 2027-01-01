@@ -99,6 +99,7 @@ CLASS_LABEL = {
     "antimycobacterial": "Antimycobacterial",
     "antifungal": "Antifungal",
     "antiprotozoal": "Antiprotozoal",
+    "antiviral": "Antiviral",
     "biocide": "Biocide",
     "unspecified": "Unspecified",
 }
@@ -107,6 +108,7 @@ CLASS_BLURB = {
     "antimycobacterial": "Antitubercular, antimycobacterial and leprostatic agents.",
     "antifungal": "Antifungal agents, drugs and agrochemical fungicides.",
     "antiprotozoal": "Antimalarial, antileishmanial, trypanocidal, coccidiostat and antitrichomonal agents.",
+    "antiviral": "Active against viruses, including inhibitors of viral enzymes.",
     "biocide": "Disinfectants and antimicrobial food or cosmetic preservatives.",
     "unspecified": "Asserted as an antimicrobial agent without a named microbial target group, "
                    "or in scope by curation but fitting no other class.",
