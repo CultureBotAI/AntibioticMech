@@ -743,13 +743,14 @@ def test_antiseptic_fallback_explains_the_role_priorities(repo_root):
         assert f"{row['class']} (priority {row['priority']})" in note
 
 
-def test_reseed_guide_limits_the_shared_retrieval_date_to_chebi_and_aro(repo_root):
+def test_reseed_guide_explains_per_download_dates_for_chebi_and_aro(repo_root):
     guide = (repo_root / "docs/CURATION.md").read_text(encoding="utf-8")
     section = guide.split("## Reading a reseed event\n", 1)[1].split("\n## ", 1)[0]
     paragraph = " ".join(section.strip().split("\n\n", 1)[0].split())
     assert "MIBiG" not in paragraph and "FDA" not in paragraph
     assert "all manifested downloads" not in paragraph.replace("*", "")
-    for term in ("ChEBI files", "ARO", "`aro.obo`", "`retrieved_on`", "UTC", "latest modification time"):
+    for term in ("ChEBI files", "ARO", "`aro.obo`", "`retrieved_on`", "UTC", "oldest date",
+                 "legacy manifests"):
         assert term in paragraph
 
 

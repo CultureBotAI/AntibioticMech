@@ -574,45 +574,28 @@ def _row_count(path: Path) -> int:
 
 def build_manifest(conf: dict, inventories: dict[str, Path]) -> dict:
     downloads: dict[str, dict] = {}
-    for name in conf["chebi"]["files"]:
-        p = DOWNLOAD_DIR / name
-        if p.exists():
+    urls = {name: conf["chebi"]["flat_files_base"] + name for name in conf["chebi"]["files"]}
+    urls["aro.obo"] = conf["aro"]["url"]
+    for name, url in urls.items():
+        path = DOWNLOAD_DIR / name
+        if path.exists():
+            # Cached downloads keep their own retrieval time, in UTC on every host.
+            stat = path.stat()
             downloads[name] = {
-                "url": conf["chebi"]["flat_files_base"] + name,
-                "bytes": p.stat().st_size,
-                "sha256": sha256_of(p),
+                "url": url,
+                "bytes": stat.st_size,
+                "sha256": sha256_of(path),
+                "retrieved_on": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).date().isoformat(),
             }
-    aro = DOWNLOAD_DIR / "aro.obo"
-    if aro.exists():
-        downloads["aro.obo"] = {
-            "url": conf["aro"]["url"],
-            "bytes": aro.stat().st_size,
-            "sha256": sha256_of(aro),
-        }
-    # When the upstream files were actually FETCHED, not when this script last
-    # ran. `download()` reuses a cached file without re-fetching, so stamping
-    # today unconditionally claimed a retrieval that never happened — and
-    # because `source_version` is a seeded field, that flipped on all 2923
-    # records and gave every one a RESEEDED_FROM_SOURCES event for an update
-    # that did not occur. The files' own mtimes are the honest answer and, unlike
-    # carrying the previous manifest forward, they correct a date already wrong.
-    # Resolved in UTC, not the local zone. These mtimes are 17:05-17:21 PDT,
-    # which is 00:05-00:21 the NEXT day in UTC: `date.fromtimestamp` would give
-    # a collaborator or CI runner in UTC a different `retrieved_on` from the
-    # same bytes, flip `source_version` on every record and append a re-seed
-    # event for an update that did not happen. That is #69's failure mode
-    # arriving through the timezone door. The repo already stamps every
-    # curation timestamp in UTC (curate.curation_event.now_iso).
-    fetched = [(DOWNLOAD_DIR / name).stat().st_mtime
-               for name in downloads if (DOWNLOAD_DIR / name).exists()]
-    if not fetched:
+    if not downloads:
         # Falling back to today() would assert a retrieval that never happened,
         # which is exactly #69. Unreachable on the normal path (download() runs
         # first), so if it ever fires something is wrong enough to stop for.
         raise SystemExit(
             "No manifested download is present in downloads/; cannot date the "
             "retrieval. Run `just download` before building the manifest.")
-    retrieved_on = datetime.fromtimestamp(max(fetched), tz=timezone.utc).date().isoformat()
+    # A single date for legacy readers must not overstate the oldest input.
+    retrieved_on = min(entry["retrieved_on"] for entry in downloads.values())
 
     return {
         "retrieved_on": retrieved_on,

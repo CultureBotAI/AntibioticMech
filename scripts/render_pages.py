@@ -56,7 +56,13 @@ CHEMICAL_MAP_ARTIFACT = REPO_ROOT / "data" / "embeddings" / "chemical-structure-
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from activity_pages import render_activity_pages  # noqa: E402
 from mechanism_graph import graph_svg  # noqa: E402
-from seed_from_sources import CLASS_DIRS, class_parents, rollup_by_class  # noqa: E402
+from seed_from_sources import (  # noqa: E402
+    CLASS_DIRS,
+    CONF_PATH,
+    class_parents,
+    download_date,
+    rollup_by_class,
+)
 
 from antibioticmech.activity_collections import load_record  # noqa: E402
 from antibioticmech.record_content.facets import Facets, verify  # noqa: E402
@@ -230,7 +236,10 @@ def extracted_at() -> str:
     if MANIFEST_PATH.exists():
         manifest = yaml.safe_load(MANIFEST_PATH.read_text(encoding="utf-8"))
         if isinstance(manifest, dict) and manifest.get("retrieved_on"):
-            return str(manifest["retrieved_on"])[:10]
+            conf = yaml.safe_load(CONF_PATH.read_text(encoding="utf-8"))
+            dates = [download_date(manifest, name) for name in [*conf["chebi"]["files"], "aro.obo"]]
+            first, last = min(dates), max(dates)
+            return first if first == last else f"{first} to {last}"
     return "an unrecorded date"
 
 

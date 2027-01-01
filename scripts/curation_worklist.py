@@ -57,7 +57,7 @@ CORPUS_DIR = REPO_ROOT / "data" / "antibiotics"
 def no_structure_queue() -> list[dict]:
     conf = yaml.safe_load(CONF_PATH.read_text(encoding="utf-8"))
     manifest = yaml.safe_load((RAW_DIR / "MANIFEST.yaml").read_text(encoding="utf-8"))
-    concepts, chebi_rows = build_concepts(conf)
+    concepts, chebi_rows = build_concepts(conf, manifest)
     _, skipped = merge(concepts, chebi_rows, conf, load_decisions(),
                        manifest.get("retrieved_on", ""))
     rows = []
@@ -141,7 +141,7 @@ def seeded_mechanism_view() -> dict[str, dict]:
     """
     conf = yaml.safe_load(CONF_PATH.read_text(encoding="utf-8"))
     manifest = yaml.safe_load((RAW_DIR / "MANIFEST.yaml").read_text(encoding="utf-8"))
-    concepts, chebi_rows = build_concepts(conf)
+    concepts, chebi_rows = build_concepts(conf, manifest)
     derived, _ = merge(concepts, chebi_rows, conf, load_decisions(),
                        manifest.get("retrieved_on", ""))
     return {ident: {"mode_of_action": rec.get("mode_of_action"),

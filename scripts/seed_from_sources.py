@@ -781,7 +781,18 @@ def classify(roles: list[str], conf: dict, from_aro: bool,
     return "ANTIMICROBIAL_UNSPECIFIED"
 
 
-def build_concepts(conf: dict) -> tuple[list[Concept], dict[str, dict]]:
+def download_date(manifest: dict, name: str) -> str:
+    """Legacy manifests dated the entire ChEBI/ARO inventory together."""
+    entry = manifest.get("downloads", {}).get(name, {})
+    return str(entry.get("retrieved_on") or manifest.get("retrieved_on", ""))
+
+
+def build_concepts(conf: dict, manifest: dict | None = None) -> tuple[list[Concept], dict[str, dict]]:
+    if manifest is None:
+        manifest = yaml.safe_load((RAW_DIR / "MANIFEST.yaml").read_text(encoding="utf-8"))
+    # ChEBI joins several files. Its single version can only claim the oldest input.
+    chebi_date = min(download_date(manifest, name) for name in conf["chebi"]["files"])
+    aro_date = download_date(manifest, "aro.obo")
     chebi_rows = {r["chebi_id"]: r for r in load_tsv(RAW_DIR / "chebi_antimicrobials.tsv")}
     aro_rows = load_tsv(RAW_DIR / "aro_antibiotics.tsv")
     pubchem_path = RAW_DIR / "pubchem_structures.tsv"
@@ -793,6 +804,7 @@ def build_concepts(conf: dict) -> tuple[list[Concept], dict[str, dict]]:
         if row["in_role_scope"] != "true":
             continue  # pulled in only to lend its structure to an ARO concept
         concept = Concept("CHEBI", chebi_id, row["name"])
+        concept.source_version = chebi_date
         concept.definition = row["definition"]
         concept.roles = split_pipe(row["role_ids"])
         concept.parents = split_pipe(row["parent_ids"])
@@ -808,6 +820,7 @@ def build_concepts(conf: dict) -> tuple[list[Concept], dict[str, dict]]:
     refused: list[tuple[str, str]] = []
     for row in aro_rows:
         concept = Concept("ARO", row["aro_id"], row["name"])
+        concept.source_version = aro_date
         concept.definition = row["definition"]
         concept.definition_refs = split_pipe(row["definition_refs"])
         concept.xrefs = [x for x in (normalize_xref(v) for v in split_pipe(row["xrefs"])) if x]
@@ -995,13 +1008,14 @@ def structural_observations(group: list, source_version: str,
             if structure_id in seen:
                 continue
             seen.add(structure_id)
+            version = concept.source_version if concept.source in SEEDER_STRUCTURE_SOURCES else ""
             out.append({
                 "structure_id": structure_id,
                 "relevance": "UNREVIEWED",
                 "evidence_status": "PRIMARY_EVIDENCE_NEEDED",
                 "source": concept.source,
-                "source_version": source_version,
-                **({"retrieved_on": retrieved_on} if retrieved_on else {}),
+                "source_version": version or source_version,
+                **({"retrieved_on": version or retrieved_on} if version or retrieved_on else {}),
             })
     return sorted(out, key=lambda item: item["structure_id"])
 
@@ -4042,9 +4056,7 @@ def _restore_key_order(merged: dict, existing: dict) -> dict:
 def _retrieval_dates(record: dict) -> tuple[set[str], set[str]]:
     """The upstream retrieval date(s) and curator-input version(s) on a record.
 
-    ChEBI and ARO concepts both carry the ONE manifest `retrieved_on`, which is
-    the newest download mtime -- so they are collapsed to a single set rather
-    than reported per source, where one would move whenever the other did.
+    ChEBI and ARO may have different retrieval dates. Report each distinct date once.
     CURATOR concepts carry their row's `source_version` column from
     curation/curator_antibiotics.tsv instead, which is a different file with a
     different meaning, so it is kept apart. Empty values are dropped rather than printed as a blank.
@@ -4526,10 +4538,10 @@ def main() -> int:
     manifest = yaml.safe_load((RAW_DIR / "MANIFEST.yaml").read_text(encoding="utf-8"))
     source_version = manifest.get("retrieved_on", "")
 
-    concepts, chebi_rows = build_concepts(conf)
+    concepts, chebi_rows = build_concepts(conf, manifest)
     decisions = load_decisions()
     records, skipped = merge(concepts, chebi_rows, conf, decisions, source_version)
-    attach_aro_mechanism(records, source_version)
+    attach_aro_mechanism(records, download_date(manifest, "aro.obo"))
     phibase_counts = attach_phibase_resistance(records)
     bindingdb_counts = attach_bindingdb_targets(records)
     cryptic_counts = attach_cryptic_activity(records)

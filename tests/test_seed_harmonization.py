@@ -1716,12 +1716,7 @@ def test_a_rule_driven_change_is_not_recorded_as_an_inventory_update():
 
 
 def test_a_moved_retrieval_date_is_reported_once_with_its_transition():
-    """ChEBI and ARO share one retrieval date, so it is reported once.
-
-    Reporting it per source would say "CHEBI moved" whenever only aro.obo was
-    re-fetched, which is a refresh that did not happen -- the defect class this
-    fix exists to remove.
-    """
+    """If both sources move to the same date, report that transition once."""
     fresh = _seeded_record(
         xrefs=["cas:1", "chembl:CHEMBL1", "drugbank:DB1"],
         source_concepts=[
