@@ -729,3 +729,13 @@ def test_producer_table_description_is_unique_and_explains_shared_evidence(repo_
     assert page.count("An empty cell is not weaker support") == 1
     explanation = re.search(rf'<p[^>]*id="{re.escape(description)}"[^>]*>(.*?)</p>', page, re.S)
     assert explanation and "An empty cell is not weaker support" in explanation.group(1)
+
+
+def test_reseed_guide_limits_the_shared_retrieval_date_to_chebi_and_aro(repo_root):
+    guide = (repo_root / "docs/CURATION.md").read_text(encoding="utf-8")
+    section = guide.split("## Reading a reseed event\n", 1)[1].split("\n## ", 1)[0]
+    paragraph = " ".join(section.strip().split("\n\n", 1)[0].split())
+    assert "MIBiG" not in paragraph and "FDA" not in paragraph
+    assert "all manifested downloads" not in paragraph.replace("*", "")
+    for term in ("ChEBI files", "ARO", "`aro.obo`", "`retrieved_on`", "UTC", "latest modification time"):
+        assert term in paragraph

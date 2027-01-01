@@ -58,10 +58,10 @@ rather than dropping the decision silently.
 ## Reading a reseed event
 
 A `RESEEDED_FROM_SOURCES` event lists the seeder-owned fields that changed.
-An unchanged record gets no event. For ChEBI and ARO, the upstream retrieval
-date is the manifest-wide `retrieved_on`, taken from the latest modification
-time among **all** manifested downloads, including MIBiG and Drugs@FDA.
-Refreshing one archive can therefore move that date on unrelated records.
+An unchanged record gets no event. ChEBI and ARO share the manifest's
+`retrieved_on` date. The extractor takes the UTC date of the latest
+modification time among the configured ChEBI files and `aro.obo`. It sets
+that date before merging manifest entries for other sources.
 `Curator inputs` reports the separate `source_version` from each applicable
 row of `curation/curator_antibiotics.tsv`.
 
