@@ -267,6 +267,14 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   code such as `NX 17 (QR 39)` stays intact. A known container or top-level
   taxon ID always vetoes publication. The pattern cannot verify a name
   against its ID.
+
+  **Cost of checking taxon names.** The BindingDB extractor already uses
+  [the pinned NCBI taxdump reader](../scripts/evaluate_bindingdb_targets.py)
+  to resolve scientific names from `names.dmp` and follow parent IDs in
+  `nodes.dmp`. MIBiG could use the same archive during extraction and
+  store the results in its inventory. The quality gate could then check
+  those columns without loading a taxonomy database. The current MIBiG
+  inventory contains the supplied IDs and labels, with no such verdict.
 - *Cluster evidence is not compound evidence.* Sources grade a gene cluster, not
   a molecule. When the source entry names one compound the two coincide; when it
   names several, the same evidence is recorded against all of them and cannot say

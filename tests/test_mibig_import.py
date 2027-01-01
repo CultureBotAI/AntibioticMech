@@ -853,6 +853,14 @@ def test_reserved_words_cannot_fill_any_name_slot(monkeypatch):
     assert "producer_organisms" not in record
 
 
+def test_producer_guide_points_to_the_existing_taxdump_reader(repo_root):
+    guide = (repo_root / "docs" / "CURATION.md").read_text(encoding="utf-8")
+    producers = guide.split("**A producer claim**", 1)[1].split("*Cluster evidence", 1)[0]
+    reader = "scripts/evaluate_bindingdb_targets.py"
+    assert reader in producers and (repo_root / reader).is_file()
+    assert "names.dmp" in producers and "nodes.dmp" in producers
+
+
 def test_producer_rule_matches_curation_guide(repo_root):
     import seed_from_sources as seed
 
