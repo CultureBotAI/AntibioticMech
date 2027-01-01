@@ -708,3 +708,24 @@ def test_derived_uses_supplied_records_and_source_mechanisms(repo_root, monkeypa
     counts = _derived(repo_root, supplied)
     assert counts["moa_records"] == 0
     assert counts["producer_records"] == counts["mibig_producer_items"] == 1
+
+
+def test_producer_table_description_is_unique_and_explains_shared_evidence(repo_root):
+    from jinja2 import Environment, FileSystemLoader
+
+    env = Environment(loader=FileSystemLoader(repo_root / "src/antibioticmech/templates"),
+                      autoescape=True)
+    producer = {"taxon_id": "NCBITaxon:123", "taxon_label": "Example species",
+                "link_evidence": ["EXAMPLE"], "link_evidence_labels": ["Example"],
+                "link_evidence_scope": "CLUSTER_INHERITED"}
+    page = env.get_template("record.html").render(
+        r={"label": "Example", "producer_organisms": [producer]}, root="../", stats={})
+    assert "cluster inherited" in page
+    table = re.search(r'<table[^>]*aria-describedby="([^"]+)"[^>]*>\s*'
+                      r'<caption>Producer organisms</caption>', page)
+    assert table
+    description = table.group(1)
+    assert page.count(f'id="{description}"') == 1
+    assert page.count("An empty cell is not weaker support") == 1
+    explanation = re.search(rf'<p[^>]*id="{re.escape(description)}"[^>]*>(.*?)</p>', page, re.S)
+    assert explanation and "An empty cell is not weaker support" in explanation.group(1)
