@@ -304,7 +304,14 @@
     draw();
   }
 
+  const filters = [searchInput, colorSelect, groupSelect, roleSelect, channelSelect, lengthSelect, resetBtn];
+  function enableFilters(enabled) {
+    filters.forEach(control => { control.disabled = !enabled; });
+  }
+  enableFilters(false);
+
   function applyFilters() {
+    if (searchInput.disabled) return;
     const q = searchInput.value.trim().toLowerCase();
     const g = groupSelect.value;
     const r = roleSelect.value;
@@ -395,9 +402,11 @@
       }
       rebuildColorMap();
       resizeCanvas();
+      enableFilters(true);
       applyFilters();
       if (state.visible.length) selectProtein(state.visible[0]);
     } catch (err) {
+      enableFilters(false);
       statusEl.textContent = `Sequence map could not be loaded: ${err.message}`;
       statusEl.classList.add("error");
     }

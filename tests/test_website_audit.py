@@ -130,3 +130,10 @@ def test_plain_catalogue_search_can_expand_and_reset_in_sort_order():
       assert.equal(button.hidden, true);
     """
     subprocess.run(["node", "-e", before + controls + after], check=True)
+
+
+def test_sequence_map_preserves_failed_load_and_distinguishes_empty_results():
+    page = environment().get_template("sequence_map.html").render(root="", stats={}, seq_map={})
+    script = page.split('id="seq-search-count"', 1)[1].split("<script>", 1)[1].split("</script>", 1)[0]
+    subprocess.run(["node", str(Path(__file__).with_name("map_browser.test.cjs")), "sequence"],
+                   input=script, text=True, check=True)
