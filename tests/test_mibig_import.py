@@ -619,3 +619,43 @@ def test_name_and_strain_checks_skip_higher_ranks():
         name = f"{rank} alpha Example speciesname"
         assert names_an_organism(name)
         assert split_organism_strain(f"{name} A1") == (name, "A1")
+
+
+def _producer_candidate(**overrides):
+    return {
+        "mibig_accession": "BGC1", "compound_index": "1", "entry_compound_count": "1",
+        "compound_name": "example", "entry_version": "1", "entry_quality": "high",
+        "link_evidence": "Knock-out studies", "stereo_complete": "true",
+        "standard_inchi_key": "key", "taxon_label": "Example species", "taxon_id": "123",
+        "primary_reference": "PMID:1", "reference_basis": "first_mibig_legacy_reference",
+        **overrides,
+    }
+
+
+def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(monkeypatch):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    unnamed = _producer_candidate(taxon_label="uncultured bacterium")
+    mismatch = _producer_candidate(mibig_accession="BGC2", taxon_id="12908")
+    rows = [
+        dict(unnamed, compound_index="2"), _producer_candidate(),
+        mismatch, dict(mismatch),
+        dict(unnamed, mibig_accession="BGC3", link_evidence=""),
+        dict(unnamed, mibig_accession="BGC4", stereo_complete="false"),
+        dict(unnamed, mibig_accession="BGC5", standard_inchi_key="shared"),
+        dict(unnamed, mibig_accession="BGC6", standard_inchi_key="absent"),
+    ]
+    monkeypatch.setattr(seed, "load_tsv", lambda path: rows)
+    records = {name: {"identifier": name, "label": name,
+                      "chemical_structure": {"standard_inchi_key": key}}
+               for name, key in [("one", "key"), ("two", "shared"), ("three", "shared")]}
+    queue = unnamed_producer_queue(list(records.values()))
+    counts = seed.attach_mibig_producers(records, "test")
+    assert counts == dict(matched=4, published=1, refused_unnamed_producer=1,
+                          rejected_no_link_evidence=1, ambiguous_stereochemistry=1,
+                          ambiguous_corpus_identity=1, out_of_scope=1)
+    refused = [(key, acc) for key, acc, _ in seed.REFUSED_UNNAMED_PRODUCERS]
+    assert [(row["key"], row["source_id"]) for row in queue] == refused == [("one", "BGC2")]
+    records["one"]["producer_organisms"].append({"biosynthetic_gene_cluster": "BGC2"})
+    assert unnamed_producer_queue(list(records.values())) == []

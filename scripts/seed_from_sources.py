@@ -3658,24 +3658,14 @@ def mibig_sourced_producer_view(record: dict) -> list[dict]:
     ]
 
 
-def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Counter:
-    """Attach experimentally supported MIBiG producer/BGC evidence by InChIKey.
-
-    Names, database cross-references, and connectivity-only matches are never
-    identity evidence here. An inventory row with incomplete potential stereo,
-    or a key shared by multiple corpus records, is counted and skipped.
-    """
-    # Cleared here rather than in `merge`, because this is where it is filled.
-    # The two sibling lists are appended from inside `merge`'s call tree, so
-    # clearing at its entry is right for them; doing the same for this one would
-    # make correctness depend on the order the caller happens to use, and would
-    # leak state into any test calling this function directly (#227).
-    REFUSED_UNNAMED_PRODUCERS.clear()
+def eligible_mibig_producers(records: dict[str, dict]) -> tuple[dict[str, list[dict]], Counter]:
+    """Count matching inventory rows, then keep the first row per record, cluster and taxon."""
     rows = load_tsv(RAW_DIR / "mibig_producers.tsv")
     by_key: dict[str, list[str]] = defaultdict(list)
     for identifier, record in records.items():
-        key = record["chemical_structure"]["standard_inchi_key"]
-        by_key[key].append(identifier)
+        key = (record.get("chemical_structure") or {}).get("standard_inchi_key")
+        if key:
+            by_key[key].append(identifier)
 
     grouped: dict[str, list[dict]] = defaultdict(list)
     counts: Counter = Counter()
@@ -3696,17 +3686,32 @@ def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Co
         grouped[matches[0]].append(row)
         counts["matched"] += 1
 
+    eligible = {}
     for identifier, matched_rows in sorted(grouped.items()):
+        unique = {}
+        for row in sorted(matched_rows, key=lambda r: (r["mibig_accession"], r["compound_index"])):
+            unique.setdefault((row["mibig_accession"], row["taxon_id"]), row)
+        eligible[identifier] = list(unique.values())
+    return eligible, counts
+
+
+def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Counter:
+    """Attach experimentally supported MIBiG producer/BGC evidence by InChIKey.
+
+    Names, database cross-references, and connectivity-only matches are never
+    identity evidence here. An inventory row with incomplete potential stereo,
+    or a key shared by multiple corpus records, is counted and skipped.
+    """
+    # Cleared here rather than in `merge`, because this is where it is filled.
+    # The two sibling lists are appended from inside `merge`'s call tree, so
+    # clearing at its entry is right for them; doing the same for this one would
+    # make correctness depend on the order the caller happens to use, and would
+    # leak state into any test calling this function directly (#227).
+    REFUSED_UNNAMED_PRODUCERS.clear()
+    grouped, counts = eligible_mibig_producers(records)
+    for identifier, matched_rows in grouped.items():
         items = []
-        seen = set()
-        for row in sorted(
-            matched_rows,
-            key=lambda value: (value["mibig_accession"], value["compound_index"]),
-        ):
-            key = (row["mibig_accession"], row["taxon_id"])
-            if key in seen:
-                continue
-            seen.add(key)
+        for row in matched_rows:
             refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
             if refusal:
                 REFUSED_UNNAMED_PRODUCERS.append((

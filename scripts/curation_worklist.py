@@ -767,13 +767,10 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
     """
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from seed_from_sources import RAW_DIR, load_tsv, producer_refusal_reason
+    from seed_from_sources import eligible_mibig_producers, producer_refusal_reason
 
-    by_key: dict[str, list[dict]] = {}
-    for record in records:
-        key = (record.get("chemical_structure") or {}).get("standard_inchi_key")
-        if key:
-            by_key.setdefault(key, []).append(record)
+    by_id = {record["identifier"]: record for record in records}
+    grouped, _ = eligible_mibig_producers(by_id)
 
     # A curator who resolves the organism and writes the producer has finished
     # the item, and the queue must stop asking. Reconstructing the refusal from
@@ -786,39 +783,19 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
     }
 
     out: list[dict] = []
-    seen: set[tuple[str, str, str]] = set()
-    for row in load_tsv(RAW_DIR / "mibig_producers.tsv"):
-        # The seeder's gate, in the seeder's order. Restating a subset of it let
-        # this queue report a refusal for a cluster the import had already
-        # excluded for want of link evidence, and report one row per compound
-        # where the seeder refuses once per cluster and taxon (#226).
-        if not row.get("link_evidence"):
-            continue
-        if row.get("stereo_complete") != "true":
-            continue
-        # The seeder's own rule, called rather than restated. Two copies drifted
-        # once already (#226), and the drift was undetectable because the only
-        # row exercising the newer reason matches no corpus record.
-        refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
-        if not refusal:
-            continue
-        matches = by_key.get(row.get("standard_inchi_key", ""), [])
-        if len(matches) != 1:
-            continue
-        key = (matches[0]["identifier"], row["mibig_accession"], row["taxon_id"])
-        if key in seen:
-            continue
-        seen.add(key)
-        if (matches[0]["identifier"], row["mibig_accession"]) in restored:
-            continue
-        out.append({
-            "queue": "unnamed-producer",
-            "key": matches[0]["identifier"],
-            "label": matches[0]["label"],
-            "source": "MIBIG",
-            "source_id": row["mibig_accession"],
-            "hint": f"{refusal} Cluster and citation {row['primary_reference']} stand.",
-        })
+    for identifier, rows in grouped.items():
+        for row in rows:
+            refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
+            if not refusal or (identifier, row["mibig_accession"]) in restored:
+                continue
+            out.append({
+                "queue": "unnamed-producer",
+                "key": identifier,
+                "label": by_id[identifier]["label"],
+                "source": "MIBIG",
+                "source_id": row["mibig_accession"],
+                "hint": f"{refusal} Cluster and citation {row['primary_reference']} stand.",
+            })
     out.sort(key=lambda r: r["label"].lower())
     return out
 

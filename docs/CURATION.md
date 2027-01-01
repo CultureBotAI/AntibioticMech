@@ -200,7 +200,9 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   reader can look up, and both are kept. A lower-case rank noun rules out the name immediately
   before it. "Chloroflexi bacterium TSY" names only a phylum, while "marine
   bacterium Streptomyces sp. ABC" still names a genus. Case matters — *Cyanobacterium aponinum* is a genus and
-  stays.
+  stays. The identifier must also be compatible with an organism. A known
+  container or top-level taxon ID sends even a named label to the same queue.
+  This check covers a limited list of IDs and cannot verify every name–ID pair.
 - *Cluster evidence is not compound evidence.* Sources grade a gene cluster, not
   a molecule. When the source entry names one compound the two coincide; when it
   names several, the same evidence is recorded against all of them and cannot say
