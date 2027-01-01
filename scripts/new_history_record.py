@@ -229,10 +229,10 @@ def history_validation_errors(path: Path) -> list[str]:
     """Return ERROR messages for one history record, or an empty list."""
     try:
         instance = yaml.safe_load(path.read_text())
-    except (OSError, yaml.YAMLError) as exc:
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
         return [f"{type(exc).__name__}: {exc}"]
-    if instance is None:
-        return ["record parsed as empty"]
+    if not isinstance(instance, dict):
+        return [f"top level must be one record (a mapping); got {type(instance).__name__}"]
 
     try:
         report = _get_validator().validate(instance, target_class="HistoryRecord")

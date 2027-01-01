@@ -31,7 +31,6 @@ from new_history_record import (  # noqa: E402
     main,
     session_id,
 )
-from validate_history import not_a_record  # noqa: E402
 from validate_history import records as gate_records  # noqa: E402
 from validate_history_links import record_paths as link_gate_records  # noqa: E402
 
@@ -379,18 +378,14 @@ def test_the_gate_selects_yml_records_too(tmp_path):
     assert link_gate_records([tmp_path]) == expected
 
 
-@pytest.mark.parametrize("text,holds_a_record", [
-    ("", False),
-    ("[]\n", False),
-    ("- history_version: 1\n", False),
-    ("just a string\n", False),
-    ("history_version: [unclosed\n", False),
-    ("history_version: 1\n", True),  # a mapping; the schema judges the rest
+@pytest.mark.parametrize("text", [
+    "", "[]\n", "- history_version: 1\n", "just a string\n",
+    "history_version: [unclosed\n", "history_version: 1\n",
 ])
-def test_a_file_that_cannot_hold_a_record_is_named(tmp_path, text, holds_a_record):
+def test_a_file_that_cannot_hold_a_record_is_named(tmp_path, text):
     path = tmp_path / "r.yaml"
     path.write_text(text)
-    assert (not_a_record(path) is None) is holds_a_record
+    assert history_validation_errors(path)
 
 
 def test_the_gate_fails_on_an_empty_record_file(tmp_path):
@@ -404,7 +399,7 @@ def test_the_gate_fails_on_an_empty_record_file(tmp_path):
 
 
 def test_the_gate_fails_on_an_unfilled_record_and_passes_a_filled_one(tmp_path):
-    """End to end through linkml-validate, as qc runs it: the exit code is the
+    """End to end through the validator, as qc runs it: the exit code is the
     gate, and the placeholder pattern lives in the vendored schema."""
     main(["--kind", "record", "--slug", "erythromycin-a",
           "--target-root", "data/antibiotics/antibacterial", "--summary", "s",
@@ -425,3 +420,25 @@ def test_the_gate_fails_on_an_unfilled_record_and_passes_a_filled_one(tmp_path):
     record.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True))
     filled = gate()
     assert filled.returncode == 0, filled.stdout + filled.stderr
+
+
+def _gate(*targets, **kwargs):
+    return subprocess.run([sys.executable, "scripts/validate_history.py", *map(str, targets)],
+                          cwd=REPO_ROOT, capture_output=True, text=True, **kwargs)
+
+
+def test_large_history_gate_names_a_late_error_without_a_path_executable(tmp_path):
+    doc, path = _run(tmp_path)
+    env = {"PATH": str(tmp_path)}
+    assert _gate(path, env=env).returncode == 0
+    for n in range(512):
+        sid = f"2026-08-05T120000Z-claude-code-{n:06x}"
+        doc["session"]["id"] = sid
+        last = path.with_name(f"{sid}.yaml")
+        last.write_text(yaml.safe_dump(doc))
+    doc["extra"] = True
+    last.write_text(yaml.safe_dump(doc))
+    result = _gate(tmp_path, env=env)
+    assert result.returncode == 1
+    assert str(last) in result.stderr and "extra" in result.stderr
+    assert "Traceback" not in result.stderr
