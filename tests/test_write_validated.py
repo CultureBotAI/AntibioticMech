@@ -37,6 +37,31 @@ MINIMAL = {
 }
 
 
+def test_new_record_order_covers_each_schema_field_once(schema_path):
+    from antibioticmech.validation.write_validated import NEW_RECORD_KEY_ORDER
+
+    schema = yaml.safe_load(schema_path.read_text())
+    fields = schema["classes"]["AntibioticRecord"]["attributes"]
+    assert sorted(NEW_RECORD_KEY_ORDER) == sorted(fields)
+    assert NEW_RECORD_KEY_ORDER[-1] == "curation_history"
+
+
+def test_new_record_has_one_order_across_writers_but_replays_keep_theirs(tmp_path):
+    doc = dict(MINIMAL, label="Example")
+    reverse = dict(reversed(doc.items()))
+    expected = emit_antibiotic_yaml(doc)
+    assert emit_antibiotic_yaml(reverse, new_record=True) == expected
+    path = tmp_path / "fresh.yaml"
+    write_validated_antibiotic(reverse, path, new_record=True)
+    assert path.read_text() == expected
+    assert list(reverse) == list(reversed(doc))
+
+    # Historical snapshots also have a new destination path.
+    snapshot = tmp_path / "snapshot.yaml"
+    write_validated_antibiotic(reverse, snapshot)
+    assert snapshot.read_text() == emit_antibiotic_yaml(reverse) != expected
+
+
 def test_a_valid_record_is_written(tmp_path):
     path = tmp_path / "erythromycin.yaml"
     write_validated_antibiotic(dict(MINIMAL), path)
