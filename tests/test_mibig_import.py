@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import re
 import sys
 from pathlib import Path
 
@@ -307,6 +308,20 @@ def test_a_producer_naming_no_organism_is_refused_and_queued(records, monkeypatc
         "uncultured bacterium BAC AB649/1850",
         "uncultured bacterium psy1",
         "uncultured organism",
+        # Ambiguous names and designations already refused by the full-label
+        # parser. None of these rows passes the structure join below.
+        "Agrobacterium fabrum str. C58",
+        "Bacillus anthracis str. Ames",
+        "Bacillus subtilis subsp. subtilis str. 168",
+        "Escherichia coli str. K-12 substr. MG1655",
+        "Metschnikowia aff. pulcherrima",
+        "Micromonospora carbonacea africana",
+        "Moorena bouillonii bAprat14",
+        "Nostoc sp. 'Peltigera membranacea cyanobiont'",
+        "Pseudanabaena sp. dqh15",
+        "Pseudomonas syringae pv. tomato str. DC3000",
+        "Sorangium cellulosum So ce56",
+        "Stigmatella aurantiaca Sg a15",
     }
 
     published = {record["identifier"] for _, record in records
@@ -747,6 +762,21 @@ def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(mon
         "Norvella aurora NX 17 from a pond",
         "Norvella aurora strain",
         "Norvella aurora subsp.",
+        "marine bacterium Unnamed sp. strain T7",
+        "coastal bacterium Zorvia ssp strain K2",
+        "Zorvia unnamed strain K2",
+        "[Ssp] nivalis strain X8",
+        "Zorvia forma strain K2",
+        "Zorvia unassigned strain K2",
+        "Zorvia nivalis subsp. cf. Polar X8",
+        "Zorvia nivalis subsp. strain X8",
+        "Zorvia nivalis subsp. alba var. Ssp. X8",
+        "Zorvia nivalis serovar [Unnamed] X8",
+        "Zorvia nivalis var. type-strain X8",
+        "Zorvia nivalis subsp. (aff.) X8",
+        "Zorvia nivalis strain A2 (from Pond)",
+        "Zorvia nivalis strain A2 From Pond",
+        "Zorvia nivalis strain A2 (cf. Polar)",
         "uncultured  bacterium Violet collected from a pond ",
     ],
 )
@@ -769,6 +799,54 @@ def test_context_and_designations_cannot_supply_a_genus(monkeypatch, label):
     assert seed.split_organism_strain(label) == (label, None)
 
 
+def test_reserved_words_cannot_fill_any_name_slot(monkeypatch):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    labels = set()
+    for word in seed._NAME_MARKERS:
+        for prefix in ("", "marine bacterium "):
+            labels.add(f"{prefix}{word.capitalize()} alba strain X8")
+            labels.add(f"{prefix}Zorvia {word} strain X8")
+        for rank in seed._RANK_MARKERS:
+            labels.add(f"Zorvia nivalis {rank} {word.upper()}. X8")
+
+    rows = [_producer_candidate(mibig_accession=f"BGC{i}", taxon_label=label)
+            for i, label in enumerate(sorted(labels))]
+    monkeypatch.setattr(seed, "load_tsv", lambda path: rows)
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    queued = {item["source_id"] for item in unnamed_producer_queue([record])}
+    counts = seed.attach_mibig_producers({"one": record}, "test")
+    refused = {acc for _, acc, _ in seed.REFUSED_UNNAMED_PRODUCERS}
+    assert queued == refused
+    for row in rows:
+        label = row["taxon_label"]
+        assert row["mibig_accession"] in refused, label
+        assert seed.split_organism_strain(label) == (label, None)
+    assert counts["refused_producers"] == len(labels)
+    assert "producer_organisms" not in record
+
+
+def test_producer_rule_matches_curation_guide(repo_root):
+    import seed_from_sources as seed
+
+    guide = (repo_root / "docs" / "CURATION.md").read_text(encoding="utf-8")
+
+    def terms(heading):
+        _, marker, body = guide.partition(f"**{heading}.**")
+        assert marker, heading
+        return re.findall(r"`([^`]+)`", body.split("\n\n", 1)[0])
+
+    assert terms("Genus spelling") == [seed._GENUS_TOKEN.pattern, *seed._HIGHER_RANK_SUFFIXES]
+    assert terms("Reserved words") == sorted(seed._NAME_MARKERS)
+    assert terms("Lower-case rank nouns") == sorted(seed._RANK_NOUNS)
+    assert {s.lower() for s in terms("Status prefixes")} == seed._STATUS_PREFIXES
+    assert terms("Rank markers") == ["sp.", *seed._RANK_MARKERS]
+    assert seed._is_genus("Zuv") and seed._is_genus("[Zuv]")
+    for token in ("Zu", "[Zu]", "zuv", "ZuV", "Zúv", "[Zuv", "Zuv]", "Zuvaceae", "[Zuvales]"):
+        assert not seed._is_genus(token), token
+
+
 @pytest.mark.parametrize("word", ["type", "from", "serovar", "isolate", "subsp", "in"])
 def test_designation_or_context_is_not_a_species_epithet(word):
     from seed_from_sources import split_organism_strain
@@ -785,6 +863,8 @@ def test_designation_or_context_is_not_a_species_epithet(word):
     ("Norvella eu", "R14"),
     ("coastal bacterium Norvella eu", "R14"),
     ("Norvella alba-striata", "39"),
+    ("Zorvia nivalis subsp. alba", "X8"),
+    ("Zorvia nivalis serovar Glacier", "NX 17 (QR 39)"),
 ])
 def test_genus_between_context_and_strain_is_kept(monkeypatch, name, strain):
     import seed_from_sources as seed

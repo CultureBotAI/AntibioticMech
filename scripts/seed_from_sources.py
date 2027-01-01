@@ -3438,11 +3438,9 @@ def mibig_link_evidence(raw: str) -> list[str]:
 # cross-reference is (#217). Ambiguous labels stay intact for review.
 REFUSED_UNNAMED_PRODUCERS: list[tuple[str, str, str]] = []
 
-# Capitalized words that are status or placement markers rather than genera.
-# `Candidatus` prefixes a proposed name, and the rest are NCBI's words for "we
-# cannot say". Without this list they would each pass for a genus.
-_NOT_A_GENUS = frozenset({"Candidatus", "Uncultured", "Unclassified",
-                          "Unidentified", "Unknown"})
+# Only these status words may precede an ordinary name.
+_STATUS_PREFIXES = frozenset({"candidatus", "uncultured", "unclassified",
+                              "unidentified", "unknown"})
 # NCBI writes "<higher taxon> bacterium <strain>" for an organism it can place
 # but not name, so a rank noun is the source saying the name is missing.
 # "Chloroflexi bacterium TSY" names a PHYLUM, and reading only for a
@@ -3465,15 +3463,18 @@ _RANK_NOUNS = frozenset({"bacterium", "archaeon", "organism", "fungus",
 _HIGHER_RANK_SUFFIXES = ("aceae", "ales")
 _GENUS_TOKEN = re.compile(r"[A-Z][a-z]{2,}|\[[A-Z][a-z]{2,}\]")
 _EPITHET = re.compile(r"[a-z]+(?:-[a-z]+)*")
-# Reserved words can veto a parse. Passing this check alone never overrides
-# the rank-noun veto.
-_NAME_MARKERS = {
+# One vocabulary for all name positions. Recognizing an abbreviation here
+# does not make it a supported prefix or rank operator.
+_NAME_MARKERS = _STATUS_PREFIXES | {marker.rstrip(".") for marker in _RANK_MARKERS} | {
+    "unnamed", "unassigned", "unspecified", "undetermined", "unresolved",
+    "ca", "uncl", "uncult", "unid", "unk",
     "strain", "str", "isolate", "clone",
     "cf", "aff", "spp",  # qualifiers cannot end a name and start a strain
     "type", "sample", "culture", "voucher", "isolation", "isolated",
     "from", "of", "in", "on", "at", "by", "for", "with", "and", "or", "the", "to", "as", "is",
-    "subspecies", "variety", "biovar", "pathovar", "serotype", "subtype",
-} | {marker.rstrip(".") for marker in _RANK_MARKERS} | {word.lower() for word in _NOT_A_GENUS}
+    "subspecies", "ssp", "substrain", "substr", "variety", "forma",
+    "biovar", "pathovar", "serotype", "serogroup", "subtype",
+}
 
 # The sole exception to the rank-noun veto (#239) matches the entire label.
 # Require context + genus + (plain epithet or sp.) + marked ID or collection code.
@@ -3525,16 +3526,29 @@ _NON_ORGANISM_TAXA = {
 }
 
 
+def _is_name_value(token: str) -> bool:
+    """A marker stays a marker inside brackets, abbreviations and hyphenated words."""
+    words = re.findall(r"[A-Za-z0-9]+", token)
+    return bool(words) and all(word.lower() not in _NAME_MARKERS and word not in _RANK_NOUNS
+                               for word in words)
+
+
 def _is_genus(token: str) -> bool:
     if not _GENUS_TOKEN.fullmatch(token):
         return False
     word = token.strip("[]")
-    return word.lower() not in _NAME_MARKERS and not word.endswith(_HIGHER_RANK_SUFFIXES)
+    return _is_name_value(word) and not word.endswith(_HIGHER_RANK_SUFFIXES)
 
 
 def _is_epithet(token: str) -> bool:
     return (len(token) >= 2 and _EPITHET.fullmatch(token) is not None
-            and _NAME_MARKERS.isdisjoint(token.split("-")))
+            and _is_name_value(token))
+
+
+def _starts_prose(token: str) -> bool:
+    # Keep collection codes such as "(QR 39)" but catch "(from Pond)".
+    word = token.lstrip("([")
+    return word[:1].islower() or (not word.isupper() and word.lower() in _NAME_MARKERS)
 
 
 def _producer_name(label: str) -> tuple[str, str | None] | None:
@@ -3546,14 +3560,14 @@ def _producer_name(label: str) -> tuple[str, str | None] | None:
         match = _CONTEXT_PRODUCER.fullmatch(label)
         if not match or not _is_genus(match["genus"]):
             return None
-        if match["species"] in _RANK_NOUNS | _NAME_MARKERS:
+        if match["species"] != "sp." and not _is_epithet(match["species"]):
             return None
         return match["name"], match["designation"].removeprefix("strain ")
 
     # Keep the ordinary name boundary. A status or a family/order followed
     # by its lower-case placement can precede the genus (#217, #238).
     index = 0
-    while index < len(tokens) and tokens[index].capitalize() in _NOT_A_GENUS:
+    while index < len(tokens) and tokens[index].lower() in _STATUS_PREFIXES:
         index += 1
     if (index + 1 < len(tokens) and tokens[index].endswith(_HIGHER_RANK_SUFFIXES)
             and _is_epithet(tokens[index + 1])):
@@ -3567,7 +3581,7 @@ def _producer_name(label: str) -> tuple[str, str | None] | None:
         return None
     index += 1
     while index < len(tokens) and tokens[index] in _RANK_MARKERS:
-        if index + 1 == len(tokens):
+        if index + 1 == len(tokens) or not _is_name_value(tokens[index + 1]):
             return None
         index += 2
     if index == len(tokens):
@@ -3579,7 +3593,7 @@ def _producer_name(label: str) -> tuple[str, str | None] | None:
     if tokens[index] == "strain":
         index += 1
     remainder = tokens[index:]
-    if not remainder or any(token[0].islower() for token in remainder):
+    if not remainder or any(_starts_prose(token) for token in remainder):
         return None
     return " ".join(tokens[:name_end]), " ".join(remainder)
 

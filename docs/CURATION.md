@@ -218,9 +218,8 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
 
   - The supported contexts are `marine bacterium`, `marine sediment bacterium`,
     `coastal bacterium` and `endophytic fungus`. An initial `Marine` also works.
-  - The genus may be bracketed. The epithet needs at least two lower-case ASCII
-    letters and must be a single word. Status, rank and designation markers
-    cannot supply the missing name.
+  - The epithet in this pattern is a single word of at least two lower-case
+    ASCII letters. Ordinary names also allow hyphenated epithets.
   - The designation is `strain` or `str.` followed by one alphanumeric ID
     starting with a capital or digit (internal hyphens allowed), or a collection
     code of at least two capitals optionally followed by a number such as
@@ -228,10 +227,41 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
     keeps the context and assigns `R14` to the strain. Only the literal word
     `strain` is dropped. The abbreviation `str.` stays in the designation.
 
-  Unrecognized contexts, extra prose and unresolved comparisons such as
-  `Norvella cf. [Veluna] aurora strain T7` go to review unsplit. This deliberately
-  misses some genuine names. A known container or top-level taxon ID always
-  vetoes publication. The pattern cannot verify a name against its ID.
+  **Genus spelling.** The entire token must match
+  `[A-Z][a-z]{2,}|\[[A-Z][a-z]{2,}\]` (one ASCII capital followed by at least
+  two lower-case ASCII letters, optionally enclosed in square brackets).
+  After removing the brackets, reject endings `aceae` and `ales`.
+
+  **Reserved words.** None of these can supply a genus, an epithet or the
+  value after any rank marker. Compare each run of ASCII letters and digits
+  without regard to case, including inside brackets and hyphenated words.
+  `aff`, `and`, `as`, `at`, `biovar`, `bv`, `by`, `ca`, `candidatus`, `cf`,
+  `clone`, `culture`, `f`, `for`, `forma`, `from`, `in`, `is`, `isolate`,
+  `isolated`, `isolation`, `of`, `on`, `or`, `pathovar`, `pv`, `sample`,
+  `serogroup`, `serotype`, `serovar`, `sp`, `spp`, `ssp`, `str`, `strain`,
+  `subsp`, `subspecies`, `substr`, `substrain`, `subtype`, `the`, `to`,
+  `type`, `unassigned`, `uncl`, `unclassified`, `uncult`, `uncultured`,
+  `undetermined`, `unid`, `unidentified`, `unk`, `unknown`, `unnamed`,
+  `unresolved`, `unspecified`, `var`, `variety`, `voucher`, `with`.
+
+  **Lower-case rank nouns.** The separate context rule above applies only
+  to these lower-case forms, which also cannot fill a name position.
+  `actinobacterium`, `archaeon`, `bacterium`, `cyanobacterium`, `eukaryote`,
+  `fungus`, `organism`, `proteobacterium`.
+
+  **Status prefixes.** Ordinary names may start with `Candidatus`,
+  `uncultured`, `unclassified`, `unidentified` or `unknown` in any case.
+
+  **Rank markers.** The literal `sp.` may stand in place of an epithet.
+  Each subsequent `subsp.`, `var.`, `f.`, `pv.`, `sp.`, `bv.` or `serovar`
+  needs its own value.
+
+  A failed parse keeps the complete label for review, including
+  comparisons such as `subsp. cf. Polar` or trailing prose such as
+  `strain A2 (from Pond)`. A parenthesized collection
+  code such as `NX 17 (QR 39)` stays intact. A known container or top-level
+  taxon ID always vetoes publication. The pattern cannot verify a name
+  against its ID.
 - *Cluster evidence is not compound evidence.* Sources grade a gene cluster, not
   a molecule. When the source entry names one compound the two coincide; when it
   names several, the same evidence is recorded against all of them and cannot say
