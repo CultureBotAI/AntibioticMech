@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -219,6 +220,7 @@ def test_renderer_checks_the_published_taxon_list_before_linking(tmp_path, monke
     missing = (tmp_path / "site/antibacterial/5053.html").read_text()
     assert "/TaxonMech/pages/taxon.html?id=NCBITaxon%3A405948" in published
     assert "/TaxonMech/pages/browse.html?q=A%20%26%20B" in missing
+    assert ">Search TaxonMech</a>" in missing
     assert "/TaxonMech/pages/taxon.html" not in missing
     assert "wwwtax.cgi?id=5053" in missing
 
@@ -240,6 +242,48 @@ def test_taxon_refresh_intersects_first_producers_with_exact_detail_routes():
     assert published_ids(rows, producer_ids(records)) == {"NCBITaxon:1"}
 
 
+def test_published_sibling_links_use_verified_routes():
+    from html.parser import HTMLParser
+    from urllib.parse import unquote, urlsplit
+
+    published = set(site.TAXONMECH_IDS_PATH.read_text().splitlines())
+    routes = re.compile(
+        r"(?:CultureMech|MediaIngredientMech|CommunityMech|TraitMech|proteintraitsmech|"
+        r"CellStructureMech|HabitatMech|NaturalProductMech|TaxonMech)/"
+        r"|MediaIngredientMech/browser\.html\?q=[^&#\s]+"
+        r"|(?:NaturalProductMech|TaxonMech)/pages/browse\.html\?q=[^&#\s]+"
+        r"|PathwayMech/pages/records/[\w.-]+\.html"
+        r"|TaxonMech/pages/taxon\.html\?id=(NCBITaxon%3A\d+)"
+    )
+    seen = set()
+
+    class Links(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag != "a":
+                return
+            href = dict(attrs).get("href") or ""
+            url = urlsplit(href)
+            if url.hostname not in (None, "culturebotai.github.io"):
+                return
+            if not url.path.startswith("/"):
+                return
+            project = url.path.lstrip("/").partition("/")[0]
+            if not project.lower().endswith("mech") or project == "AntibioticMech":
+                return
+            match = routes.fullmatch(href.removeprefix("https://culturebotai.github.io/"))
+            assert match, (path, href)
+            if match[1]:
+                assert unquote(match[1]) in published, (path, href)
+            seen.add(url.path)
+
+    for path in site.PAGES_DIR.rglob("*.html"):
+        parser = Links()
+        parser.feed(path.read_text(encoding="utf-8"))
+        parser.close()
+    assert "/TaxonMech/pages/taxon.html" in seen
+    assert "/MediaIngredientMech/browser.html" in seen
+
+
 def test_ingredient_exploration_preserves_a_name_as_one_query_value():
     from urllib.parse import parse_qs, urlsplit
 
@@ -250,7 +294,8 @@ def test_ingredient_exploration_preserves_a_name_as_one_query_value():
     assert link.netloc == "culturebotai.github.io"
     assert link.path == "/MediaIngredientMech/browser.html"
     assert parse_qs(link.query) == {"q": [label]}
-    assert "MediaIngredientMech (Alpha &amp; beta)" in section
+    assert ">Search MediaIngredientMech</a> (Alpha &amp; beta)" in section
+    assert ">Search NaturalProductMech</a>" in section
 
 
 def test_record_reference_locations_link_known_ids_and_escape_unknowns():
@@ -280,8 +325,6 @@ def test_record_reference_locations_link_known_ids_and_escape_unknowns():
 
 
 def test_landing_class_buttons_and_table_have_identical_destinations(tmp_path, monkeypatch):
-    import re
-
     folders = _render_sample_site(tmp_path, monkeypatch)
     page = (tmp_path / "index.html").read_text()
     buttons = re.findall(r'class="btn" href="(class/[^"]+\.html)"', page)

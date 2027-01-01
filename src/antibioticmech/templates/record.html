@@ -407,16 +407,13 @@ compound.</p>
 </p>
 <p class="meta">
   <strong>Explore across X-Mech:</strong>
-  <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q={{ r.label|urlencode }}">MediaIngredientMech ({{ r.label }})</a>
-  &middot; <a href="https://culturebotai.github.io/CultureMech/?q={{ r.label|urlencode }}">CultureMech</a>
-  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q={{ r.label|urlencode }}">NaturalProductMech</a>
-  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q={{ r.label|urlencode }}">PathwayMech</a>
-  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q={{ r.label|urlencode }}">TraitMech</a>
+  <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q={{ r.label|urlencode }}">Search MediaIngredientMech</a> ({{ r.label }})
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q={{ r.label|urlencode }}">Search NaturalProductMech</a>
   {% set producer = r.producer_organisms|first if r.producer_organisms else none %}
   {% if producer and producer.taxon_id and producer.taxon_id in published_taxon_ids %}
   &middot; <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id={{ producer.taxon_id|urlencode }}">TaxonMech ({{ producer.taxon_label or producer.taxon_id }})</a>
   {% elif producer and producer.taxon_label %}
-  &middot; <a href="https://culturebotai.github.io/TaxonMech/pages/browse.html?q={{ producer.taxon_label|urlencode }}">TaxonMech ({{ producer.taxon_label }})</a>
+  &middot; <a href="https://culturebotai.github.io/TaxonMech/pages/browse.html?q={{ producer.taxon_label|urlencode }}">Search TaxonMech</a> ({{ producer.taxon_label }})
   {% endif %}
 </p>
 {% endblock %}
