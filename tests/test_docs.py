@@ -181,7 +181,7 @@ NUMERIC_CLAIMS = [
 ]
 
 
-def _derived(repo_root):
+def _derived(repo_root, records):
     import yaml
 
     conf = yaml.safe_load((repo_root / "conf" / "sources.yaml").read_text(encoding="utf-8"))
@@ -192,7 +192,7 @@ def _derived(repo_root):
     # after curators add mechanisms. Rebuild the source-derived view so signing
     # off a record does not rewrite the historical/source-coverage count.
     sys.path.insert(0, str(repo_root / "scripts"))
-    from curation_worklist import corpus_records, seeded_mechanism_view
+    from curation_worklist import seeded_mechanism_view
 
     seeded = seeded_mechanism_view()
     moa_records = sum(bool(item.get("mode_of_action")) for item in seeded.values())
@@ -202,7 +202,7 @@ def _derived(repo_root):
         for scope in ("MICROBIAL_TARGET", "HOST_SHARED_TARGET")
     }
 
-    records = corpus_records()
+    records = [doc for _, doc in records]
     producers = [p for r in records for p in (r.get("producer_organisms") or [])]
     mibig = [p for p in producers if p.get("source") == "MIBIG"]
     fda = [
@@ -237,14 +237,14 @@ def _derived(repo_root):
                 1 for p in mibig if p.get("link_evidence_scope") == "CLUSTER_INHERITED")}
 
 
-def test_numeric_claims_in_prose_match_the_corpus(repo_root):
+def test_numeric_claims_in_prose_match_the_corpus(repo_root, records):
     """Re-derives each figure from conf/ and the records themselves.
 
     A number in prose is an assertion about the data. Deriving it here means the
     docs cannot drift from the corpus silently: the commit that changes the map
     or the seeding either updates the sentence or fails the gate.
     """
-    derived = _derived(repo_root)
+    derived = _derived(repo_root, records)
     wrong, absent = [], []
     for name, template, key in NUMERIC_CLAIMS:
         path = repo_root / name
@@ -508,7 +508,7 @@ CLAIM_EXEMPTIONS = {
 }
 
 
-def test_no_unregistered_numeric_claim_about_the_corpus(repo_root):
+def test_no_unregistered_numeric_claim_about_the_corpus(repo_root, records):
     """A tripwire for figures nobody registered.
 
     `NUMERIC_CLAIMS` only catches a claim someone remembered to add to it, which
@@ -538,10 +538,7 @@ def test_no_unregistered_numeric_claim_about_the_corpus(repo_root):
     sys.path.insert(0, str(repo_root / "scripts"))
     sys.path.insert(0, str(repo_root / "src"))
 
-    from antibioticmech.activity_collections import load_record
-
-    records = [load_record(p)
-               for p in (repo_root / "data" / "antibiotics").rglob("*.yaml")]
+    records = [doc for _, doc in records]
     conf = yaml.safe_load((repo_root / "conf" / "sources.yaml").read_text(encoding="utf-8"))
 
     from collections import Counter
@@ -695,7 +692,19 @@ def test_numeric_claim_boundaries(tmp_path, monkeypatch):
         (tmp_path / name).write_text(contents, encoding="utf-8")
         monkeypatch.setattr(module, "NUMERIC_CLAIMS", [(name, "{} records", "total")])
         if matches:
-            test_numeric_claims_in_prose_match_the_corpus(tmp_path)
+            test_numeric_claims_in_prose_match_the_corpus(tmp_path, [])
         else:
             with pytest.raises(AssertionError, match="no longer contains"):
-                test_numeric_claims_in_prose_match_the_corpus(tmp_path)
+                test_numeric_claims_in_prose_match_the_corpus(tmp_path, [])
+
+
+def test_derived_uses_supplied_records_and_source_mechanisms(repo_root, monkeypatch):
+    sys.path.insert(0, str(repo_root / "scripts"))
+    import curation_worklist
+
+    monkeypatch.setattr(curation_worklist, "seeded_mechanism_view", lambda: {})
+    supplied = [(Path("example.yaml"), {"mode_of_action": "curated",
+                                        "producer_organisms": [{"source": "MIBIG"}]})]
+    counts = _derived(repo_root, supplied)
+    assert counts["moa_records"] == 0
+    assert counts["producer_records"] == counts["mibig_producer_items"] == 1
