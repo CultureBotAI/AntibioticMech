@@ -4419,6 +4419,21 @@ def write_lockfile(records: dict[str, dict], slugs: dict[str, str],
         for identifier in only:
             rows[identifier] = (records[identifier]["antimicrobial_class"], slugs[identifier])
 
+    # Save the old address before replacing PATHS. Resolve by identifier at
+    # render time so repeated moves always lead directly to the live page.
+    moves = {(i, previous_classes[i], previous[i]) for i in previous.keys() & rows.keys()
+             if previous_classes[i] and rows[i] != (previous_classes[i], previous[i])}
+    if moves:
+        ledger = PATHS_FILE.with_name("MOVED.tsv")
+        if ledger.exists():
+            with ledger.open(newline="", encoding="utf-8") as fh:
+                moves.update((r["identifier"], r["antimicrobial_class"], r["slug"])
+                             for r in csv.DictReader(fh, delimiter="\t"))
+        with ledger.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
+            writer.writerow(["identifier", "antimicrobial_class", "slug"])
+            writer.writerows(sorted(moves))
+
     with PATHS_FILE.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
         writer.writerow(["identifier", "antimicrobial_class", "slug"])

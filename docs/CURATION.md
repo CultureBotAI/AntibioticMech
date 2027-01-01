@@ -513,7 +513,11 @@ silently was the error.
 - **A moved record keeps its curation.** A record whose class changes moves
   directory, and the seeder reads its previous location from `PATHS.tsv` before
   writing, so curated fields survive the move and the old file is removed in the
-  same step. 57 records moved class on a single run of this pipeline.
+  same step. The seeder saves the previous class and slug in
+  `data/antibiotics/MOVED.tsv` before replacing the lockfile. The renderer
+  redirects these addresses to the current page for that identifier. A live
+  page always takes precedence. An identifier with no current page gets no
+  redirect.
 
 - **`--prune` only on a full run.** The seeder refuses `--prune` together with
   `--only` or `--limit`, because pruning against a partial build deletes records
