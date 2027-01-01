@@ -197,3 +197,29 @@ def test_ingredient_exploration_preserves_a_name_as_one_query_value():
     assert link.path == "/MediaIngredientMech/browser.html"
     assert parse_qs(link.query) == {"q": [label]}
     assert "MediaIngredientMech (Alpha &amp; beta)" in section
+
+
+def test_record_reference_locations_link_known_ids_and_escape_unknowns():
+    record = {
+        "label": "Example", "definition": "Definition", "definition_source": "PMID:123",
+        "molecular_targets": [{
+            "target_label": "Target", "taxon_label": "Example species",
+            "taxon_id": "NCBITaxon:562",
+            "measurements": [{"reference": "DOI:10.1000/example"}],
+            "protein_examples": [{"uniprot_id": "UniProtKB:P12345", "taxon_id": "NCBITaxon:987"}],
+            "evidence": [{"reference": "PDB:1XYZ"}, {"reference": "UniProtKB:Q12345"},
+                         {"reference": "unknown:<raw>"}],
+        }],
+    }
+    page = environment().get_template("record.html").render(r=record, root="../", stats={})
+    for value, url in [
+        ("PMID:123", "https://pubmed.ncbi.nlm.nih.gov/123"),
+        ("DOI:10.1000/example", "https://doi.org/10.1000/example"),
+        ("NCBITaxon:562", "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=562"),
+        ("NCBITaxon:987", "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=987"),
+        ("UniProtKB:P12345", "https://www.uniprot.org/uniprotkb/P12345"),
+        ("UniProtKB:Q12345", "https://www.uniprot.org/uniprotkb/Q12345"),
+        ("PDB:1XYZ", "https://www.rcsb.org/structure/1XYZ"),
+    ]:
+        assert f'<a href="{url}">{value}</a>' in page
+    assert "unknown:&lt;raw&gt;</span>" in page and "<raw>" not in page
