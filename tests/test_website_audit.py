@@ -137,3 +137,31 @@ def test_sequence_map_preserves_failed_load_and_distinguishes_empty_results():
     script = page.split('id="seq-search-count"', 1)[1].split("<script>", 1)[1].split("</script>", 1)[0]
     subprocess.run(["node", str(Path(__file__).with_name("map_browser.test.cjs")), "sequence"],
                    input=script, text=True, check=True)
+
+
+def _render_sample_site(output, monkeypatch):
+    # Reuse the retained map for a small site without changing corpus inputs.
+    retained = json.loads(site.CHEMICAL_MAP_ARTIFACT.read_bytes())
+    monkeypatch.setattr(site, "load_chemical_map", lambda ids: retained)
+    records = [
+        (site.CORPUS_DIR / folder / f"{folder}.yaml",
+         {"identifier": f"TEST:{folder}", "label": folder, "antimicrobial_class": name})
+        for name, folder in site.CLASS_DIRS.items() if (site.CORPUS_DIR / folder).is_dir()
+    ]
+    site.build(output, records=records)
+    return [path.parent.name for path, _ in records]
+
+
+def test_copied_assets_survive_repeated_rendering_while_stale_pages_are_pruned(tmp_path, monkeypatch):
+    assets = {**getattr(site, "TEMPLATE_ASSETS", {}), "extra.css": "style.css"}
+    monkeypatch.setattr(site, "TEMPLATE_ASSETS", assets, raising=False)
+    _render_sample_site(tmp_path, monkeypatch)
+    stale = tmp_path / "stale.html"
+    stale.write_text("stale")
+    _render_sample_site(tmp_path, monkeypatch)
+    assert not stale.exists()
+    for name, source in assets.items():
+        assert (tmp_path / name).read_bytes() == (site.TEMPLATES_DIR / source).read_bytes()
+    for name in ("record-facets.css", "record-facets.js"):
+        assert (tmp_path / name).read_bytes() == (site.CONTENT_DIR / name).read_bytes()
+    assert (tmp_path / "data/chemical-structure-map.json").is_file()

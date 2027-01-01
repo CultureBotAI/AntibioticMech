@@ -63,6 +63,14 @@ from seed_from_sources import CLASS_DIRS, class_parents, rollup_by_class  # noqa
 from antibioticmech.activity_collections import load_record  # noqa: E402
 from antibioticmech.record_content.facets import Facets, verify  # noqa: E402
 
+# Output names and their template sources. Each copy registers itself for pruning.
+TEMPLATE_ASSETS = {
+    "style.css": "style.css",
+    "theme-toggle.js": "theme-toggle.js",
+    "chemical-map.js": "chemical_map.js",
+    "activity-browser.js": "activity_browser.js",
+    "membership-browser.js": "membership_browser.js",
+}
 CONTENT_DIR = TEMPLATES_DIR.parent / "record_content"
 CONTENT_PROFILE = {"version": 1, "features": [
     {"key": "aliases", "short": "Alias", "label": "Alternative names"},
@@ -483,6 +491,13 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
             f"Render into an empty directory, or create the marker if this really is "
             f"a previously rendered site."
         )
+    written: set[Path] = set()
+
+    def copy_asset(source: Path, name: str) -> None:
+        destination = out_dir / name
+        shutil.copyfile(source, destination)
+        written.add(destination)
+
     out_dir.mkdir(parents=True, exist_ok=True)
     class_dirs = sorted({path.parent.name for path, _ in records})
     for class_dir in class_dirs:
@@ -765,7 +780,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
             ),
             encoding="utf-8",
         )
-        shutil.copyfile(seq_map_path, out_dir / "data" / "sequence_map.json")
+        copy_asset(seq_map_path, "data/sequence_map.json")
 
     (out_dir / "chemical-map.html").write_text(
         env.get_template("chemical_map.html").render(
@@ -780,19 +795,11 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         env.get_template("not_found.html").render(root=SITE_BASE, stats=stats),
         encoding="utf-8",
     )
-    shutil.copyfile(TEMPLATES_DIR / "style.css", out_dir / "style.css")
-    # Vendored byte-identical across all seven Mech sites: reads localStorage
-    # "mech-theme", sets data-theme before paint, injects the toggle button.
-    shutil.copyfile(TEMPLATES_DIR / "theme-toggle.js", out_dir / "theme-toggle.js")
+    for name, source in TEMPLATE_ASSETS.items():
+        copy_asset(TEMPLATES_DIR / source, name)
     for asset in ("record-facets.css", "record-facets.js"):
-        shutil.copyfile(CONTENT_DIR / asset, out_dir / asset)
-    shutil.copyfile(TEMPLATES_DIR / "chemical_map.js", out_dir / "chemical-map.js")
-    shutil.copyfile(TEMPLATES_DIR / "activity_browser.js", out_dir / "activity-browser.js")
-    shutil.copyfile(TEMPLATES_DIR / "membership_browser.js", out_dir / "membership-browser.js")
-    shutil.copyfile(
-        CHEMICAL_MAP_ARTIFACT,
-        out_dir / "data" / "chemical-structure-map.json",
-    )
+        copy_asset(CONTENT_DIR / asset, asset)
+    copy_asset(CHEMICAL_MAP_ARTIFACT, "data/chemical-structure-map.json")
     # Search metadata is a presentation sidecar: it cannot change scientific
     # distances, coordinates or the hash-bound structure-map artifact.
     search_ids = {
@@ -830,16 +837,12 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     # record's slug or move it to a different class, so the set of live pages
     # shrinks and shifts, not just grows; without this, pages/ keeps serving a
     # stale page forever and --check would have nothing to catch it with.
-    written = {
+    written |= {
         out_dir / "index.html", out_dir / "browse.html", out_dir / "browse-index.json",
         out_dir / "catalogue-tree.html",
         out_dir / "chemical-map.html",
-        out_dir / "chemical-map.js", out_dir / "data" / "chemical-structure-map.json",
         out_dir / "data" / "chemical-search.json",
-        out_dir / "404.html", out_dir / "style.css", out_dir / "theme-toggle.js",
-        out_dir / "activity-browser.js",
-        out_dir / "record-facets.css", out_dir / "record-facets.js",
-        out_dir / "membership-browser.js",
+        out_dir / "404.html",
         out_dir / ".nojekyll",
         out_dir / "sitemap.xml", out_dir / "robots.txt",
     }
@@ -847,7 +850,6 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         written.add(out_dir / "map.html")
     if seq_map_rendered:
         written.add(out_dir / "sequence-map.html")
-        written.add(out_dir / "data" / "sequence_map.json")
     written |= {out_dir / page for page in class_pages}
     written |= {out_dir / "class" / f"{d}.json" for d in class_dirs}
     written |= {out_dir / path.parent.name / f"{path.stem}.html" for path, _ in records}
