@@ -17,6 +17,15 @@ sys.modules[SPEC.name] = contract
 SPEC.loader.exec_module(contract)
 
 
+def test_deep_research_uses_only_the_governed_pin():
+    scripts = REPO / "scripts"
+    guide = (REPO / "docs" / "DEEP_RESEARCH_PROVIDERS.md").read_text(encoding="utf-8")
+    assert (scripts / ".vendored_canon_ref").is_file()
+    assert "scripts/.vendored_canon_ref" in guide
+    assert not (scripts / ".deep_research_contract_ref").exists()
+    assert ".deep_research_contract_ref" not in guide
+
+
 def _payload(chars: int = 1_200, sources: int = 3):
     return {
         "report_markdown": "R" * chars,

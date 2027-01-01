@@ -36,6 +36,6 @@ update generated or curated records automatically.
 ## Canonical pin
 
 `scripts/deep_research_contract.py` is vendored byte-for-byte from the
-canonical `CultureBotAI/culturebotai-claw` artifact. Fleet-governed Mechs pin
-it through `scripts/.vendored_canon_ref`; repositories outside that manifest
-use `scripts/.deep_research_contract_ref`.
+canonical `CultureBotAI/culturebotai-claw` artifact. AntibioticMech pins that
+revision in `scripts/.vendored_canon_ref`. The vendored sync check verifies
+the contract against that revision.
