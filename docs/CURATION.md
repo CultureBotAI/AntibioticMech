@@ -55,6 +55,24 @@ useful on the no-structure queue, the largest backlog: grounding
 structure. If the target has no structure either, the seeder says so on stderr
 rather than dropping the decision silently.
 
+## Reading a reseed event
+
+A `RESEEDED_FROM_SOURCES` event lists the seeder-owned fields that changed.
+An unchanged record gets no event. ChEBI and ARO share the manifest's
+`retrieved_on` date. The extractor takes the UTC date of the latest
+modification time among the configured ChEBI files and `aro.obo`. It sets
+that date before merging manifest entries for other sources.
+`Curator inputs` reports the separate `source_version` from each applicable
+row of `curation/curator_antibiotics.tsv`.
+
+Each value appears alone when first available, with an arrow when it moves,
+or with `unchanged` when it stays the same. Missing values are omitted.
+The fields and dates describe the difference. To establish whether a rule,
+a cached extraction or an upstream change caused it, consult the corresponding
+change history. Older events saying “Re-seeded from updated data/raw/
+inventories” mark a reseed only. Preserve that original wording even when
+the inventories were unchanged.
+
 ## Direct primary-literature additions
 
 `curation/curator_antibiotics.tsv` is the curator-owned seed inventory for
@@ -193,15 +211,16 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   taxon and a real thing for a source to say, but as a producer claim it answers
   nothing: it states that some microbe makes this. A label that names no genus is
   refused and queued on `just worklist --queue unnamed-producer`, with its
-  cluster and citation intact so a curator can restore it. The genus may appear
-  anywhere in the label, because NCBI prefixes a nameable genus with its culture
-  status and brackets one whose placement is disputed: "uncultured Candidatus
-  Entotheonella sp." and "[Oscillatoria] sp. PCC 6506" both name an organism a
-  reader can look up, and both are kept. A lower-case rank noun overrides all of
-  that, because it is the source saying the name is missing: "Chloroflexi
-  bacterium TSY" carries a capitalized taxon and is still refused, since that
-  taxon is a phylum. Case matters — *Cyanobacterium aponinum* is a genus and
-  stays.
+  cluster and citation intact so a curator can restore it. NCBI may prefix a
+  genus with its culture status or bracket one whose placement is disputed.
+  Both "uncultured Candidatus Entotheonella sp." and "[Oscillatoria] sp. PCC
+  6506" name an organism a reader can look up. The search for a genus starts
+  after any lower-case rank noun and stops at a strain or isolate marker.
+  "Chloroflexi bacterium TSY" names only a phylum, while "marine bacterium
+  Streptomyces sp. ABC" still names a genus. Case matters. The capitalized
+  *Cyanobacterium* in *Cyanobacterium aponinum* counts as a genus. A known
+  container or top-level taxon ID sends even a named label to the same queue.
+  This check covers a limited list of IDs and cannot verify every name–ID pair.
 - *Cluster evidence is not compound evidence.* Sources grade a gene cluster, not
   a molecule. When the source entry names one compound the two coincide; when it
   names several, the same evidence is recorded against all of them and cannot say

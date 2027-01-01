@@ -1516,6 +1516,15 @@ def mode_of_action_from_roles(mechanism_roles: list[str], conf: dict,
                         f"{scope_caveat}{disagree} Not a curator's mechanistic review."), scope
 
 
+def concept_xrefs(identifier: str, group: list[Concept]) -> list[str]:
+    """Collect the candidate accessions in seed order before applying the identity gate."""
+    xrefs = _dedupe(x for c in group for x in c.xrefs
+                    if x != identifier and not x.startswith("antibioticmech:"))
+    for concept in (c for c in group if c.source == "ARO"):
+        xrefs.insert(0, concept.source_id)
+    return _dedupe(xrefs)
+
+
 def build_record(identifier: str, grounding_status: str, group: list[Concept],
                  conf: dict, source_version: str,
                  chebi_keys: dict[str, str] | None = None,
@@ -1593,11 +1602,7 @@ def build_record(identifier: str, grounding_status: str, group: list[Concept],
     parents = _dedupe(p for c in group for p in c.parents)
     if parents:
         record["parent_compounds"] = parents
-    xrefs = _dedupe(x for c in group for x in c.xrefs
-                    if x != identifier and not x.startswith("antibioticmech:"))
-    for concept in aro:
-        xrefs.insert(0, concept.source_id)
-    xrefs = _dedupe(xrefs)
+    xrefs = concept_xrefs(identifier, group)
     if roles:
         record["activity_roles"] = roles
     if structural_class:
@@ -3503,17 +3508,25 @@ _NON_ORGANISM_TAXA = {
 }
 
 
-def _genus_tokens(tokens: list[str]) -> list[str]:
-    """The genus-shaped names in `tokens`, minus status words and higher ranks."""
-    found = []
-    for token in tokens:
-        match = _GENUS_TOKEN.match(token)
+def _genus_position(tokens: list[str]) -> int | None:
+    """Search after the last rank noun and before a strain or isolate designation."""
+    start, stop = 0, len(tokens)
+    for pos, token in enumerate(tokens):
+        word = token.strip(".,:()")
+        if word.casefold() in {"strain", "isolate"}:
+            stop = pos
+            break
+        if word in _RANK_NOUNS:
+            start = pos + 1
+
+    for pos in range(start, stop):
+        match = _GENUS_TOKEN.match(tokens[pos])
         if not match or match.group(1) in _NOT_A_GENUS:
             continue
         if match.group(1).endswith(_HIGHER_RANK_SUFFIXES):
             continue
-        found.append(match.group(1))
-    return found
+        return pos
+    return None
 
 
 def producer_refusal_reason(taxon_id: str, taxon_label: str) -> str | None:
@@ -3546,27 +3559,22 @@ def non_organism_taxon_reason(taxon_id: str, taxon_label: str) -> str | None:
 
 
 def names_an_organism(label: str) -> bool:
-    """True when some token in the label is shaped like a genus.
+    """True when the name contains a genus-shaped token.
 
-    Any token, not the first one. NCBI routinely prefixes a genus it can name
-    with words for the culture status or the uncertainty of its placement, and
-    those prefixes do not make the name less of an identity: "uncultured
-    Candidatus Entotheonella sp." and "[Oscillatoria] sp. PCC 6506" both name a
-    genus a reader can look up, while "uncultured bacterium" and "fungal sp."
+    NCBI may prefix a genus with words for culture status or uncertainty
+    about its placement. "uncultured Candidatus Entotheonella sp." and
+    "[Oscillatoria] sp. PCC 6506" both name a genus a reader can look up,
+    while "uncultured bacterium" and "fungal sp."
     name none. Reading only the first token refused all four alike (#217).
 
     Brackets are NCBI's marker for a name whose generic placement is disputed,
     which is a taxonomic argument about a real organism, so they are stripped
     rather than treated as disqualifying.
 
-    A lower-case rank noun vetoes the label. "Chloroflexi bacterium TSY" carries
-    a capitalized taxon and still names no organism, because that taxon is a
-    phylum and "bacterium" beside it is the source saying so.
+    A lower-case rank noun ends the context prefix. In "Marine sediment
+    bacterium strain Alpha", both capitalized words are outside the name.
     """
-    tokens = label.split()
-    if _RANK_NOUNS & {token.strip(".,") for token in tokens}:
-        return False
-    return bool(_genus_tokens(tokens))
+    return _genus_position(label.split()) is not None
 
 
 # What MIBiG actually attached each reference to. Neither basis is evidence for
@@ -3608,9 +3616,8 @@ def split_organism_strain(label: str) -> tuple[str, str | None]:
     is returned whole with no strain rather than split on whitespace and hoped
     over.
 
-    The genus is looked for anywhere in the label, not only at its start, and
-    everything before it stays part of the name. NCBI prefixes a nameable genus
-    with its culture status and brackets one whose generic placement is disputed,
+    The prefix before the detected genus stays part of the name. NCBI may
+    prefix a genus with culture status or bracket one whose placement is disputed,
     so "uncultured Prochloron sp. 06037A" and "[Oscillatoria] sp. PCC 6506" both
     carry a collection number this would otherwise leave inside `taxon_label`.
     `names_an_organism` was widened to accept exactly those labels, and a
@@ -3618,11 +3625,7 @@ def split_organism_strain(label: str) -> tuple[str, str | None]:
     designation as part of the species name the day one matched (#224).
     """
     tokens = label.split()
-    genus = next(
-        (position for position, token in enumerate(tokens)
-         if (match := _GENUS_TOKEN.match(token)) and match.group(1) not in _NOT_A_GENUS),
-        None,
-    )
+    genus = _genus_position(tokens)
     if genus is None or len(tokens) < genus + 2:
         return label, None
     index = genus + 1
@@ -3664,24 +3667,14 @@ def mibig_sourced_producer_view(record: dict) -> list[dict]:
     ]
 
 
-def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Counter:
-    """Attach experimentally supported MIBiG producer/BGC evidence by InChIKey.
-
-    Names, database cross-references, and connectivity-only matches are never
-    identity evidence here. An inventory row with incomplete potential stereo,
-    or a key shared by multiple corpus records, is counted and skipped.
-    """
-    # Cleared here rather than in `merge`, because this is where it is filled.
-    # The two sibling lists are appended from inside `merge`'s call tree, so
-    # clearing at its entry is right for them; doing the same for this one would
-    # make correctness depend on the order the caller happens to use, and would
-    # leak state into any test calling this function directly (#227).
-    REFUSED_UNNAMED_PRODUCERS.clear()
+def eligible_mibig_producers(records: dict[str, dict]) -> tuple[dict[str, list[dict]], Counter]:
+    """Count matching inventory rows, then keep the first row per record, cluster and taxon."""
     rows = load_tsv(RAW_DIR / "mibig_producers.tsv")
     by_key: dict[str, list[str]] = defaultdict(list)
     for identifier, record in records.items():
-        key = record["chemical_structure"]["standard_inchi_key"]
-        by_key[key].append(identifier)
+        key = (record.get("chemical_structure") or {}).get("standard_inchi_key")
+        if key:
+            by_key[key].append(identifier)
 
     grouped: dict[str, list[dict]] = defaultdict(list)
     counts: Counter = Counter()
@@ -3702,24 +3695,39 @@ def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Co
         grouped[matches[0]].append(row)
         counts["matched"] += 1
 
+    eligible = {}
     for identifier, matched_rows in sorted(grouped.items()):
+        unique = {}
+        for row in sorted(matched_rows, key=lambda r: (r["mibig_accession"], r["compound_index"])):
+            unique.setdefault((row["mibig_accession"], row["taxon_id"]), row)
+        eligible[identifier] = list(unique.values())
+    return eligible, counts
+
+
+def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Counter:
+    """Attach experimentally supported MIBiG producer/BGC evidence by InChIKey.
+
+    Names, database cross-references, and connectivity-only matches are never
+    identity evidence here. An inventory row with incomplete potential stereo,
+    or a key shared by multiple corpus records, is counted and skipped.
+    """
+    # Cleared here rather than in `merge`, because this is where it is filled.
+    # The two sibling lists are appended from inside `merge`'s call tree, so
+    # clearing at its entry is right for them; doing the same for this one would
+    # make correctness depend on the order the caller happens to use, and would
+    # leak state into any test calling this function directly (#227).
+    REFUSED_UNNAMED_PRODUCERS.clear()
+    grouped, counts = eligible_mibig_producers(records)
+    for identifier, matched_rows in grouped.items():
         items = []
-        seen = set()
-        for row in sorted(
-            matched_rows,
-            key=lambda value: (value["mibig_accession"], value["compound_index"]),
-        ):
-            key = (row["mibig_accession"], row["taxon_id"])
-            if key in seen:
-                continue
-            seen.add(key)
+        for row in matched_rows:
             refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
             if refusal:
                 REFUSED_UNNAMED_PRODUCERS.append((
                     identifier, row["mibig_accession"],
                     f"{row['mibig_accession']}: {refusal} The cluster and its citation "
                     "are real; the producer claim is not published."))
-                counts["refused_unnamed_producer"] += 1
+                counts["refused_producers"] += 1
                 continue
             taxon_label, strain = split_organism_strain(row["taxon_label"])
             # Schema order, optional slots dropped afterwards -- see the same
@@ -3762,6 +3770,18 @@ def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Co
             records[identifier]["producer_organisms"] = items
             _history_last(records[identifier])
     return counts
+
+
+def format_mibig_counts(counts: Counter) -> str:
+    """Report refused claims together, whether the label or the identifier failed."""
+    return (
+        "MIBiG producers: "
+        f"matched={counts['matched']} "
+        f"refused_producers={counts['refused_producers']} "
+        f"published={counts['published']} "
+        f"ambiguous={counts['ambiguous_stereochemistry'] + counts['ambiguous_corpus_identity']} "
+        f"out_of_scope={counts['out_of_scope']}"
+    )
 
 
 FDA_CLINICAL_SOURCE = "DRUGS_AT_FDA"
@@ -4552,15 +4572,7 @@ def main() -> int:
         f"records={hivdb_counts['matched_records']}",
         file=sys.stderr,
     )
-    print(
-        "  MIBiG producers: "
-        f"matched={mibig_counts['matched']} "
-        f"refused_unnamed={mibig_counts['refused_unnamed_producer']} "
-        f"published={mibig_counts['published']} "
-        f"ambiguous={mibig_counts['ambiguous_stereochemistry'] + mibig_counts['ambiguous_corpus_identity']} "
-        f"out_of_scope={mibig_counts['out_of_scope']}",
-        file=sys.stderr,
-    )
+    print(f"  {format_mibig_counts(mibig_counts)}", file=sys.stderr)
     print(
         "  Drugs@FDA status: "
         f"products={fda_counts['matched_products']} records={fda_counts['matched_records']} "
