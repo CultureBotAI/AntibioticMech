@@ -721,13 +721,16 @@ def test_producer_table_description_is_unique_and_explains_shared_evidence(repo_
         r={"label": "Example", "producer_organisms": [producer]}, root="../", stats={})
     assert "cluster inherited" in page
     table = re.search(r'<table[^>]*aria-describedby="([^"]+)"[^>]*>\s*'
-                      r'<caption>Producer organisms</caption>', page)
+                      r'<caption>(.*?)</caption>', page, re.S)
     assert table
-    description = table.group(1)
+    description, caption = table.groups()
+    assert caption.startswith("Producer organisms")
+    assert "An empty cell in Cluster link evidence does not mean weaker support." in caption
+    assert "Evidence" in caption and "curator-authored" in caption
+    assert page.count("weaker support") == 1
     assert page.count(f'id="{description}"') == 1
-    assert page.count("An empty cell is not weaker support") == 1
     explanation = re.search(rf'<p[^>]*id="{re.escape(description)}"[^>]*>(.*?)</p>', page, re.S)
-    assert explanation and "An empty cell is not weaker support" in explanation.group(1)
+    assert explanation and "the evidence is marked inherited" in explanation.group(1)
 
 
 def test_antiseptic_fallback_explains_the_role_priorities(repo_root):
