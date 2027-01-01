@@ -27,7 +27,7 @@ def _skill_docs() -> list[str]:
     ]
 
 
-DOC_FILES = ["README.md", "CLAUDE.md", "pyproject.toml", "docs/HARMONIZATION.md",
+DOC_FILES = ["README.md", "history/README.md", "CLAUDE.md", "pyproject.toml", "docs/HARMONIZATION.md",
              "docs/CURATION.md", "docs/NCBI_AST_INVENTORY.md", "NEXT_TASKS.md",
              # Skills are instructions an agent will follow literally, so a
              # command that does not exist is worse here than in prose.
@@ -739,3 +739,22 @@ def test_reseed_guide_limits_the_shared_retrieval_date_to_chebi_and_aro(repo_roo
     assert "all manifested downloads" not in paragraph.replace("*", "")
     for term in ("ChEBI files", "ARO", "`aro.obo`", "`retrieved_on`", "UTC", "latest modification time"):
         assert term in paragraph
+
+
+def test_history_guide_checks_both_kinds_of_reference(repo_root, monkeypatch):
+    import pytest
+
+    guide = "history/README.md"
+    assert guide in DOC_FILES
+    read_text = Path.read_text
+    for broken, check in [
+        ("scripts/missing_history_script.py", test_every_referenced_script_exists),
+        ("just missing-history-recipe", test_every_referenced_just_target_exists),
+    ]:
+        def inject(path, *args, reference=broken, **kwargs):
+            return reference if path == repo_root / guide else read_text(path, *args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "read_text", inject)
+            with pytest.raises(AssertionError, match=re.escape(f"{guide}: {broken}")):
+                check(repo_root)

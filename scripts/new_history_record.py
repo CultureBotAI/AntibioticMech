@@ -29,8 +29,9 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import hashlib
+import re
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.parse import urlsplit
 
 import yaml
@@ -80,6 +81,15 @@ DEFAULT_ACTOR = "claude-code"
 _VALIDATOR: Validator | None = None
 
 
+def _safe_component(value: str) -> bool:
+    """Preserve Unicode slugs verbatim while rejecting empty or nested paths."""
+    return bool(value.strip().strip(".")) and "/" not in value and "\\" not in value and "\0" not in value
+
+
+def _actor_token(name: str) -> str:
+    return re.sub(r"[^\w-]+", "-", name.lower()).strip("-")
+
+
 def session_id(timestamp: str, tool: str, seed: str) -> str:
     """`<compact-timestamp>-<tool>-<6 hex>`, matching the existing records.
 
@@ -113,13 +123,43 @@ def _link(value: str, kind: str) -> str:
     return value
 
 
-def build(args: argparse.Namespace, timestamp: str) -> tuple[dict, Path]:
-    target_path = f"{args.target_root.rstrip('/')}/{args.slug}.yaml" \
-        if args.target_root else args.path
-    if not target_path:
-        raise SystemExit("error: pass --target-root (with --slug) or --path")
+def _check_record_target(target: Path, slug: str, event: str) -> None:
+    """Validate at write time. Historical records may move in a later seed."""
+    from seed_from_sources import CLASS_DIRS, CORPUS_DIR, read_lockfile_paths
 
-    sid = session_id(timestamp, args.actor_name,
+    if (target.name != f"{slug}.yaml" or target.parent.parent != CORPUS_DIR
+            or target.parent.name not in CLASS_DIRS.values()):
+        raise SystemExit("error: expected data/antibiotics/<class-dir>/<slug>.yaml")
+    locked = next((p for p in read_lockfile_paths().values() if p.stem == slug), None)
+    if locked is None and event == "CREATE":
+        return
+    if target != locked:
+        raise SystemExit("error: record target does not match PATHS.tsv")
+    if event != "CREATE" and not target.is_file():
+        raise SystemExit("error: record target does not exist")
+
+
+def build(args: argparse.Namespace, timestamp: str) -> tuple[dict, Path]:
+    if args.target_root is not None:
+        if args.kind != "record" or not args.slug or not args.target_root:
+            raise SystemExit("error: --target-root requires --kind record and --slug")
+        target_path = f"{args.target_root.rstrip('/')}/{args.slug}.yaml"
+    else:
+        target_path = args.path
+    if (not target_path or not Path(target_path).name or Path(target_path).is_absolute()
+            or PureWindowsPath(target_path).drive or "\\" in target_path
+            or ".." in Path(target_path).parts):
+        raise SystemExit("error: expected a repository-relative target path without '..'")
+
+    slug = args.slug or Path(target_path).stem
+    if not _safe_component(slug):
+        raise SystemExit("error: slug must be one non-dot path component")
+    if args.kind == "record":
+        _check_record_target(REPO_ROOT / target_path, slug, args.event)
+    token = _actor_token(args.actor_name)
+    if not _safe_component(args.actor_name) or not token or not _safe_component(timestamp):
+        raise SystemExit("error: unsafe actor name or timestamp")
+    sid = session_id(timestamp, token,
                      f"{target_path}|{args.summary}|{args.details}")
     actor = {"type": args.actor_type, "name": args.actor_name}
     for field, value in (("model", args.model), ("agent_tool", args.agent_tool),
@@ -164,8 +204,9 @@ def build(args: argparse.Namespace, timestamp: str) -> tuple[dict, Path]:
                   "target": record["target"], "session": record["session"],
                   "links": links, "events": record["events"]}
 
-    out_dir = (Path(args.history_root) / KIND_DIRS[args.kind]
-               / (args.slug or Path(target_path).stem))
+    out_dir = Path(args.history_root) / KIND_DIRS[args.kind] / slug
+    if not out_dir.resolve().is_relative_to(Path(args.history_root).resolve()):
+        raise SystemExit("error: history path leaves the history root")
     return record, out_dir / f"{sid}.yaml"
 
 
@@ -225,14 +266,38 @@ def history_link_errors(instance: object) -> list[str]:
     return errors
 
 
-def history_validation_errors(path: Path) -> list[str]:
+def _layout_errors(path: Path, instance: dict) -> list[str]:
+    target = instance["target"]
+    slug = target.get("slug") or Path(target["path"]).stem
+    if not _safe_component(slug) or path.parent.parts[-2:] != (KIND_DIRS[target["kind"]], slug):
+        return ["history directory does not match target kind and slug"]
+    if target["kind"] == "record" and Path(target["path"]).name != f"{slug}.yaml":
+        return ["record target filename does not match its slug"]
+    if path.stem != instance["session"]["id"]:
+        return ["filename must match session.id"]
+    for actor in instance["session"]["actors"]:
+        if not _safe_component(actor["name"]) or not _actor_token(actor["name"]):
+            return ["unsafe actor name"]
+    return []
+
+
+def _event_text_error(value: str) -> str | None:
+    text = value.strip()
+    if not text:
+        return "must not be blank"
+    if text.startswith("TODO: replace this placeholder"):
+        return "still contains TODO: replace this placeholder"
+    return None
+
+
+def history_validation_errors(path: Path, *, check_layout: bool = False) -> list[str]:
     """Return ERROR messages for one history record, or an empty list."""
     try:
         instance = yaml.safe_load(path.read_text())
-    except (OSError, yaml.YAMLError) as exc:
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
         return [f"{type(exc).__name__}: {exc}"]
-    if instance is None:
-        return ["record parsed as empty"]
+    if not isinstance(instance, dict):
+        return [f"top level must be one record (a mapping); got {type(instance).__name__}"]
 
     try:
         report = _get_validator().validate(instance, target_class="HistoryRecord")
@@ -240,27 +305,36 @@ def history_validation_errors(path: Path) -> list[str]:
         return [f"{type(exc).__name__}: {exc}"]
     errors = [result.message for result in report.results
               if result.severity == Severity.ERROR]
+    if not errors:
+        for index, event in enumerate(instance["events"]):
+            for field in ("summary", "details"):
+                if problem := _event_text_error(event[field]):
+                    errors.append(f"events[{index}].{field} {problem}")
+        for actor in instance["session"]["actors"]:
+            if actor["type"] == "ai_agent":
+                conflict = actor_conflict(actor["name"], actor.get("agent_tool", ""),
+                                          actor.get("model", ""))
+                if conflict:
+                    errors.append(conflict)
+    if check_layout and not errors:
+        errors.extend(_layout_errors(path, instance))
     return [*errors, *history_link_errors(instance)]
 
 
-def default_actor_conflict(args: argparse.Namespace) -> str | None:
-    """Why the default actor name would mislabel this session, or None.
-
-    Only an actor name the caller did NOT pass is checked: an explicit
-    `--actor-name` is the caller's statement and is written as given. An empty
-    one is not a statement, and would fall back to the default.
-    """
-    if args.actor_name:
+def actor_conflict(name: str, tool: str, model: str, *, default: bool = False) -> str | None:
+    """Check known AI harnesses, leaving human names and unknown tools alone."""
+    harness = _actor_token(name)
+    if harness not in {"claude-code", "codex"}:
         return None
-    if args.actor_type != "ai_agent":
-        return (f"--actor-type {args.actor_type} needs an explicit --actor-name; "
-                f"the default {DEFAULT_ACTOR!r} names an AI agent harness")
-    if args.agent_tool and args.agent_tool != DEFAULT_ACTOR:
-        return (f"--agent-tool {args.agent_tool} contradicts the default --actor-name "
-                f"{DEFAULT_ACTOR}; pass --actor-name for the harness that ran")
-    if args.model and not args.model.lower().startswith("claude"):
-        return (f"--model {args.model} is not a Claude model, but --actor-name defaults "
-                f"to {DEFAULT_ACTOR}; pass --actor-name for the harness that ran")
+    if tool and _actor_token(tool) != harness:
+        qualifier = "the default " if default else ""
+        return f"--agent-tool {tool} contradicts {qualifier}--actor-name {name}"
+    if model:
+        claude = model.strip().lower().startswith("claude")
+        if harness == "claude-code" and not claude:
+            return f"--model {model} is not a Claude model for --actor-name {name}"
+        if harness == "codex" and claude:
+            return f"--model {model} contradicts --actor-name {name}"
     return None
 
 
@@ -292,18 +366,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--kind", required=True, choices=sorted(KINDS))
     ap.add_argument("--slug", default="", help="target identifier / directory name")
-    ap.add_argument("--path", default="",
-                    help="repo-relative path to the target; required for --kind other")
-    ap.add_argument("--target-root", default="",
-                    help="directory the target lives in, used to derive --path from --slug")
+    target = ap.add_mutually_exclusive_group(required=True)
+    target.add_argument("--path", help="repository-relative target path")
+    target.add_argument("--target-root", help="record class directory, requires --slug")
     ap.add_argument("--event", default="EDIT", choices=EVENTS)
     ap.add_argument("--outcome", default="changed", choices=OUTCOMES)
     ap.add_argument("--summary", required=True, help="one short line")
-    ap.add_argument("--details", default="",
+    ap.add_argument("--details",
                     help="the substance; if omitted a TODO placeholder is written "
                          "for you to edit")
     ap.add_argument("--sections", default="", help="comma-separated")
-    # None rather than DEFAULT_ACTOR, so default_actor_conflict can tell a name
+    # None rather than DEFAULT_ACTOR, so we can distinguish a name
     # the caller gave from one they left unset. Resolved to the default below.
     ap.add_argument("--actor-name", default=None,
                     help=f"defaults to {DEFAULT_ACTOR}, which is refused when "
@@ -323,10 +396,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--timestamp", default="",
                     help="ISO-8601 UTC; defaults to now. Set it for a reproducible id.")
     args = ap.parse_args(argv)
-    conflict = default_actor_conflict(args)
-    if conflict:
-        raise SystemExit(f"error: {conflict}")
+    for field in ("summary", "details"):
+        value = getattr(args, field)
+        if value is not None:
+            if problem := _event_text_error(value):
+                raise SystemExit(f"error: --{field} {problem}")
+            setattr(args, field, value.strip())
+    args.details = args.details or ""
+    default = not args.actor_name
+    if default and args.actor_type != "ai_agent":
+        raise SystemExit(f"error: --actor-type {args.actor_type} needs an explicit --actor-name")
     args.actor_name = args.actor_name or DEFAULT_ACTOR
+    if args.actor_type == "ai_agent":
+        conflict = actor_conflict(args.actor_name, args.agent_tool, args.model, default=default)
+        if conflict:
+            raise SystemExit(f"error: {conflict}")
 
     timestamp = args.timestamp or _dt.datetime.now(
         _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

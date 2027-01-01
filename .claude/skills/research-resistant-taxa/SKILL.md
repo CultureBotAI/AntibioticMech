@@ -134,9 +134,14 @@ unless the request is to add reusable tooling:
    separately supported, `resistance_mechanisms` entries;
 4. add a `Discussion` only for a concrete unresolved representation gap, source
    conflict or taxon/strain ambiguity;
-5. call `record_curation_event(..., curator="codex",
-   action="CURATED_RESISTANT_TAXA", llm_assisted=True, changes=...)`; and
-6. write with `write_validated_antibiotic`.
+5. identify the actual actor. Use `claude` inline and `claude-code` on the
+   sidecar in Claude Code, or `codex` in both places in Codex. Call
+   `record_curation_event(..., curator=inline_actor,
+   action="CURATED_RESISTANT_TAXA", llm_assisted=True, changes=...)`.
+6. Write with `write_validated_antibiotic`.
+7. After a successful change, run `just new-history` for the target with
+   the matching `--actor-name`, `--agent-tool` and actual `--model`. Follow
+   `history/README.md` and check the sidecar with `just validate-history`.
 
 Skip the write and do not append a history event if the source review produced
 no substantive record change.
