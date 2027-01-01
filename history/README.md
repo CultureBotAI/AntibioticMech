@@ -59,6 +59,17 @@ for a Codex session, a GitHub login with `--actor-type human` — together with
 default harness names for contradictions with the tool and model. Verify
 `session.actors` before committing.
 
+Use the same actor in both layers. For a successful edit, append the inline
+event, write the validated record, then use `just new-history` for the session.
+
+| Session | Inline `CurationEvent.curator` | Sidecar `session.actors[].name` and `agent_tool` |
+|---|---|---|
+| Claude Code | `claude` | `claude-code` |
+| Codex | `codex` | `codex` |
+
+For a human edit use the human's identifier in both places and set
+`--actor-type human`. Omit the model and agent tool for a human actor.
+
 A record's slug is its filename stem: the `slug` column of
 `data/antibiotics/PATHS.tsv`, verbatim, Greek letters included (`β-punicalagin`
 and `punicalagin` are different records with different history directories).
