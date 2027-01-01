@@ -122,8 +122,9 @@
 
   function nearestPoint(event) {
     const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+    if (!rect.width || !rect.height) return null;
+    const x = (event.clientX - rect.left) * state.width / rect.width;
+    const y = (event.clientY - rect.top) * state.height / rect.height;
     let closest = null;
     let closestDistance = 144;
     state.visible.forEach((record) => {

@@ -40,7 +40,10 @@ async function openMap({data, width = 640, height = 480, dpr = 1, blocked = fals
   const history = {replaceState(_state, _unused, url) { location.href = url; }};
   const window = {location, history, devicePixelRatio: dpr};
   const document = {getElementById: get, createElement: () => new Element(), createTextNode: s => s};
-  const fetch = async () => {
+  get('chemical-map').dataset.identifiers = 'ids';
+  const fetch = async url => {
+    if (url === 'ids') return {ok: true, json: async () =>
+      Object.fromEntries(data.records.map(r => [r.identifier, []]))};
     if (blocked) throw new Error('blocked');
     return {ok: true, json: async () => data};
   };
@@ -72,5 +75,27 @@ async function sequence() {
   }
 }
 
-const cases = {sequence};
+const data = {records: [
+  {identifier:'A', label:'Alpha', x:10, y:0, antimicrobial_class:'FIRST', synonyms:[],
+    neighbors:[{identifier:'B', distance:0.5}]},
+  {identifier:'B', label:'Beta', x:0, y:10, antimicrobial_class:'SECOND', synonyms:[], neighbors:[]}
+]};
+
+async function pointer() {
+  for (const dpr of [1, 2]) {
+    for (const [width, height] of [[240, 300], [640, 480]]) {
+      const {get, points, box, location} = await openMap({width, height, dpr, data});
+      const canvas = get('map-canvas');
+      assert.equal(points.length, 2);
+      const event = {clientX: box.left + points[0].x * dpr * width / canvas.width,
+                     clientY: box.top + points[0].y * dpr * height / canvas.height};
+      canvas.fire('pointermove', event);
+      assert.equal(get('map-tooltip').textContent, 'Alpha · A');
+      canvas.fire('click', event);
+      assert.equal(location.searchParams.get('id'), 'A');
+    }
+  }
+}
+
+const cases = {sequence, pointer};
 cases[process.argv[2]]();
