@@ -553,3 +553,24 @@ def test_explicit_harness_conflicts_fail_for_writer_and_gate(tmp_path, name, too
 def test_consistent_history_actors_pass_both_checks(tmp_path, args):
     _, path = _run(tmp_path, *args)
     assert history_validation_errors(path, check_layout=True) == []
+
+
+@pytest.mark.parametrize("field,value", [
+    ("details", ""), ("details", "  \n "), ("details", "\n " + CLAW_PLACEHOLDER),
+    ("summary", " \t"), ("summary", "  " + CLAW_PLACEHOLDER),
+])
+def test_history_text_must_be_substantive_in_every_event(tmp_path, field, value):
+    doc, path = _run(tmp_path / "valid")
+    doc["events"].append({**doc["events"][0], field: value})
+    path.write_text(yaml.safe_dump(doc))
+    assert history_validation_errors(path, check_layout=True)
+    with pytest.raises(SystemExit):
+        _run(tmp_path / "invalid", f"--{field}", value)
+    assert not list((tmp_path / "invalid").rglob("*.yaml"))
+
+
+def test_meaningful_history_text_is_trimmed(tmp_path):
+    doc, path = _run(tmp_path, "--summary", " Summary ", "--details", " \n Done.  ")
+    assert doc["events"][0]["summary"] == "Summary"
+    assert doc["events"][0]["details"] == "Done."
+    assert history_validation_errors(path, check_layout=True) == []

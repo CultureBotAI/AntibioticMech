@@ -281,6 +281,15 @@ def _layout_errors(path: Path, instance: dict) -> list[str]:
     return []
 
 
+def _event_text_error(value: str) -> str | None:
+    text = value.strip()
+    if not text:
+        return "must not be blank"
+    if text.startswith("TODO: replace this placeholder"):
+        return "still contains TODO: replace this placeholder"
+    return None
+
+
 def history_validation_errors(path: Path, *, check_layout: bool = False) -> list[str]:
     """Return ERROR messages for one history record, or an empty list."""
     try:
@@ -297,6 +306,10 @@ def history_validation_errors(path: Path, *, check_layout: bool = False) -> list
     errors = [result.message for result in report.results
               if result.severity == Severity.ERROR]
     if not errors:
+        for index, event in enumerate(instance["events"]):
+            for field in ("summary", "details"):
+                if problem := _event_text_error(event[field]):
+                    errors.append(f"events[{index}].{field} {problem}")
         for actor in instance["session"]["actors"]:
             if actor["type"] == "ai_agent":
                 conflict = actor_conflict(actor["name"], actor.get("agent_tool", ""),
@@ -359,7 +372,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--event", default="EDIT", choices=EVENTS)
     ap.add_argument("--outcome", default="changed", choices=OUTCOMES)
     ap.add_argument("--summary", required=True, help="one short line")
-    ap.add_argument("--details", default="",
+    ap.add_argument("--details",
                     help="the substance; if omitted a TODO placeholder is written "
                          "for you to edit")
     ap.add_argument("--sections", default="", help="comma-separated")
@@ -383,6 +396,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--timestamp", default="",
                     help="ISO-8601 UTC; defaults to now. Set it for a reproducible id.")
     args = ap.parse_args(argv)
+    for field in ("summary", "details"):
+        value = getattr(args, field)
+        if value is not None:
+            if problem := _event_text_error(value):
+                raise SystemExit(f"error: --{field} {problem}")
+            setattr(args, field, value.strip())
+    args.details = args.details or ""
     default = not args.actor_name
     if default and args.actor_type != "ai_agent":
         raise SystemExit(f"error: --actor-type {args.actor_type} needs an explicit --actor-name")
