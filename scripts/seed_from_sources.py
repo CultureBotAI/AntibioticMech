@@ -3397,7 +3397,6 @@ MIBIG_PRODUCER_SOURCE = "MIBIG"
 # four tokens followed by a strain; "Streptomyces rochei NBRC 12908" is a name of
 # two.
 _RANK_MARKERS = ("subsp.", "var.", "f.", "pv.", "sp.", "bv.", "serovar")
-_EPITHET = re.compile(r"^[a-z][a-z-]+$")
 
 # The inventory is faithful to MIBiG's wording; the corpus speaks the schema's
 # closed vocabulary. Mapping here rather than in the extractor keeps the
@@ -3467,9 +3466,14 @@ _RANK_NOUNS = frozenset({"bacterium", "archaeon", "organism", "fungus",
 # Chloroflexi from a genus without also refusing real ones.
 _HIGHER_RANK_SUFFIXES = ("aceae", "ales")
 _GENUS_TOKEN = re.compile(r"^\[?([A-Z][a-z]{2,})\]?$")
-# What follows a genus in a species name: an epithet, or the word for a species
-# that is not named.
-_AFTER_GENUS = re.compile(r"^(?:[a-z][a-z-]{2,}|spp?|cf|aff)[.,]?$")
+_STRAIN_MARKERS = frozenset({"strain", "str", "isolate", "clone"})
+# A lower-case word can introduce a designation, describe the source or
+# qualify an existing species name without supplying an epithet itself.
+_NON_EPITHETS = _STRAIN_MARKERS | _RANK_NOUNS | {
+    "type", "sample", "culture", "voucher", "isolation", "isolated",
+    "from", "of", "in", "on", "at", "by", "for", "with", "and", "or", "the", "to", "as", "is",
+    "subspecies", "variety", "biovar", "pathovar", "serotype", "subtype",
+} | {marker.rstrip(".") for marker in _RANK_MARKERS}
 
 # NCBI nodes that are containers rather than organisms. A label beside one is
 # asserting something the identifier cannot support. #94 required a taxon CURIE
@@ -3511,6 +3515,19 @@ _NON_ORGANISM_TAXA = {
 }
 
 
+def _can_follow_genus(token: str) -> bool:
+    """Use the same species token for genus detection and strain splitting."""
+    word = token[:-1] if token.endswith((".", ",")) else token
+    # Preserve the established open-name qualifiers, including "sp." after a genus.
+    if word in {"sp", "spp", "cf", "aff"}:
+        return True
+    return (
+        word not in _NON_EPITHETS
+        and len(word) >= 2
+        and re.fullmatch(r"[a-z]+(?:-[a-z]+)*", word) is not None
+    )
+
+
 def _genus_position(tokens: list[str]) -> int | None:
     """Search after the last rank noun and before a strain or isolate designation.
 
@@ -3522,7 +3539,7 @@ def _genus_position(tokens: list[str]) -> int | None:
     for pos, token in enumerate(tokens):
         word = token.strip(".,:()")
         # Stripping punctuation above also normalizes the abbreviation "str.".
-        if word.casefold() in {"strain", "str", "isolate", "clone"}:
+        if word.casefold() in _STRAIN_MARKERS:
             stop = pos
             break
         if word in _RANK_NOUNS:
@@ -3534,7 +3551,7 @@ def _genus_position(tokens: list[str]) -> int | None:
             continue
         if match.group(1).endswith(_HIGHER_RANK_SUFFIXES):
             continue
-        if start and not any(_AFTER_GENUS.match(after) for after in tokens[pos + 1:stop][:1]):
+        if start and (pos + 1 >= stop or not _can_follow_genus(tokens[pos + 1])):
             continue
         return pos
     return None
@@ -3640,10 +3657,9 @@ def split_organism_strain(label: str) -> tuple[str, str | None]:
     if genus is None or len(tokens) < genus + 2:
         return label, None
     index = genus + 1
-    if tokens[index] == "sp." or _EPITHET.match(tokens[index]):
-        index += 1
-    else:
+    if not _can_follow_genus(tokens[index]):
         return label, None
+    index += 1
     # Consume "subsp. tularensis" and friends.
     while index + 1 < len(tokens) and tokens[index] in _RANK_MARKERS:
         index += 2

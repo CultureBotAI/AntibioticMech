@@ -702,6 +702,13 @@ def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(mon
         "uncultured bacterium Ames",
         "uncultured bacterium Amber 12",
         "uncultured bacterium Amber clone 12",
+        "uncultured bacterium Amber type strain 12",
+        "uncultured bacterium Amber from soil",
+        "uncultured bacterium Amber serovar 12",
+        "uncultured bacterium Amber subsp. minor",
+        "uncultured bacterium Amber biovar 12",
+        "uncultured bacterium Amber sample 12",
+        "uncultured bacterium Amber in soil",
         "bacterium Lincoln",
     ],
 )
@@ -715,23 +722,43 @@ def test_context_and_designations_cannot_supply_a_genus(monkeypatch, label):
     queue = unnamed_producer_queue([record])
     counts = seed.attach_mibig_producers({"one": record}, "test")
     assert counts["matched"] == 1
+    assert counts["published"] == 0
+    assert counts["refused_producers"] == 1
+    assert not seed.names_an_organism(label)
     assert "producer_organisms" not in record
     assert [(item["queue"], item["source_id"]) for item in queue] == [("unnamed-producer", "BGC1")]
     assert seed.split_organism_strain(label) == (label, None)
 
 
-def test_genus_between_context_and_strain_is_kept(monkeypatch):
+@pytest.mark.parametrize("word", ["type", "from", "serovar", "isolate", "subsp", "in"])
+def test_designation_or_context_is_not_a_species_epithet(word):
+    from seed_from_sources import split_organism_strain
+
+    label = f"Example {word} 12"
+    assert split_organism_strain(label) == (label, None)
+
+
+@pytest.mark.parametrize(("name", "strain"), [
+    ("Marine sediment bacterium Example species", "Alpha"),
+    ("Example xy", "12"),
+    ("marine bacterium Example xy", "12"),
+    ("marine bacterium Example alpha", "12"),
+])
+def test_genus_between_context_and_strain_is_kept(monkeypatch, name, strain):
     import seed_from_sources as seed
     from curation_worklist import unnamed_producer_queue
 
-    name = "Marine sediment bacterium Example species"
-    row = _producer_candidate(taxon_label=f"{name} strain Alpha")
+    label = f"{name} strain {strain}"
+    row = _producer_candidate(taxon_label=label)
     monkeypatch.setattr(seed, "load_tsv", lambda path: [row])
     record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
     assert unnamed_producer_queue([record]) == []
-    seed.attach_mibig_producers({"one": record}, "test")
+    assert seed.names_an_organism(label)
+    assert seed.split_organism_strain(label) == (name, strain)
+    counts = seed.attach_mibig_producers({"one": record}, "test")
+    assert counts["published"] == 1
     (producer,) = record["producer_organisms"]
-    assert (producer["taxon_label"], producer["strain"]) == (name, "Alpha")
+    assert (producer["taxon_label"], producer["strain"]) == (name, strain)
 
 
 def test_strain_abbreviation_does_not_hide_a_preceding_genus(monkeypatch):
