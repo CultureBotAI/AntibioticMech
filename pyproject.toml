@@ -51,6 +51,9 @@ dependencies = [
     "setuptools<82",
 ]
 
+[project.entry-points."oaklib.plugins"]
+antibioticinventory = "antibioticmech.validation.inventory_labels:AntibioticInventoryImplementation"
+
 [project.optional-dependencies]
 # Local text-embedding stack (scripts/embed_*.py). Heavy (torch), deliberately
 # out of the core install: the recipes run on system python, and neither `just

@@ -13,6 +13,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
+ID_LABEL_CHECK = [sys.executable, "scripts/validate_id_label_correspondence.py"]
+
 COMMANDS = [
     (
         "PathwayMech links",
@@ -65,6 +67,11 @@ COMMANDS = [
         "Closed-mode validation checks every record's shape, including unknown fields.",
     ),
     (
+        "source labels",
+        ID_LABEL_CHECK,
+        "ChEBI and ARO source names and structural classes must match the pinned inventories.",
+    ),
+    (
         "corpus reproduction",
         [sys.executable, "scripts/verify_corpus.py"],
         "A schema-valid hand edit is still invalid unless the corpus reproduces from its inventories.",
@@ -93,6 +100,10 @@ def main() -> int:
         print(f"why: {rationale}", flush=True)
         completed = subprocess.run(command, cwd=REPO_ROOT, check=False)
         if completed.returncode:
+            if command == ID_LABEL_CHECK:
+                # Report mode exits zero. Keep the enforcing run's failure.
+                subprocess.run([*command, "--report", "reports/id_label_drift.tsv"],
+                               cwd=REPO_ROOT, check=False)
             print(f"qc stopped: {name} failed with exit code {completed.returncode}",
                   file=sys.stderr)
             return completed.returncode
