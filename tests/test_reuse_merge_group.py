@@ -133,7 +133,11 @@ def test_workflow_preserves_contract_and_defaults_to_build():
     job = workflow["jobs"]["qc"]
     assert "name" not in job and "if" not in job
     checkout, probe, setup, sync, reviews, gate, failure = job["steps"]
-    assert checkout["uses"].startswith("actions/checkout") and checkout["with"]["fetch-depth"] == 0
+    # Reviewed Node 24 releases. Recheck the runtimes when updating the pins.
+    assert checkout["uses"] == "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+    assert setup["uses"] == "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
+    assert failure["uses"] == "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+    assert checkout["with"]["fetch-depth"] == 0
     assert "if" not in checkout
     assert checkout["with"]["persist-credentials"] is False
     assert probe["if"] == (
@@ -144,7 +148,6 @@ def test_workflow_preserves_contract_and_defaults_to_build():
     assert probe["env"] == {"GH_TOKEN": "${{ github.token }}"}
     # A verified repeat still populates the main-branch dependency cache.
     assert "if" not in setup and "if" not in sync
-    assert setup["uses"].startswith("astral-sh/setup-uv@")
     assert setup["with"]["enable-cache"] is True
     assert sync["run"] == "uv sync --extra dev --extra chemical-map"
     assert "github.event.merge_group.base_sha" in job["env"]["RECORD_REVIEW_BASE"]
@@ -155,7 +158,6 @@ def test_workflow_preserves_contract_and_defaults_to_build():
         assert step["if"] == "steps.reuse.outcome != 'success' || steps.reuse.outputs.reused != 'true'"
         assert not step.get("continue-on-error")
     assert failure["if"] == "failure()"
-    assert failure["uses"].startswith("actions/upload-artifact@")
     assert failure["with"] == {
         "name": "validation-failures", "path": "reports/", "if-no-files-found": "ignore",
     }
