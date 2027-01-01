@@ -223,3 +223,15 @@ def test_record_reference_locations_link_known_ids_and_escape_unknowns():
     ]:
         assert f'<a href="{url}">{value}</a>' in page
     assert "unknown:&lt;raw&gt;</span>" in page and "<raw>" not in page
+
+
+def test_landing_class_buttons_and_table_have_identical_destinations(tmp_path, monkeypatch):
+    import re
+
+    folders = _render_sample_site(tmp_path, monkeypatch)
+    page = (tmp_path / "index.html").read_text()
+    buttons = re.findall(r'class="btn" href="(class/[^"]+\.html)"', page)
+    table = re.findall(r'<a href="(class/[^"]+\.html)"', page)
+    assert len(folders) > 4
+    assert buttons == table
+    assert sorted(table) == sorted(f"class/{folder}.html" for folder in folders)
