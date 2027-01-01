@@ -232,9 +232,10 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   two lower-case ASCII letters, optionally enclosed in square brackets).
   After removing the brackets, reject endings `aceae` and `ales`.
 
-  **Reserved words.** None of these can supply a genus, an epithet or the
-  value after any rank marker. Compare each run of ASCII letters and digits
-  without regard to case, including inside brackets and hyphenated words.
+  **Reserved words.** These cannot supply a genus, epithet or rank value.
+  The sole exception is a single capital F after serovar. Compare each run
+  of ASCII letters and digits without regard to case, including inside
+  brackets and hyphenated words.
   `aff`, `and`, `as`, `at`, `biovar`, `bv`, `by`, `ca`, `candidatus`, `cf`,
   `clone`, `culture`, `f`, `for`, `forma`, `from`, `in`, `is`, `isolate`,
   `isolated`, `isolation`, `of`, `on`, `or`, `pathovar`, `pv`, `sample`,
@@ -258,7 +259,7 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
 
   A failed parse keeps the complete label for review, including
   comparisons such as `subsp. cf. Polar` or trailing prose such as
-  `strain A2 (from Pond)`. A parenthesized collection
+  `strain A2 (From: Pond)` or `strain A2 (Cf. Polar)`. A parenthesized collection
   code such as `NX 17 (QR 39)` stays intact. A known container or top-level
   taxon ID always vetoes publication. The pattern cannot verify a name
   against its ID.

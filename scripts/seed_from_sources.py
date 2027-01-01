@@ -3547,7 +3547,7 @@ def _is_epithet(token: str) -> bool:
 
 def _starts_prose(token: str) -> bool:
     # Keep collection codes such as "(QR 39)" but catch "(from Pond)".
-    word = token.lstrip("([")
+    word = token.lstrip("([").rstrip(":.")
     return word[:1].islower() or (not word.isupper() and word.lower() in _NAME_MARKERS)
 
 
@@ -3581,7 +3581,8 @@ def _producer_name(label: str) -> tuple[str, str | None] | None:
         return None
     index += 1
     while index < len(tokens) and tokens[index] in _RANK_MARKERS:
-        if index + 1 == len(tokens) or not _is_name_value(tokens[index + 1]):
+        serovar_f = tokens[index:index + 2] == ["serovar", "F"]
+        if index + 1 == len(tokens) or not (serovar_f or _is_name_value(tokens[index + 1])):
             return None
         index += 2
     if index == len(tokens):

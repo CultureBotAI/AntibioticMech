@@ -308,6 +308,9 @@ def test_a_producer_naming_no_organism_is_refused_and_queued(records, monkeypatc
         "uncultured bacterium BAC AB649/1850",
         "uncultured bacterium psy1",
         "uncultured organism",
+        # The trailing marker also fails the name check. Its container ID
+        # already sent this row to the queue.
+        "Nocardia arthritidis AUSMDU00012717 Unclassified.",
         # Ambiguous names and designations already refused by the full-label
         # parser. None of these rows passes the structure join below.
         "Agrobacterium fabrum str. C58",
@@ -468,11 +471,8 @@ def test_the_inventory_counts_an_entry_s_compounds_not_its_usable_ones(repo_root
 def test_a_taxon_that_is_a_container_rather_than_an_organism_is_refused():
     """The identifier and the name must agree about what is being claimed.
 
-    BGC0001875 grounds its producer in NCBITaxon:12908, NCBI's unclassified
-    sequences bucket, while its label names a real strain. The label alone
-    cannot catch that: it reads as a perfectly good organism, and the naming
-    test accepts it. The row matches no corpus structure today, so the defect is
-    latent and only a direct call reaches it (#221).
+    BGC0001875 has both a container ID and a trailing marker. Check the
+    container independently with a complete label as well (#221).
     """
     import csv
 
@@ -499,8 +499,10 @@ def test_a_taxon_that_is_a_container_rather_than_an_organism_is_refused():
         row = next(r for r in csv.DictReader(handle, delimiter="\t")
                    if r["mibig_accession"] == "BGC0001875")
     assert row["taxon_id"] == "12908"
-    # The naming test passes on this label, which is the whole point.
-    assert names_an_organism(row["taxon_label"])
+    label = "Zorvia nivalis strain A2"
+    assert names_an_organism(label)
+    assert producer_refusal_reason(row["taxon_id"], label)
+    assert producer_refusal_reason("405948", label) is None
 
     seeded = {"CHEBI:X": {
         "identifier": "CHEBI:X", "label": "t", "curation_history": [],
@@ -772,11 +774,15 @@ def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(mon
         "Zorvia nivalis subsp. strain X8",
         "Zorvia nivalis subsp. alba var. Ssp. X8",
         "Zorvia nivalis serovar [Unnamed] X8",
+        "Zorvia nivalis serovar f strain X8",
+        "Zorvia nivalis subsp. F strain X8",
         "Zorvia nivalis var. type-strain X8",
         "Zorvia nivalis subsp. (aff.) X8",
         "Zorvia nivalis strain A2 (from Pond)",
         "Zorvia nivalis strain A2 From Pond",
         "Zorvia nivalis strain A2 (cf. Polar)",
+        "Zorvia nivalis strain A2 (From: Pond)",
+        "Zorvia nivalis strain A2 (Cf. Polar)",
         "uncultured  bacterium Violet collected from a pond ",
     ],
 )
@@ -864,6 +870,7 @@ def test_designation_or_context_is_not_a_species_epithet(word):
     ("coastal bacterium Norvella eu", "R14"),
     ("Norvella alba-striata", "39"),
     ("Zorvia nivalis subsp. alba", "X8"),
+    ("Zorvia nivalis serovar F", "X8"),
     ("Zorvia nivalis serovar Glacier", "NX 17 (QR 39)"),
 ])
 def test_genus_between_context_and_strain_is_kept(monkeypatch, name, strain):
