@@ -333,6 +333,7 @@ def test_a_producer_naming_no_organism_is_refused_and_queued(records, monkeypatc
     assert published == set()
     # Refused, not lost: the cluster and its citation stay reachable.
     queued = unnamed_producer_queue([record for _, record in records])
+    assert len(queued) == 5
     assert {(row["key"], row["source_id"]) for row in queued} == {
         ("CHEBI:156313", "BGC0001336"),
         ("CHEBI:156314", "BGC0001336"),
@@ -683,6 +684,29 @@ def _producer_candidate(**overrides):
         "primary_reference": "PMID:1", "reference_basis": "first_mibig_legacy_reference",
         **overrides,
     }
+
+
+@pytest.mark.parametrize("stored_id", ["123", "456"])
+def test_imported_producer_does_not_resolve_a_refusal(monkeypatch, stored_id):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    refused = _producer_candidate(taxon_id="123", taxon_label="Zorvia nivalis str. ABC")
+    rows = [refused]
+    if stored_id != refused["taxon_id"]:
+        rows.append(_producer_candidate(taxon_id=stored_id, compound_index="2"))
+    monkeypatch.setattr(seed, "load_tsv", lambda path: rows)
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    expected = unnamed_producer_queue([record])
+    assert len(expected) == 1 and refused["taxon_label"] in expected[0]["hint"]
+
+    # An old import or an accepted second taxon can share the refused cluster.
+    producer = {"source": "MIBIG", "biosynthetic_gene_cluster": "BGC1",
+                "taxon_id": f"NCBITaxon:{stored_id}", "reviewed": True}
+    record["producer_organisms"] = [producer]
+    assert unnamed_producer_queue([record]) == expected
+    record["producer_organisms"].append({"biosynthetic_gene_cluster": "BGC1"})
+    assert unnamed_producer_queue([record]) == []
 
 
 def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(monkeypatch):
