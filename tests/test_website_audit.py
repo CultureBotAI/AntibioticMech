@@ -171,19 +171,73 @@ def test_taxon_handoff_uses_identifiers_or_a_single_encoded_label():
     from urllib.parse import parse_qs, urlsplit
 
     template = environment().get_template("record.html")
+    published = {"NCBITaxon:562"}
     label = "Example & partner"
     for producer, route, query in [
         ({"taxon_id": "NCBITaxon:562", "taxon_label": label}, "taxon", {"id": ["NCBITaxon:562"]}),
+        ({"taxon_id": "NCBITaxon:562"}, "taxon", {"id": ["NCBITaxon:562"]}),
+        ({"taxon_id": "NCBITaxon:5053", "taxon_label": label}, "browse", {"q": [label]}),
         ({"taxon_label": label}, "browse", {"q": [label]}),
     ]:
-        page = template.render(r={"label": "Test", "producer_organisms": [producer]}, stats={})
+        page = template.render(
+            r={"label": "Test", "producer_organisms": [producer]}, stats={}, published_taxon_ids=published
+        )
         base = "https://culturebotai.github.io/TaxonMech/pages/"
         assert page.count(base) == 1
         link = urlsplit(base + page.split(base)[1].split('"')[0])
         assert link.path == f"/TaxonMech/pages/{route}.html"
         assert parse_qs(link.query) == query
+    id_only = template.render(
+        r={"label": "Test", "producer_organisms": [{"taxon_id": "NCBITaxon:5053"}]},
+        stats={},
+        published_taxon_ids=published,
+    )
+    assert "/TaxonMech/pages/" not in id_only
+    assert "wwwtax.cgi?id=5053" in id_only
     empty = template.render(r={"label": "Test"}, stats={})
     assert "/TaxonMech/pages/" not in empty
+
+
+def test_renderer_checks_the_published_taxon_list_before_linking(tmp_path, monkeypatch):
+    published_list = tmp_path / "published.txt"
+    published_list.write_text("# Test snapshot\nNCBITaxon:405948\n")
+    monkeypatch.setattr(site, "TAXONMECH_IDS_PATH", published_list)
+    retained = json.loads(site.CHEMICAL_MAP_ARTIFACT.read_bytes())
+    monkeypatch.setattr(site, "load_chemical_map", lambda ids: retained)
+    records = []
+    for number in ("405948", "5053"):
+        path = site.CORPUS_DIR / "antibacterial" / f"{number}.yaml"
+        record = {
+            "identifier": f"TEST:{number}",
+            "label": f"Example {number}",
+            "antimicrobial_class": "ANTIBACTERIAL",
+            "producer_organisms": [{"taxon_id": f"NCBITaxon:{number}", "taxon_label": "A & B"}],
+        }
+        records.append((path, record))
+    site.build(tmp_path / "site", records=records)
+    published = (tmp_path / "site/antibacterial/405948.html").read_text()
+    missing = (tmp_path / "site/antibacterial/5053.html").read_text()
+    assert "/TaxonMech/pages/taxon.html?id=NCBITaxon%3A405948" in published
+    assert "/TaxonMech/pages/browse.html?q=A%20%26%20B" in missing
+    assert "/TaxonMech/pages/taxon.html" not in missing
+    assert "wwwtax.cgi?id=5053" in missing
+
+
+def test_taxon_refresh_intersects_first_producers_with_exact_detail_routes():
+    from refresh_taxonmech_links import producer_ids, published_ids
+
+    records = [
+        (Path("a.yaml"), {"producer_organisms": [{"taxon_id": "NCBITaxon:1"}, {"taxon_id": "NCBITaxon:2"}]}),
+        (Path("b.yaml"), {"producer_organisms": [{"taxon_id": "NCBITaxon:3"}]}),
+        (Path("c.yaml"), {"producer_organisms": [{"taxon_label": "Label only"}]}),
+    ]
+    rows = [
+        {"identifier": "NCBITaxon:1", "page": "taxon.html?id=NCBITaxon:1"},
+        {"identifier": "NCBITaxon:2", "page": "taxon.html?id=NCBITaxon:2"},
+        {"identifier": "NCBITaxon:3", "page": "taxon.html?id=NCBITaxon:1"},
+    ]
+    assert producer_ids(records) == {"NCBITaxon:1", "NCBITaxon:3"}
+    assert published_ids(rows, producer_ids(records)) == {"NCBITaxon:1"}
 
 
 def test_ingredient_exploration_preserves_a_name_as_one_query_value():

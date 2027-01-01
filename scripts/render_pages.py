@@ -48,6 +48,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CORPUS_DIR = REPO_ROOT / "data" / "antibiotics"
 TEMPLATES_DIR = REPO_ROOT / "src" / "antibioticmech" / "templates"
 PAGES_DIR = REPO_ROOT / "pages"
+TAXONMECH_IDS_PATH = REPO_ROOT / "conf" / "taxonmech_published_ids.txt"
 SCHEMA_PATH = REPO_ROOT / "src" / "antibioticmech" / "schema" / "antibioticmech.yaml"
 CHEMICAL_MAP_ARTIFACT = REPO_ROOT / "data" / "embeddings" / "chemical-structure-map.json"
 
@@ -470,7 +471,15 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     )
 
     env.filters["graph_svg"] = graph_svg
-    env.globals.update(content=CONTENT, content_profile=CONTENT_PROFILE)
+    env.globals.update(
+        content=CONTENT,
+        content_profile=CONTENT_PROFILE,
+        published_taxon_ids=frozenset(
+            line
+            for line in TAXONMECH_IDS_PATH.read_text(encoding="utf-8").splitlines()
+            if line.startswith("NCBITaxon:")
+        ),
+    )
 
     # A CURIE referenced by another record (parent_compounds, xrefs,
     # activity_roles, a molecular target, a resistance determinant) is
