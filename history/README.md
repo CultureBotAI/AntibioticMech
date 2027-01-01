@@ -35,7 +35,7 @@ changelog would conflict on every parallel PR.
 
 ## Writing a record
 
-Do not hand-write the filename or timestamp — scaffold it:
+Set `harness` and `model` to the values for this session, then scaffold the record.
 
 ```bash
 just new-history --kind record --slug erythromycin-a \
@@ -43,7 +43,7 @@ just new-history --kind record --slug erythromycin-a \
   --event EDIT --outcome changed \
   --sections causal_graphs \
   --summary "Add a primary-paper causal graph for ribosomal binding" \
-  --actor-name claude-code --model claude-opus-5-5 --agent-tool claude-code \
+  --actor-name "$harness" --model "$model" --agent-tool "$harness" \
   --issue https://github.com/CultureBotAI/AntibioticMech/issues/<n> \
   --details "What was done, what evidence was used, how it was validated."
 ```
@@ -55,9 +55,8 @@ The command prints the record path as its final stdout line.
 **Name the actor that actually ran.** `--actor-name` defaults to `claude-code`,
 and that name is also the filename's actor token. Pass it explicitly — `codex`
 for a Codex session, a GitHub login with `--actor-type human` — together with
-`--model` and `--agent-tool`, so the three agree. The scaffolder refuses to keep
-the default when `--actor-type`, `--agent-tool` or a non-Claude `--model` says
-otherwise; an explicit `--actor-name` is written as given, so check
+`--model` and `--agent-tool`, so the three agree. The writer and validator check explicit and
+default harness names for contradictions with the tool and model. Verify
 `session.actors` before committing.
 
 A record's slug is its filename stem: the `slug` column of

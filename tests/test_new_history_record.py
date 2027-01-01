@@ -530,3 +530,26 @@ def test_record_target_accepts_a_real_edit_and_explicit_creation(tmp_path):
     with pytest.raises(SystemExit):
         _run(tmp_path / "wrong", "--event", "CREATE",
              "--target-root", "data/antibiotics/unspecified")
+
+
+@pytest.mark.parametrize("name,tool,model", [
+    ("claude-code", "codex", "gpt-5"), ("claude-code", "claude-code", "gpt-5"),
+    ("codex", "claude-code", "gpt-5"), ("codex", "codex", "claude-opus-5"),
+])
+def test_explicit_harness_conflicts_fail_for_writer_and_gate(tmp_path, name, tool, model):
+    doc, path = _run(tmp_path / "valid")
+    doc["session"]["actors"][0].update(name=name, agent_tool=tool, model=model)
+    path.write_text(yaml.safe_dump(doc))
+    assert history_validation_errors(path, check_layout=True)
+    with pytest.raises(SystemExit):
+        _run(tmp_path / "bad", "--actor-name", name, "--agent-tool", tool, "--model", model)
+
+
+@pytest.mark.parametrize("args", [
+    ["--actor-name", "codex", "--agent-tool", "codex", "--model", "gpt-5"],
+    ["--actor-name", "claude-code", "--agent-tool", "claude-code", "--model", "claude-opus-5"],
+    ["--actor-name", "reviewer", "--actor-type", "human"],
+])
+def test_consistent_history_actors_pass_both_checks(tmp_path, args):
+    _, path = _run(tmp_path, *args)
+    assert history_validation_errors(path, check_layout=True) == []

@@ -296,29 +296,32 @@ def history_validation_errors(path: Path, *, check_layout: bool = False) -> list
         return [f"{type(exc).__name__}: {exc}"]
     errors = [result.message for result in report.results
               if result.severity == Severity.ERROR]
+    if not errors:
+        for actor in instance["session"]["actors"]:
+            if actor["type"] == "ai_agent":
+                conflict = actor_conflict(actor["name"], actor.get("agent_tool", ""),
+                                          actor.get("model", ""))
+                if conflict:
+                    errors.append(conflict)
     if check_layout and not errors:
         errors.extend(_layout_errors(path, instance))
     return [*errors, *history_link_errors(instance)]
 
 
-def default_actor_conflict(args: argparse.Namespace) -> str | None:
-    """Why the default actor name would mislabel this session, or None.
-
-    Only an actor name the caller did NOT pass is checked: an explicit
-    `--actor-name` is the caller's statement and is written as given. An empty
-    one is not a statement, and would fall back to the default.
-    """
-    if args.actor_name:
+def actor_conflict(name: str, tool: str, model: str, *, default: bool = False) -> str | None:
+    """Check known AI harnesses, leaving human names and unknown tools alone."""
+    harness = _actor_token(name)
+    if harness not in {"claude-code", "codex"}:
         return None
-    if args.actor_type != "ai_agent":
-        return (f"--actor-type {args.actor_type} needs an explicit --actor-name; "
-                f"the default {DEFAULT_ACTOR!r} names an AI agent harness")
-    if args.agent_tool and args.agent_tool != DEFAULT_ACTOR:
-        return (f"--agent-tool {args.agent_tool} contradicts the default --actor-name "
-                f"{DEFAULT_ACTOR}; pass --actor-name for the harness that ran")
-    if args.model and not args.model.lower().startswith("claude"):
-        return (f"--model {args.model} is not a Claude model, but --actor-name defaults "
-                f"to {DEFAULT_ACTOR}; pass --actor-name for the harness that ran")
+    if tool and _actor_token(tool) != harness:
+        qualifier = "the default " if default else ""
+        return f"--agent-tool {tool} contradicts {qualifier}--actor-name {name}"
+    if model:
+        claude = model.strip().lower().startswith("claude")
+        if harness == "claude-code" and not claude:
+            return f"--model {model} is not a Claude model for --actor-name {name}"
+        if harness == "codex" and claude:
+            return f"--model {model} contradicts --actor-name {name}"
     return None
 
 
@@ -360,7 +363,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="the substance; if omitted a TODO placeholder is written "
                          "for you to edit")
     ap.add_argument("--sections", default="", help="comma-separated")
-    # None rather than DEFAULT_ACTOR, so default_actor_conflict can tell a name
+    # None rather than DEFAULT_ACTOR, so we can distinguish a name
     # the caller gave from one they left unset. Resolved to the default below.
     ap.add_argument("--actor-name", default=None,
                     help=f"defaults to {DEFAULT_ACTOR}, which is refused when "
@@ -380,10 +383,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--timestamp", default="",
                     help="ISO-8601 UTC; defaults to now. Set it for a reproducible id.")
     args = ap.parse_args(argv)
-    conflict = default_actor_conflict(args)
-    if conflict:
-        raise SystemExit(f"error: {conflict}")
+    default = not args.actor_name
+    if default and args.actor_type != "ai_agent":
+        raise SystemExit(f"error: --actor-type {args.actor_type} needs an explicit --actor-name")
     args.actor_name = args.actor_name or DEFAULT_ACTOR
+    if args.actor_type == "ai_agent":
+        conflict = actor_conflict(args.actor_name, args.agent_tool, args.model, default=default)
+        if conflict:
+            raise SystemExit(f"error: {conflict}")
 
     timestamp = args.timestamp or _dt.datetime.now(
         _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
