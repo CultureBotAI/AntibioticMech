@@ -3467,6 +3467,9 @@ _RANK_NOUNS = frozenset({"bacterium", "archaeon", "organism", "fungus",
 # Chloroflexi from a genus without also refusing real ones.
 _HIGHER_RANK_SUFFIXES = ("aceae", "ales")
 _GENUS_TOKEN = re.compile(r"^\[?([A-Z][a-z]{2,})\]?$")
+# What follows a genus in a species name: an epithet, or the word for a species
+# that is not named.
+_AFTER_GENUS = re.compile(r"^(?:[a-z][a-z-]{2,}|spp?|cf|aff)[.,]?$")
 
 # NCBI nodes that are containers rather than organisms. A label beside one is
 # asserting something the identifier cannot support. #94 required a taxon CURIE
@@ -3509,12 +3512,17 @@ _NON_ORGANISM_TAXA = {
 
 
 def _genus_position(tokens: list[str]) -> int | None:
-    """Search after the last rank noun and before a strain or isolate designation."""
+    """Search after the last rank noun and before a strain or isolate designation.
+
+    After a rank noun a capitalized word alone may be an unmarked designation, as
+    in "uncultured bacterium Ames". There it counts as a genus only when an
+    epithet or "sp." follows.
+    """
     start, stop = 0, len(tokens)
     for pos, token in enumerate(tokens):
         word = token.strip(".,:()")
         # Stripping punctuation above also normalizes the abbreviation "str.".
-        if word.casefold() in {"strain", "str", "isolate"}:
+        if word.casefold() in {"strain", "str", "isolate", "clone"}:
             stop = pos
             break
         if word in _RANK_NOUNS:
@@ -3525,6 +3533,8 @@ def _genus_position(tokens: list[str]) -> int | None:
         if not match or match.group(1) in _NOT_A_GENUS:
             continue
         if match.group(1).endswith(_HIGHER_RANK_SUFFIXES):
+            continue
+        if start and not any(_AFTER_GENUS.match(after) for after in tokens[pos + 1:stop][:1]):
             continue
         return pos
     return None

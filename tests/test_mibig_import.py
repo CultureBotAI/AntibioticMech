@@ -699,6 +699,10 @@ def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(mon
         "Marine sediment bacterium XY1",
         "uncultured bacterium Strain Alpha",
         "uncultured organism Isolate: Delta",
+        "uncultured bacterium Ames",
+        "uncultured bacterium Amber 12",
+        "uncultured bacterium Amber clone 12",
+        "bacterium Lincoln",
     ],
 )
 def test_context_and_designations_cannot_supply_a_genus(monkeypatch, label):
