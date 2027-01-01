@@ -731,6 +731,18 @@ def test_producer_table_description_is_unique_and_explains_shared_evidence(repo_
     assert explanation and "An empty cell is not weaker support" in explanation.group(1)
 
 
+def test_antiseptic_fallback_explains_the_role_priorities(repo_root):
+    import yaml
+
+    config = (repo_root / "conf/sources.yaml").read_text(encoding="utf-8")
+    roles = yaml.safe_load(config)["role_to_class"]
+    note = config.split("# ARO GROUP-NAMING TERM", 1)[1].split("\naro_group_terms:", 1)[0]
+    assert "nothing turns on" not in note
+    for role in ("CHEBI:33282", "CHEBI:48219"):
+        row = roles[role]
+        assert f"{row['class']} (priority {row['priority']})" in note
+
+
 def test_reseed_guide_limits_the_shared_retrieval_date_to_chebi_and_aro(repo_root):
     guide = (repo_root / "docs/CURATION.md").read_text(encoding="utf-8")
     section = guide.split("## Reading a reseed event\n", 1)[1].split("\n## ", 1)[0]
