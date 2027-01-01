@@ -97,5 +97,25 @@ async function pointer() {
   }
 }
 
-const cases = {sequence, pointer};
+async function neighbors() {
+  const {get, location} = await openMap({data});
+  const search = get('map-search');
+  search.value = 'alpha';
+  search.fire('input');
+  get('map-results').children[0].children[0].fire('click');
+  const list = () => get('map-selection').children.find(e => e.className === 'map-neighbors');
+  const oldButton = list().children[0].children[0];
+  const filter = get('map-class');
+  filter.value = 'FIRST';
+  filter.fire('change');
+  assert.equal(list().children.length, 0);
+  oldButton.fire('click');
+  assert.equal(location.searchParams.get('id'), 'A');
+  filter.value = '';
+  filter.fire('change');
+  list().children[0].children[0].fire('click');
+  assert.equal(location.searchParams.get('id'), 'B');
+}
+
+const cases = {sequence, neighbors, pointer};
 cases[process.argv[2]]();
