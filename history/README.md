@@ -94,19 +94,24 @@ git add history/
 
 `outcome`: `changed` · `no_change` · `needs_followup` · `blocked`
 
-Outcome is **orthogonal** to event on purpose. A `REVIEW` that found nothing is
-`no_change`, a real result that records something was checked. An `EDIT` that
-hit a wall is `blocked`, and `details` must say what the wall was so the next
-session does not rediscover it.
+An authorized curation session can end with a blocked `EDIT`. In that case
+use `blocked` and explain the obstacle in `details`.
 
 `kind`: `record` · `schema` · `mapping` · `report` · `infrastructure` · `other`
 (`other` requires an explicit `--path`).
 
-A review or audit request changes no record, status or curation history; it
-saves a structured review under `reviews/structured/` instead (see
-[the review profile](../docs/record-review-profile.md)), and needs no record
-here. Curation that a review leads to, once separately authorized, writes the
-`CREATE`/`EDIT` record for its actual change.
+### Standalone reviews and audits
+
+Save the structured pair under `reviews/structured/<timestamp>-<slug>/`.
+The authoritative `review.yaml` supplies the generated `review.md`. A clean
+review and a review with findings follow the same [review rules](../docs/record-reviews.md).
+Leave the target, status and inline history unchanged. Do not add a sidecar,
+including a `REVIEW` with outcome `no_change`, when a review validates.
+
+### Separately authorized curation
+
+If a later session edits the record, append its inline curation event and
+write an `EDIT` sidecar for that change. Use `CREATE` for a new record.
 
 ## One record per CHANGE, not per file
 
