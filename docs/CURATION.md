@@ -211,16 +211,27 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   taxon and a real thing for a source to say, but as a producer claim it answers
   nothing: it states that some microbe makes this. A label that names no genus is
   refused and queued on `just worklist --queue unnamed-producer`, with its
-  cluster and citation intact so a curator can restore it. NCBI may prefix a
-  genus with its culture status or bracket one whose placement is disputed.
-  Both "uncultured Candidatus Entotheonella sp." and "[Oscillatoria] sp. PCC
-  6506" name an organism a reader can look up. The search for a genus starts
-  after any lower-case rank noun and stops at a strain or isolate marker.
-  "Chloroflexi bacterium TSY" names only a phylum, while "marine bacterium
-  Streptomyces sp. ABC" still names a genus. Case matters. The capitalized
-  *Cyanobacterium* in *Cyanobacterium aponinum* counts as a genus. A known
-  container or top-level taxon ID sends even a named label to the same queue.
-  This check covers a limited list of IDs and cannot verify every name–ID pair.
+  cluster and citation intact so a curator can restore it. Ordinary names keep
+  their status prefixes and brackets. A lower-case rank noun normally sends the
+  whole label to review. The sole exception must match the entire line
+  `context Genus (epithet | sp.) designation`, with single spaces.
+
+  - The supported contexts are `marine bacterium`, `marine sediment bacterium`,
+    `coastal bacterium` and `endophytic fungus`. An initial `Marine` also works.
+  - The genus may be bracketed. The epithet needs at least two lower-case ASCII
+    letters and must be a single word. Status, rank and designation markers
+    cannot supply the missing name.
+  - The designation is `strain` or `str.` followed by one alphanumeric ID
+    starting with a capital or digit (internal hyphens allowed), or a collection
+    code of at least two capitals optionally followed by a number such as
+    `17` or `A4`. For example, `coastal bacterium Norvella eu strain R14`
+    keeps the context and assigns `R14` to the strain. Only the literal word
+    `strain` is dropped. The abbreviation `str.` stays in the designation.
+
+  Unrecognized contexts, extra prose and unresolved comparisons such as
+  `Norvella cf. [Veluna] aurora strain T7` go to review unsplit. This deliberately
+  misses some genuine names. A known container or top-level taxon ID always
+  vetoes publication. The pattern cannot verify a name against its ID.
 - *Cluster evidence is not compound evidence.* Sources grade a gene cluster, not
   a molecule. When the source entry names one compound the two coincide; when it
   names several, the same evidence is recorded against all of them and cannot say

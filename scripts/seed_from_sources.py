@@ -3435,9 +3435,7 @@ def mibig_link_evidence(raw: str) -> list[str]:
 # A producer claim answers "which organism makes this". A label that names no
 # genus cannot answer it: "uncultured bacterium" says only that some bacterium
 # does. Refused rather than published, and reported, the way an unverifiable
-# cross-reference is (#217). A label that DOES name a genus is kept even when it
-# is an uncultivated symbiont -- "uncultured Candidatus Entotheonella sp." is a
-# real organism identity and the corpus should carry it.
+# cross-reference is (#217). Ambiguous labels stay intact for review.
 REFUSED_UNNAMED_PRODUCERS: list[tuple[str, str, str]] = []
 
 # Capitalized words that are status or placement markers rather than genera.
@@ -3465,15 +3463,27 @@ _RANK_NOUNS = frozenset({"bacterium", "archaeon", "organism", "fungus",
 # still accepted; NCBI does not write labels that way, and no suffix separates
 # Chloroflexi from a genus without also refusing real ones.
 _HIGHER_RANK_SUFFIXES = ("aceae", "ales")
-_GENUS_TOKEN = re.compile(r"^\[?([A-Z][a-z]{2,})\]?$")
-_STRAIN_MARKERS = frozenset({"strain", "str", "isolate", "clone"})
-# A lower-case word can introduce a designation, describe the source or
-# qualify an existing species name without supplying an epithet itself.
-_NON_EPITHETS = _STRAIN_MARKERS | _RANK_NOUNS | {
+_GENUS_TOKEN = re.compile(r"[A-Z][a-z]{2,}|\[[A-Z][a-z]{2,}\]")
+_EPITHET = re.compile(r"[a-z]+(?:-[a-z]+)*")
+# Reserved words can veto a parse. Passing this check alone never overrides
+# the rank-noun veto.
+_NAME_MARKERS = {
+    "strain", "str", "isolate", "clone",
+    "cf", "aff", "spp",  # qualifiers cannot end a name and start a strain
     "type", "sample", "culture", "voucher", "isolation", "isolated",
     "from", "of", "in", "on", "at", "by", "for", "with", "and", "or", "the", "to", "as", "is",
     "subspecies", "variety", "biovar", "pathovar", "serotype", "subtype",
-} | {marker.rstrip(".") for marker in _RANK_MARKERS}
+} | {marker.rstrip(".") for marker in _RANK_MARKERS} | {word.lower() for word in _NOT_A_GENUS}
+
+# The sole exception to the rank-noun veto (#239) matches the entire label.
+# Require context + genus + (plain epithet or sp.) + marked ID or collection code.
+# Never search for a plausible pair of words somewhere inside a description.
+_CONTEXT_PRODUCER = re.compile(
+    r"(?P<name>(?:(?:[Mm]arine(?: sediment)?|coastal) bacterium|endophytic fungus) "
+    r"(?P<genus>\S+) (?P<species>sp\.|[a-z]{2,})) "
+    r"(?P<designation>(?:strain|str\.) [A-Z0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"
+    r"|[A-Z]{2,}(?: [A-Z]*[0-9]+)?)"
+)
 
 # NCBI nodes that are containers rather than organisms. A label beside one is
 # asserting something the identifier cannot support. #94 required a taxon CURIE
@@ -3515,46 +3525,63 @@ _NON_ORGANISM_TAXA = {
 }
 
 
-def _can_follow_genus(token: str) -> bool:
-    """Use the same species token for genus detection and strain splitting."""
-    word = token[:-1] if token.endswith((".", ",")) else token
-    # Preserve the established open-name qualifiers, including "sp." after a genus.
-    if word in {"sp", "spp", "cf", "aff"}:
-        return True
-    return (
-        word not in _NON_EPITHETS
-        and len(word) >= 2
-        and re.fullmatch(r"[a-z]+(?:-[a-z]+)*", word) is not None
-    )
+def _is_genus(token: str) -> bool:
+    if not _GENUS_TOKEN.fullmatch(token):
+        return False
+    word = token.strip("[]")
+    return word.lower() not in _NAME_MARKERS and not word.endswith(_HIGHER_RANK_SUFFIXES)
 
 
-def _genus_position(tokens: list[str]) -> int | None:
-    """Search after the last rank noun and before a strain or isolate designation.
+def _is_epithet(token: str) -> bool:
+    return (len(token) >= 2 and _EPITHET.fullmatch(token) is not None
+            and _NAME_MARKERS.isdisjoint(token.split("-")))
 
-    After a rank noun a capitalized word alone may be an unmarked designation, as
-    in "uncultured bacterium Ames". There it counts as a genus only when an
-    epithet or "sp." follows.
-    """
-    start, stop = 0, len(tokens)
-    for pos, token in enumerate(tokens):
-        word = token.strip(".,:()")
-        # Stripping punctuation above also normalizes the abbreviation "str.".
-        if word.casefold() in _STRAIN_MARKERS:
-            stop = pos
-            break
-        if word in _RANK_NOUNS:
-            start = pos + 1
 
-    for pos in range(start, stop):
-        match = _GENUS_TOKEN.match(tokens[pos])
-        if not match or match.group(1) in _NOT_A_GENUS:
-            continue
-        if match.group(1).endswith(_HIGHER_RANK_SUFFIXES):
-            continue
-        if start and (pos + 1 >= stop or not _can_follow_genus(tokens[pos + 1])):
-            continue
-        return pos
-    return None
+def _producer_name(label: str) -> tuple[str, str | None] | None:
+    """Return the name and optional strain, or refuse the whole label."""
+    tokens = label.split()
+    if not tokens or " ".join(tokens) != label:
+        return None
+    if _RANK_NOUNS.intersection(t.strip(".,:()") for t in tokens):
+        match = _CONTEXT_PRODUCER.fullmatch(label)
+        if not match or not _is_genus(match["genus"]):
+            return None
+        if match["species"] in _RANK_NOUNS | _NAME_MARKERS:
+            return None
+        return match["name"], match["designation"].removeprefix("strain ")
+
+    # Keep the ordinary name boundary. A status or a family/order followed
+    # by its lower-case placement can precede the genus (#217, #238).
+    index = 0
+    while index < len(tokens) and tokens[index].capitalize() in _NOT_A_GENUS:
+        index += 1
+    if (index + 1 < len(tokens) and tokens[index].endswith(_HIGHER_RANK_SUFFIXES)
+            and _is_epithet(tokens[index + 1])):
+        index += 2
+    if index >= len(tokens) or not _is_genus(tokens[index]):
+        return None
+    index += 1
+    if index == len(tokens):
+        return label, None
+    if tokens[index] != "sp." and not _is_epithet(tokens[index]):
+        return None
+    index += 1
+    while index < len(tokens) and tokens[index] in _RANK_MARKERS:
+        if index + 1 == len(tokens):
+            return None
+        index += 2
+    if index == len(tokens):
+        return label, None
+
+    # Ordinary names keep the established strain boundary and collection
+    # punctuation. A lower-case continuation leaves the boundary unclear.
+    name_end = index
+    if tokens[index] == "strain":
+        index += 1
+    remainder = tokens[index:]
+    if not remainder or any(token[0].islower() for token in remainder):
+        return None
+    return " ".join(tokens[:name_end]), " ".join(remainder)
 
 
 def producer_refusal_reason(taxon_id: str, taxon_label: str) -> str | None:
@@ -3570,8 +3597,7 @@ def producer_refusal_reason(taxon_id: str, taxon_label: str) -> str | None:
     if reason:
         return reason
     if not names_an_organism(taxon_label):
-        return (f"{taxon_label!r} (NCBITaxon:{taxon_id}) identifies no organism. The "
-                "producer claim would say only that some microbe makes this.")
+        return f"{taxon_label!r} (NCBITaxon:{taxon_id}) has no unambiguous producer name."
     return None
 
 
@@ -3587,22 +3613,8 @@ def non_organism_taxon_reason(taxon_id: str, taxon_label: str) -> str | None:
 
 
 def names_an_organism(label: str) -> bool:
-    """True when the name contains a genus-shaped token.
-
-    NCBI may prefix a genus with words for culture status or uncertainty
-    about its placement. "uncultured Candidatus Entotheonella sp." and
-    "[Oscillatoria] sp. PCC 6506" both name a genus a reader can look up,
-    while "uncultured bacterium" and "fungal sp."
-    name none. Reading only the first token refused all four alike (#217).
-
-    Brackets are NCBI's marker for a name whose generic placement is disputed,
-    which is a taxonomic argument about a real organism, so they are stripped
-    rather than treated as disqualifying.
-
-    A lower-case rank noun ends the context prefix. In "Marine sediment
-    bacterium strain Alpha", both capitalized words are outside the name.
-    """
-    return _genus_position(label.split()) is not None
+    """Use the same complete parse for publication, the worklist and strain splitting."""
+    return _producer_name(label) is not None
 
 
 # What MIBiG actually attached each reference to. Neither basis is evidence for
@@ -3644,40 +3656,9 @@ def split_organism_strain(label: str) -> tuple[str, str | None]:
     is returned whole with no strain rather than split on whitespace and hoped
     over.
 
-    The prefix before the detected genus stays part of the name. NCBI may
-    prefix a genus with culture status or bracket one whose placement is disputed,
-    so "uncultured Prochloron sp. 06037A" and "[Oscillatoria] sp. PCC 6506" both
-    carry a collection number this would otherwise leave inside `taxon_label`.
-    `names_an_organism` was widened to accept exactly those labels, and a
-    splitter still reading only the first token would have published the
-    designation as part of the species name the day one matched (#224).
+    A refused label stays byte-for-byte intact, including its whitespace.
     """
-    tokens = label.split()
-    genus = _genus_position(tokens)
-    if genus is None or len(tokens) < genus + 2:
-        return label, None
-    index = genus + 1
-    if not _can_follow_genus(tokens[index]):
-        return label, None
-    index += 1
-    # Consume "subsp. tularensis" and friends.
-    while index + 1 < len(tokens) and tokens[index] in _RANK_MARKERS:
-        index += 2
-    if index >= len(tokens):
-        return label, None
-    # The name ends where the designation begins; an explicit "strain" keyword
-    # belongs to neither, so the boundary is fixed before consuming it.
-    name_end = index
-    if tokens[index] == "strain":
-        index += 1
-    remainder = tokens[index:]
-    if not remainder:
-        return label, None
-    # A lowercase continuation is more likely an unrecognized rank marker than a
-    # strain designation; leave the name alone rather than truncate a real name.
-    if remainder[0][0].islower():
-        return label, None
-    return " ".join(tokens[:name_end]), " ".join(remainder)
+    return _producer_name(label) or (label, None)
 
 
 def is_mibig_sourced_producer(item: dict) -> bool:
@@ -4546,7 +4527,7 @@ def main() -> int:
             print(f"    {label}: {reason}")
     if REFUSED_UNNAMED_PRODUCERS:
         print(f"  {len(REFUSED_UNNAMED_PRODUCERS)} producer claim(s) refused: the taxon "
-              "does not identify an organism (see `just worklist --queue "
+              "needs review (see `just worklist --queue "
               "unnamed-producer`)", file=sys.stderr)
         for identifier, _, reason in REFUSED_UNNAMED_PRODUCERS:
             print(f"    {identifier}: {reason}", file=sys.stderr)

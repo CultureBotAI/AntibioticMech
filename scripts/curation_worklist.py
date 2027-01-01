@@ -746,12 +746,10 @@ def xref_name_conflict_queue(records: list[dict]) -> list[dict]:
 
 
 def unnamed_producer_queue(records: list[dict]) -> list[dict]:
-    """Producer claims the seeder refused because the taxon identifies no organism.
+    """Producer claims the seeder withheld for taxon review.
 
-    Two reasons reach here. The label may name nothing -- "uncultured bacterium"
-    says only that some microbe makes this -- or the identifier may be a
-    container rather than an organism while the label names one, which is the
-    harder case because the label reads perfectly well on its own.
+    The source label may be unnamed or ambiguous, or the identifier may be
+    a container even when the name is clear. Use the importer's decision.
 
     A refused claim needs a destination rather than a deletion (#136), and this
     is that destination: the compound, the cluster, the label the source gave,

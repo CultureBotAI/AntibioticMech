@@ -710,6 +710,44 @@ def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(mon
         "uncultured bacterium Amber sample 12",
         "uncultured bacterium Amber in soil",
         "bacterium Lincoln",
+        "uncultured bacterium Violet type strain R14",
+        "uncultured bacterium Violet from a pond",
+        "uncultured bacterium Violet serovar 97",
+        "uncultured bacterium Violet type-strain R14",
+        "uncultured bacterium Violet collected from a pond",
+        "uncultured bacterium Violet recovered from sediment",
+        "marine bacterium Violet type-strain R14",
+        "marine bacterium Violet type strain R14",
+        "marine bacterium Violet collected from a pond",
+        "marine bacterium Violet serovar 97",
+        "marine bacterium Violet sample strain 12",
+        "marine bacterium Violet uncultured strain 12",
+        "marine bacterium Violet biovar ABC",
+        "marine bacterium Violet strain R14",
+        "marine bacterium Example alpha",
+        "marine bacterium Example alpha strain R14-",
+        "marine bacterium Example alpha strain X1 from a pond",
+        "marine bacterium Example alpha strain 12 extra",
+        "river bacterium Norvella eu strain R14",
+        "coastal bacterium Norvella eu serovar Dark R14",
+        "uncultured bacterium Violet alpha strain R14",
+        "Violet type-strain R14",
+        "marine bacterium Fooaceae alpha strain R14",
+        "marine bacterium Strain alpha strain R14",
+        "marine bacterium Type alpha strain R14",
+        "marine bacterium Sample sp. AB 12",
+        "marine bacterium From eu strain R14",
+        "Norvella aurora strain  R14",
+        "marine bacterium Example cf. [Veluna] aurora strain T7",
+        "Norvella cf. [Veluna] aurora strain T7",
+        "Norvella aff. [Veluna] aurora strain T7",
+        "Norvella cf. aurora RX 88",
+        "Norvella spp. NX 88",
+        "Norvella sp. nov. NX 77",
+        "Norvella aurora NX 17 from a pond",
+        "Norvella aurora strain",
+        "Norvella aurora subsp.",
+        "uncultured  bacterium Violet collected from a pond ",
     ],
 )
 def test_context_and_designations_cannot_supply_a_genus(monkeypatch, label):
@@ -727,6 +765,7 @@ def test_context_and_designations_cannot_supply_a_genus(monkeypatch, label):
     assert not seed.names_an_organism(label)
     assert "producer_organisms" not in record
     assert [(item["queue"], item["source_id"]) for item in queue] == [("unnamed-producer", "BGC1")]
+    assert repr(label) in queue[0]["hint"]
     assert seed.split_organism_strain(label) == (label, None)
 
 
@@ -743,6 +782,9 @@ def test_designation_or_context_is_not_a_species_epithet(word):
     ("Example xy", "12"),
     ("marine bacterium Example xy", "12"),
     ("marine bacterium Example alpha", "12"),
+    ("Norvella eu", "R14"),
+    ("coastal bacterium Norvella eu", "R14"),
+    ("Norvella alba-striata", "39"),
 ])
 def test_genus_between_context_and_strain_is_kept(monkeypatch, name, strain):
     import seed_from_sources as seed
@@ -761,6 +803,26 @@ def test_genus_between_context_and_strain_is_kept(monkeypatch, name, strain):
     assert (producer["taxon_label"], producer["strain"]) == (name, strain)
 
 
+@pytest.mark.parametrize(("name", "code"), [
+    ("endophytic fungus Norvella aurora", "NX A4"),
+    ("marine bacterium Norvella sp.", "ABC"),
+    ("coastal bacterium Norvella sp.", "NW 13"),
+    ("Norvella aurora subsp. alba", "NX 17"),
+    ("Norvella aurora serovar Dark", "R14"),
+    ("uncultured [Norvella] sp.", "R59"),
+    ("Norvella sp.", "NQ 781/3"),
+    ("Norvella sp.", "No.123"),
+    ("Norvella aurora", "NX 17 (QR 39)"),
+])
+def test_collection_code_after_complete_name(name, code):
+    from seed_from_sources import producer_refusal_reason, split_organism_strain
+
+    label = f"{name} {code}"
+    assert producer_refusal_reason("77133", label) is None
+    assert split_organism_strain(label) == (name, code)
+    assert producer_refusal_reason("12908", label)  # Container IDs still veto the name.
+
+
 def test_strain_abbreviation_does_not_hide_a_preceding_genus(monkeypatch):
     import seed_from_sources as seed
     from curation_worklist import unnamed_producer_queue
@@ -774,3 +836,5 @@ def test_strain_abbreviation_does_not_hide_a_preceding_genus(monkeypatch):
     assert counts["published"] == 1
     (producer,) = record["producer_organisms"]
     assert producer["biosynthetic_gene_cluster"] == row["mibig_accession"]
+    assert (producer["taxon_label"], producer["strain"]) == (
+        "Marine sediment bacterium [Example] species", "str. Amber")
