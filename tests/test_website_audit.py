@@ -94,3 +94,39 @@ def test_landing_explains_workflow_status_without_asserting_human_review():
     assert "do not establish human review" in html
     assert "agent-assisted" in html
     assert "by antimicrobial class" in html
+
+
+def test_plain_catalogue_search_can_expand_and_reset_in_sort_order():
+    controls = environment().get_template("content_controls.js").render()
+    before = """
+      const assert = require('node:assert/strict');
+      const form = new EventTarget(), button = new EventTarget();
+      const document = {querySelectorAll: () => [],
+        getElementById: id => id === 'content-more' ? button : null};
+      const location = {search: '?q=example'};
+    """
+    after = """
+      const hits = Array.from({length:553}, (_, i) => 553 - i);
+      let displayed;
+      function apply() { displayed = contentPage(hits); }
+      apply();
+      assert.deepEqual(displayed, hits.slice(0, 500));
+      assert.equal(button.hidden, false);
+      button.dispatchEvent(new Event('click'));
+      assert.deepEqual(displayed, hits);
+      assert.equal(button.hidden, true);
+      selected.set('aliases', 'present');
+      form.dispatchEvent(new Event('change'));
+      apply();
+      assert.equal(button.hidden, false);
+      assert.equal(displayed.length, 500);
+      button.dispatchEvent(new Event('click'));
+      form.dispatchEvent(new Event('reset'));
+      apply();
+      assert.equal(selected.size, 0);
+      assert.deepEqual(displayed, hits.slice(0, 500));
+      assert.equal(button.hidden, false);
+      assert.equal(contentPage(hits.slice(0, 500)).length, 500);
+      assert.equal(button.hidden, true);
+    """
+    subprocess.run(["node", "-e", before + controls + after], check=True)
