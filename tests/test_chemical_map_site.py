@@ -82,3 +82,7 @@ def test_chemical_pointer_matches_the_drawn_point():
 
 def test_chemical_neighbors_follow_the_class_filter():
     _exercise_chemical_map("neighbors")
+
+
+def test_chemical_count_zero_one_and_two():
+    _exercise_chemical_map("counts")

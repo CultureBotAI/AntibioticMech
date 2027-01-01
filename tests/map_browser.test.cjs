@@ -117,5 +117,19 @@ async function neighbors() {
   assert.equal(location.searchParams.get('id'), 'B');
 }
 
-const cases = {sequence, neighbors, pointer};
+async function counts() {
+  const {get} = await openMap({data});
+  const search = get('map-search');
+  for (const [value, label] of [
+    ['absent', '0 matching compounds; 0 shown.'],
+    ['alpha', '1 matching compound; 1 shown.'],
+    ['a', '2 matching compounds; 2 shown.']
+  ]) {
+    search.value = value;
+    search.fire('input');
+    assert.equal(get('map-search-count').textContent, label);
+  }
+}
+
+const cases = {sequence, counts, neighbors, pointer};
 cases[process.argv[2]]();
