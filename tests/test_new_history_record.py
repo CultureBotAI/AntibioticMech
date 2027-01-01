@@ -249,7 +249,7 @@ def test_the_placeholder_is_claw_s_exact_string(tmp_path):
     committable, which is what the first version of this script did
     (CellStructureMech#296).
     """
-    main(["--kind", "record", "--slug", "x", "--target-root", "data/antibiotics/antibacterial",
+    main(["--kind", "record", "--slug", "erythromycin-a", "--target-root", "data/antibiotics/antibacterial",
           "--summary", "s", "--history-root", str(tmp_path),
           "--timestamp", "2026-08-05T12:00:00Z"])
     doc = yaml.safe_load(next(tmp_path.rglob("*.yaml")).read_text())
@@ -258,7 +258,7 @@ def test_the_placeholder_is_claw_s_exact_string(tmp_path):
 
 def test_a_placeholder_record_fails_the_schema_as_the_readme_promises(tmp_path):
     """history/README: "an unfilled record cannot slip through"."""
-    main(["--kind", "record", "--slug", "x", "--target-root", "data/antibiotics/antibacterial",
+    main(["--kind", "record", "--slug", "erythromycin-a", "--target-root", "data/antibiotics/antibacterial",
           "--summary", "s", "--history-root", str(tmp_path),
           "--timestamp", "2026-08-05T12:00:00Z"])
     path = next(tmp_path.rglob("*.yaml"))
@@ -325,7 +325,7 @@ def test_the_placeholder_path_still_validates_everything_else(tmp_path):
     """Skipping validation wholesale let `--timestamp nonsense` write a record
     and exit 0. A copy with `details` substituted is validated instead."""
     with pytest.raises(SystemExit, match="failed validation"):
-        main(["--kind", "record", "--slug", "x",
+        main(["--kind", "record", "--slug", "erythromycin-a",
               "--target-root", "data/antibiotics/antibacterial", "--summary", "s",
               "--history-root", str(tmp_path), "--timestamp", "nonsense"])
     assert list(tmp_path.rglob("*.yaml")) == []
@@ -503,3 +503,30 @@ def test_gate_checks_the_canonical_history_layout(tmp_path, monkeypatch):
     doc["session"]["id"] += "-different"
     path.write_text(yaml.safe_dump(doc))
     assert check(path) == 1
+
+
+@pytest.mark.parametrize("slug,directory", [
+    ("invented-example", "antibacterial"), ("erythromycin-a", "unspecified"),
+])
+def test_record_target_must_match_the_lockfile(tmp_path, slug, directory):
+    with pytest.raises(SystemExit):
+        _run(tmp_path, "--slug", slug, "--target-root", f"data/antibiotics/{directory}")
+    assert not list(tmp_path.rglob("*.yaml"))
+
+
+def test_locked_record_target_must_exist_for_an_edit(tmp_path, monkeypatch):
+    import seed_from_sources as seed
+
+    missing = REPO_ROOT / "data/antibiotics/antibacterial/missing-example.yaml"
+    monkeypatch.setattr(seed, "read_lockfile_paths", lambda: {"TEST:1": missing})
+    with pytest.raises(SystemExit, match="does not exist"):
+        _run(tmp_path, "--slug", missing.stem)
+
+
+def test_record_target_accepts_a_real_edit_and_explicit_creation(tmp_path):
+    _, edited = _run(tmp_path / "edit")
+    _, created = _run(tmp_path / "create", "--slug", "new-example", "--event", "CREATE")
+    assert _gate(edited).returncode == _gate(created).returncode == 0
+    with pytest.raises(SystemExit):
+        _run(tmp_path / "wrong", "--event", "CREATE",
+             "--target-root", "data/antibiotics/unspecified")

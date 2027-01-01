@@ -64,6 +64,9 @@ A record's slug is its filename stem: the `slug` column of
 `data/antibiotics/PATHS.tsv`, verbatim, Greek letters included (`β-punicalagin`
 and `punicalagin` are different records with different history directories).
 `--target-root` is the record's class directory, `data/antibiotics/<class-dir>`.
+For edits the slug and class directory must agree with `PATHS.tsv` and the
+file must exist. Use `unspecified` for `ANTIMICROBIAL_UNSPECIFIED`. Only an
+explicit `--event CREATE` can introduce a new path.
 Only a record can derive its YAML path from `--slug` and `--target-root`.
 For every other kind, give an explicit repository-relative `--path`. Use one
 selector per invocation. Absolute paths and parent traversal are refused.

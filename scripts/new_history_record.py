@@ -123,6 +123,22 @@ def _link(value: str, kind: str) -> str:
     return value
 
 
+def _check_record_target(target: Path, slug: str, event: str) -> None:
+    """Validate at write time. Historical records may move in a later seed."""
+    from seed_from_sources import CLASS_DIRS, CORPUS_DIR, read_lockfile_paths
+
+    if (target.name != f"{slug}.yaml" or target.parent.parent != CORPUS_DIR
+            or target.parent.name not in CLASS_DIRS.values()):
+        raise SystemExit("error: expected data/antibiotics/<class-dir>/<slug>.yaml")
+    locked = next((p for p in read_lockfile_paths().values() if p.stem == slug), None)
+    if locked is None and event == "CREATE":
+        return
+    if target != locked:
+        raise SystemExit("error: record target does not match PATHS.tsv")
+    if event != "CREATE" and not target.is_file():
+        raise SystemExit("error: record target does not exist")
+
+
 def build(args: argparse.Namespace, timestamp: str) -> tuple[dict, Path]:
     if args.target_root is not None:
         if args.kind != "record" or not args.slug or not args.target_root:
@@ -138,6 +154,8 @@ def build(args: argparse.Namespace, timestamp: str) -> tuple[dict, Path]:
     slug = args.slug or Path(target_path).stem
     if not _safe_component(slug):
         raise SystemExit("error: slug must be one non-dot path component")
+    if args.kind == "record":
+        _check_record_target(REPO_ROOT / target_path, slug, args.event)
     token = _actor_token(args.actor_name)
     if not _safe_component(args.actor_name) or not token or not _safe_component(timestamp):
         raise SystemExit("error: unsafe actor name or timestamp")
@@ -253,6 +271,8 @@ def _layout_errors(path: Path, instance: dict) -> list[str]:
     slug = target.get("slug") or Path(target["path"]).stem
     if not _safe_component(slug) or path.parent.parts[-2:] != (KIND_DIRS[target["kind"]], slug):
         return ["history directory does not match target kind and slug"]
+    if target["kind"] == "record" and Path(target["path"]).name != f"{slug}.yaml":
+        return ["record target filename does not match its slug"]
     if path.stem != instance["session"]["id"]:
         return ["filename must match session.id"]
     for actor in instance["session"]["actors"]:
