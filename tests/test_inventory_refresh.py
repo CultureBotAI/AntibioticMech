@@ -55,6 +55,7 @@ def refresh(tmp_path, monkeypatch, repo_root, request):
     monkeypatch.setattr(extractor, "RAW_DIR", raw)
     monkeypatch.setattr(checker, "RAW_DIR", raw)
     monkeypatch.setattr(checker, "MANIFEST_PATH", manifest_path)
+    monkeypatch.setattr(checker, "committed_manifest", lambda: {"retrieved_on": "2024-09-01"})
     # Exercise the real refresh/write path without fetching or parsing upstream data.
     monkeypatch.setattr(extractor, "extract_aro", lambda *a, **kw: ([], [], [], {}))
     monkeypatch.setattr(extractor, "extract_chebi", lambda *a, **kw: ([], []))

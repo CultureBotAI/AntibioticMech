@@ -63,6 +63,9 @@ for each of the configured ChEBI files and ARO's `aro.obo` using its own
 UTC modification date. ARO uses the date of `aro.obo`. ChEBI uses the
 oldest date among its joined files. The top-level date is the oldest of
 these inputs and supplies the fallback for legacy manifests.
+Run `just provenance-check` before committing a refresh. It checks the
+manifest and individual download dates against `HEAD` locally and against
+the workflow's `RECORD_REVIEW_BASE` in CI.
 `Curator inputs` reports the separate `source_version` from each applicable
 row of `curation/curator_antibiotics.tsv`.
 
