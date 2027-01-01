@@ -3727,7 +3727,7 @@ def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Co
                     identifier, row["mibig_accession"],
                     f"{row['mibig_accession']}: {refusal} The cluster and its citation "
                     "are real; the producer claim is not published."))
-                counts["refused_unnamed_producer"] += 1
+                counts["refused_producers"] += 1
                 continue
             taxon_label, strain = split_organism_strain(row["taxon_label"])
             # Schema order, optional slots dropped afterwards -- see the same
@@ -3770,6 +3770,18 @@ def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Co
             records[identifier]["producer_organisms"] = items
             _history_last(records[identifier])
     return counts
+
+
+def format_mibig_counts(counts: Counter) -> str:
+    """Report refused claims together, whether the label or the identifier failed."""
+    return (
+        "MIBiG producers: "
+        f"matched={counts['matched']} "
+        f"refused_producers={counts['refused_producers']} "
+        f"published={counts['published']} "
+        f"ambiguous={counts['ambiguous_stereochemistry'] + counts['ambiguous_corpus_identity']} "
+        f"out_of_scope={counts['out_of_scope']}"
+    )
 
 
 FDA_CLINICAL_SOURCE = "DRUGS_AT_FDA"
@@ -4560,15 +4572,7 @@ def main() -> int:
         f"records={hivdb_counts['matched_records']}",
         file=sys.stderr,
     )
-    print(
-        "  MIBiG producers: "
-        f"matched={mibig_counts['matched']} "
-        f"refused_unnamed={mibig_counts['refused_unnamed_producer']} "
-        f"published={mibig_counts['published']} "
-        f"ambiguous={mibig_counts['ambiguous_stereochemistry'] + mibig_counts['ambiguous_corpus_identity']} "
-        f"out_of_scope={mibig_counts['out_of_scope']}",
-        file=sys.stderr,
-    )
+    print(f"  {format_mibig_counts(mibig_counts)}", file=sys.stderr)
     print(
         "  Drugs@FDA status: "
         f"products={fda_counts['matched_products']} records={fda_counts['matched_records']} "

@@ -273,7 +273,7 @@ def test_a_producer_naming_no_organism_is_refused_and_queued(records, monkeypatc
             counts = seed.attach_mibig_producers({"TEST:1": record}, "test")
         assert counts["matched"] == 1
         assert len(record.get("producer_organisms", [])) == expected
-        assert counts["refused_unnamed_producer"] == 1 - expected
+        assert counts["refused_producers"] == 1 - expected
 
     assert not names_an_organism("uncultured bacterium")
     assert not names_an_organism("Uncultured bacterium")
@@ -466,6 +466,7 @@ def test_a_taxon_that_is_a_container_rather_than_an_organism_is_refused():
         _NON_ORGANISM_TAXA,
         REFUSED_UNNAMED_PRODUCERS,
         attach_mibig_producers,
+        format_mibig_counts,
         names_an_organism,
         producer_refusal_reason,
     )
@@ -492,7 +493,8 @@ def test_a_taxon_that_is_a_container_rather_than_an_organism_is_refused():
     counts = attach_mibig_producers(seeded, "4.0.1")
 
     assert "producer_organisms" not in seeded["CHEBI:X"]
-    assert counts["refused_unnamed_producer"] == 1
+    assert counts["refused_producers"] == 1
+    assert "refused_producers=1" in format_mibig_counts(counts).split()
     assert any("unclassified sequences" in reason
                for _, _, reason in REFUSED_UNNAMED_PRODUCERS)
     assert producer_refusal_reason(row["taxon_id"], row["taxon_label"])
@@ -666,9 +668,20 @@ def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(mon
                for name, key in [("one", "key"), ("two", "shared"), ("three", "shared")]}
     queue = unnamed_producer_queue(list(records.values()))
     counts = seed.attach_mibig_producers(records, "test")
-    assert counts == dict(matched=4, published=1, refused_unnamed_producer=1,
-                          rejected_no_link_evidence=1, ambiguous_stereochemistry=1,
-                          ambiguous_corpus_identity=1, out_of_scope=1)
+    assert counts == dict(
+        matched=4,
+        published=1,
+        refused_producers=1,
+        rejected_no_link_evidence=1,
+        ambiguous_stereochemistry=1,
+        ambiguous_corpus_identity=1,
+        out_of_scope=1,
+    )
+    # Only the named row with a container ID was refused.
+    assert seed.format_mibig_counts(counts) == (
+        "MIBiG producers: matched=4 refused_producers=1 published=1 ambiguous=2 out_of_scope=1"
+    )
+    assert [row["queue"] for row in queue] == ["unnamed-producer"]
     refused = [(key, acc) for key, acc, _ in seed.REFUSED_UNNAMED_PRODUCERS]
     assert [(row["key"], row["source_id"]) for row in queue] == refused == [("one", "BGC2")]
     records["one"]["producer_organisms"].append({"biosynthetic_gene_cluster": "BGC2"})
