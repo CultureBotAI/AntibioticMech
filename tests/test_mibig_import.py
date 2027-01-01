@@ -593,3 +593,17 @@ def test_reseed_replaces_only_the_mibig_owned_producer_slice():
     fresh = dict(base) | {"producer_organisms": [new_mibig]}
     existing = dict(base) | {"producer_organisms": [old_mibig, curated]}
     assert merge_with_existing(fresh, existing)["producer_organisms"] == [new_mibig, curated]
+
+
+def test_context_rank_nouns_do_not_hide_a_named_organism():
+    from seed_from_sources import names_an_organism, split_organism_strain
+
+    for name, strain in [
+        ("endophytic fungus Aspergillus nidulans", "FGSC A4"),
+        ("marine bacterium Streptomyces sp.", "ABC"),
+    ]:
+        label = f"{name} {strain}"
+        assert names_an_organism(label)
+        assert split_organism_strain(label) == (name, strain)
+    assert not names_an_organism("Chloroflexi bacterium TSY")
+    assert not names_an_organism("uncultured bacterium")

@@ -3506,11 +3506,13 @@ _NON_ORGANISM_TAXA = {
 def _genus_tokens(tokens: list[str]) -> list[str]:
     """The genus-shaped names in `tokens`, minus status words and higher ranks."""
     found = []
-    for token in tokens:
+    for pos, token in enumerate(tokens):
         match = _GENUS_TOKEN.match(token)
         if not match or match.group(1) in _NOT_A_GENUS:
             continue
         if match.group(1).endswith(_HIGHER_RANK_SUFFIXES):
+            continue
+        if pos + 1 < len(tokens) and tokens[pos + 1].strip(".,") in _RANK_NOUNS:
             continue
         found.append(match.group(1))
     return found
@@ -3559,13 +3561,11 @@ def names_an_organism(label: str) -> bool:
     which is a taxonomic argument about a real organism, so they are stripped
     rather than treated as disqualifying.
 
-    A lower-case rank noun vetoes the label. "Chloroflexi bacterium TSY" carries
+    A lower-case rank noun vetoes the preceding candidate. "Chloroflexi bacterium TSY" carries
     a capitalized taxon and still names no organism, because that taxon is a
     phylum and "bacterium" beside it is the source saying so.
     """
     tokens = label.split()
-    if _RANK_NOUNS & {token.strip(".,") for token in tokens}:
-        return False
     return bool(_genus_tokens(tokens))
 
 
