@@ -247,10 +247,11 @@ def test_numeric_claims_in_prose_match_the_corpus(repo_root):
     derived = _derived(repo_root)
     wrong, absent = [], []
     for name, template, key in NUMERIC_CLAIMS:
-        # Whitespace-normalized, so a claim may straddle a line break. Matching
-        # raw text forced every registered sentence onto one line, and the prose
-        # was visibly bent around the matcher rather than the other way round.
-        text = re.sub(r"\s+", " ", (repo_root / name).read_text(encoding="utf-8"))
+        path = repo_root / name
+        text = path.read_text(encoding="utf-8")
+        # Wrap prose freely. Each TSV cell is an independent claim boundary.
+        parts = re.split(r"[\t\n]", text) if path.suffix == ".tsv" else [text]
+        text = "\n".join(re.sub(r"\s+", " ", part) for part in parts)
         expected = template.format(derived[key])
         if expected in text:
             continue
@@ -678,3 +679,23 @@ def test_the_published_page_shows_the_method_wording_and_the_scope(repo_root):
     specific = (repo_root / "pages" / "antibacterial" / "vancomycin.html").read_text(
         encoding="utf-8")
     assert "compound specific" in specific
+
+
+def test_numeric_claim_boundaries(tmp_path, monkeypatch):
+    import pytest
+
+    module = sys.modules[__name__]
+    monkeypatch.setattr(module, "_derived", lambda *args: {"total": 42})
+    for name, contents, matches in [
+        ("queue.tsv", "a\t42\nrecords\tb", False),
+        ("queue.tsv", "a\t42\trecords", False),
+        ("queue.tsv", "a\t42 records\nb\tother", True),
+        ("guide.md", "42\n   records", True),
+    ]:
+        (tmp_path / name).write_text(contents, encoding="utf-8")
+        monkeypatch.setattr(module, "NUMERIC_CLAIMS", [(name, "{} records", "total")])
+        if matches:
+            test_numeric_claims_in_prose_match_the_corpus(tmp_path)
+        else:
+            with pytest.raises(AssertionError, match="no longer contains"):
+                test_numeric_claims_in_prose_match_the_corpus(tmp_path)
