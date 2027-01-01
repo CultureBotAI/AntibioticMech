@@ -812,24 +812,18 @@ def xref_span_conflict_queue(records: list[dict]) -> list[dict]:
     never reaches the spanning test here either. Restating the gate listed
     CHEBI:8309 on polymyxin B2, which rule 2 refuses before spanning is asked.
     """
-    import sys
-    from types import SimpleNamespace
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from seed_from_sources import (
-        RAW_DIR,
+        concept_xrefs,
         contested_xrefs,
         gate_xrefs,
-        load_tsv,
-        normalize_xref,
         spanning_accessions,
         xref_names,
     )
 
-    chebi = {row["chebi_id"]: row for row in load_tsv(RAW_DIR / "chebi_antimicrobials.tsv")}
+    concepts, chebi = build_concepts(yaml.safe_load(CONF_PATH.read_text(encoding="utf-8")))
+    by_source = {(c.source, c.source_id): c for c in concepts}
     keys = {cid: row.get("standard_inchi_key") or "" for cid, row in chebi.items()}
     names = {cid: xref_names(row) for cid, row in chebi.items()}
-    rows = dict(chebi)
-    rows.update({row["aro_id"]: row for row in load_tsv(RAW_DIR / "aro_antibiotics.tsv")})
 
     carried: list[tuple[str, str, dict]] = []
     for record in records:
@@ -838,17 +832,9 @@ def xref_span_conflict_queue(records: list[dict]) -> list[dict]:
         own |= {" ".join((syn.get("name") or "").lower().split())
                 for syn in (record.get("synonyms") or [])}
         own -= {""}
-        group, raw_xrefs, seen = [], [], set()
-        for concept in record.get("source_concepts") or []:
-            row = rows.get(concept.get("source_id", ""))
-            if not row:
-                continue
-            xrefs = [x for x in (normalize_xref(v) for v in (row.get("xrefs") or "").split("|")) if x]
-            group.append(SimpleNamespace(source=concept.get("source"), xrefs=xrefs))
-            for x in xrefs:
-                if x not in seen:
-                    seen.add(x)
-                    raw_xrefs.append(x)
+        group = [concept for ref in record.get("source_concepts") or []
+                 if (concept := by_source.get((ref.get("source"), ref.get("source_id"))))]
+        raw_xrefs = concept_xrefs(record["identifier"], group)
         kept = gate_xrefs(raw_xrefs, own_key=key, own_names=own,
                           broader=set(record.get("parent_compounds") or []),
                           contested=contested_xrefs(group), chebi_keys=keys,

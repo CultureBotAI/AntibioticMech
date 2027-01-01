@@ -1516,6 +1516,15 @@ def mode_of_action_from_roles(mechanism_roles: list[str], conf: dict,
                         f"{scope_caveat}{disagree} Not a curator's mechanistic review."), scope
 
 
+def concept_xrefs(identifier: str, group: list[Concept]) -> list[str]:
+    """Collect the candidate accessions in seed order before applying the identity gate."""
+    xrefs = _dedupe(x for c in group for x in c.xrefs
+                    if x != identifier and not x.startswith("antibioticmech:"))
+    for concept in (c for c in group if c.source == "ARO"):
+        xrefs.insert(0, concept.source_id)
+    return _dedupe(xrefs)
+
+
 def build_record(identifier: str, grounding_status: str, group: list[Concept],
                  conf: dict, source_version: str,
                  chebi_keys: dict[str, str] | None = None,
@@ -1593,11 +1602,7 @@ def build_record(identifier: str, grounding_status: str, group: list[Concept],
     parents = _dedupe(p for c in group for p in c.parents)
     if parents:
         record["parent_compounds"] = parents
-    xrefs = _dedupe(x for c in group for x in c.xrefs
-                    if x != identifier and not x.startswith("antibioticmech:"))
-    for concept in aro:
-        xrefs.insert(0, concept.source_id)
-    xrefs = _dedupe(xrefs)
+    xrefs = concept_xrefs(identifier, group)
     if roles:
         record["activity_roles"] = roles
     if structural_class:

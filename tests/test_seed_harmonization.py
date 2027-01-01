@@ -1845,3 +1845,29 @@ def test_no_delta_writes_no_event():
     existing = _seeded_record()
     merged = merge_with_existing(_seeded_record(), existing)
     assert merged["curation_history"] == existing["curation_history"]
+
+
+def test_seed_and_worklist_send_the_same_concept_references_to_the_gate(monkeypatch, tmp_path):
+    import curation_worklist as worklist
+    import seed_from_sources as seed
+
+    chebi = Concept("CHEBI", "CHEBI:1", "example")
+    chebi.xrefs = ["CHEBI:1", "antibioticmech:local", "cas:123"]
+    aro = Concept("ARO", "ARO:2", "example")
+    aro.xrefs = ["cas:123", "chembl:CHEMBL3"]
+    curator = load_curator_concepts(_curator_inventory(tmp_path))[0]
+    concepts = [chebi, aro, curator]
+    monkeypatch.setattr(worklist, "build_concepts", lambda conf: (concepts, {}))
+    calls = []
+
+    def capture(values, **kwargs):
+        calls.append(list(values))
+        return []
+
+    monkeypatch.setattr(seed, "gate_xrefs", capture)
+    # The seed permits a mixed ChEBI/ARO group and keeps curator additions separate.
+    mixed = build_record("CHEBI:1", "EXACT", [chebi, aro], CONF, "test")
+    proposed = build_record("antibioticmech:other", "MINTED", [curator], CONF, "test")
+    worklist.xref_span_conflict_queue([mixed, proposed])
+    assert calls[:2] == [["ARO:2", "cas:123", "chembl:CHEMBL3"], ["pubchem.compound:123"]]
+    assert [set(values) for values in calls[2:]] == [set(values) for values in calls[:2]]
