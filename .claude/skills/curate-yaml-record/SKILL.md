@@ -50,7 +50,7 @@ without taking the curation write steps. Follow [docs/record-reviews.md](../../.
 and [the local profile](../../../docs/record-review-profile.md): capture target
 and maintained-input hashes before judging, then save the assessed result with
 `uv run python scripts/record_review.py validate <completed-review.yaml>` and
-`uv run python scripts/record_review.py save --content <completed-review.yaml>`.
+`just review-save <completed-review.yaml>`.
 The output is `reviews/structured/<YYYYMMDDTHHMMSSZ>-<slug>/review.yaml` plus its
 derived `review.md`; link both in the final response. Preserve actual check
 results, evidence, scope, unresolved findings, and unavailable checks. Use a

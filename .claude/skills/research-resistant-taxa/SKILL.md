@@ -185,7 +185,7 @@ Save a scoped `kind: record` assessment with the shared commands:
 
 ```bash
 uv run python scripts/record_review.py validate <completed-review.yaml>
-uv run python scripts/record_review.py save --content <completed-review.yaml>
+just review-save <completed-review.yaml>
 ```
 
 Link both `reviews/structured/<YYYYMMDDTHHMMSSZ>-<slug>/review.yaml` and its
