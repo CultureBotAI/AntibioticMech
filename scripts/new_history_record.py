@@ -269,7 +269,12 @@ def history_link_errors(instance: object) -> list[str]:
 def _layout_errors(path: Path, instance: dict) -> list[str]:
     target = instance["target"]
     slug = target.get("slug") or Path(target["path"]).stem
-    if not _safe_component(slug) or path.parent.parts[-2:] != (KIND_DIRS[target["kind"]], slug):
+    parent = path.parent.resolve()
+    # Paths outside this repository may be checked individually or in a separate tree.
+    folders = (
+        parent.relative_to(HISTORY_ROOT).parts if parent.is_relative_to(HISTORY_ROOT) else parent.parts[-2:]
+    )
+    if not _safe_component(slug) or folders != (KIND_DIRS[target["kind"]], slug):
         return ["history directory does not match target kind and slug"]
     if target["kind"] == "record" and Path(target["path"]).name != f"{slug}.yaml":
         return ["record target filename does not match its slug"]

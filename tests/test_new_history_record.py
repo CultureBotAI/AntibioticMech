@@ -609,3 +609,33 @@ def test_history_gate_exit_codes(tmp_path, case, expected):
     assert "Traceback" not in result.stderr
     if expected == 1:
         assert str(path) in result.stderr
+
+
+def test_default_gate_requires_the_entire_history_directory(tmp_path):
+    import shutil
+
+    # Exercise the real no-argument entry point in a separate repository layout.
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    for name in ("new_history_record.py", "validate_history.py"):
+        shutil.copyfile(REPO_ROOT / "scripts" / name, scripts / name)
+    (tmp_path / "src").symlink_to(REPO_ROOT / "src", target_is_directory=True)
+    root = tmp_path / "history"
+    _, path = _run(root)
+
+    def gate(*args):
+        return subprocess.run(
+            [sys.executable, "scripts/validate_history.py", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+        )
+
+    control = gate()
+    assert control.returncode == 0 and "1 history record" in control.stdout
+    archived = root / "archive" / path.relative_to(root)
+    archived.parent.mkdir(parents=True)
+    path.rename(archived)
+    for result in (gate(), gate(archived.relative_to(tmp_path))):
+        assert result.returncode == 1
+        assert archived.name in result.stderr and "directory" in result.stderr
