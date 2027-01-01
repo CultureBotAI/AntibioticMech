@@ -6,6 +6,8 @@ import csv
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from extract_mibig_producers import (  # noqa: E402
@@ -671,3 +673,42 @@ def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(mon
     assert [(row["key"], row["source_id"]) for row in queue] == refused == [("one", "BGC2")]
     records["one"]["producer_organisms"].append({"biosynthetic_gene_cluster": "BGC2"})
     assert unnamed_producer_queue(list(records.values())) == []
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "uncultured bacterium strain Alpha",
+        "uncultured bacterium isolate Delta",
+        "Marine sediment bacterium XY1",
+        "uncultured bacterium Strain Alpha",
+        "uncultured organism Isolate: Delta",
+    ],
+)
+def test_context_and_designations_cannot_supply_a_genus(monkeypatch, label):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    row = _producer_candidate(taxon_id="77133", taxon_label=label)
+    monkeypatch.setattr(seed, "load_tsv", lambda path: [row])
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    queue = unnamed_producer_queue([record])
+    counts = seed.attach_mibig_producers({"one": record}, "test")
+    assert counts["matched"] == 1
+    assert "producer_organisms" not in record
+    assert [(item["queue"], item["source_id"]) for item in queue] == [("unnamed-producer", "BGC1")]
+    assert seed.split_organism_strain(label) == (label, None)
+
+
+def test_genus_between_context_and_strain_is_kept(monkeypatch):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    name = "Marine sediment bacterium Example species"
+    row = _producer_candidate(taxon_label=f"{name} strain Alpha")
+    monkeypatch.setattr(seed, "load_tsv", lambda path: [row])
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    assert unnamed_producer_queue([record]) == []
+    seed.attach_mibig_producers({"one": record}, "test")
+    (producer,) = record["producer_organisms"]
+    assert (producer["taxon_label"], producer["strain"]) == (name, "Alpha")

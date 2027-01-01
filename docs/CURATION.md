@@ -211,14 +211,14 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   taxon and a real thing for a source to say, but as a producer claim it answers
   nothing: it states that some microbe makes this. A label that names no genus is
   refused and queued on `just worklist --queue unnamed-producer`, with its
-  cluster and citation intact so a curator can restore it. The genus may appear
-  anywhere in the label, because NCBI prefixes a nameable genus with its culture
-  status and brackets one whose placement is disputed: "uncultured Candidatus
-  Entotheonella sp." and "[Oscillatoria] sp. PCC 6506" both name an organism a
-  reader can look up, and both are kept. A lower-case rank noun rules out the name immediately
-  before it. "Chloroflexi bacterium TSY" names only a phylum, while "marine
-  bacterium Streptomyces sp. ABC" still names a genus. Case matters — *Cyanobacterium aponinum* is a genus and
-  stays. The identifier must also be compatible with an organism. A known
+  cluster and citation intact so a curator can restore it. NCBI may prefix a
+  genus with its culture status or bracket one whose placement is disputed.
+  Both "uncultured Candidatus Entotheonella sp." and "[Oscillatoria] sp. PCC
+  6506" name an organism a reader can look up. The search for a genus starts
+  after any lower-case rank noun and stops at a strain or isolate marker.
+  "Chloroflexi bacterium TSY" names only a phylum, while "marine bacterium
+  Streptomyces sp. ABC" still names a genus. Case matters. The capitalized
+  *Cyanobacterium* in *Cyanobacterium aponinum* counts as a genus. A known
   container or top-level taxon ID sends even a named label to the same queue.
   This check covers a limited list of IDs and cannot verify every name–ID pair.
 - *Cluster evidence is not compound evidence.* Sources grade a gene cluster, not

@@ -3509,14 +3509,21 @@ _NON_ORGANISM_TAXA = {
 
 
 def _genus_position(tokens: list[str]) -> int | None:
-    """Find the first genus candidate after excluding status words and higher ranks."""
+    """Search after the last rank noun and before a strain or isolate designation."""
+    start, stop = 0, len(tokens)
     for pos, token in enumerate(tokens):
-        match = _GENUS_TOKEN.match(token)
+        word = token.strip(".,:()")
+        if word.casefold() in {"strain", "isolate"}:
+            stop = pos
+            break
+        if word in _RANK_NOUNS:
+            start = pos + 1
+
+    for pos in range(start, stop):
+        match = _GENUS_TOKEN.match(tokens[pos])
         if not match or match.group(1) in _NOT_A_GENUS:
             continue
         if match.group(1).endswith(_HIGHER_RANK_SUFFIXES):
-            continue
-        if pos + 1 < len(tokens) and tokens[pos + 1].strip(".,") in _RANK_NOUNS:
             continue
         return pos
     return None
@@ -3552,22 +3559,20 @@ def non_organism_taxon_reason(taxon_id: str, taxon_label: str) -> str | None:
 
 
 def names_an_organism(label: str) -> bool:
-    """True when some token in the label is shaped like a genus.
+    """True when the name contains a genus-shaped token.
 
-    Any token, not the first one. NCBI routinely prefixes a genus it can name
-    with words for the culture status or the uncertainty of its placement, and
-    those prefixes do not make the name less of an identity: "uncultured
-    Candidatus Entotheonella sp." and "[Oscillatoria] sp. PCC 6506" both name a
-    genus a reader can look up, while "uncultured bacterium" and "fungal sp."
+    NCBI may prefix a genus with words for culture status or uncertainty
+    about its placement. "uncultured Candidatus Entotheonella sp." and
+    "[Oscillatoria] sp. PCC 6506" both name a genus a reader can look up,
+    while "uncultured bacterium" and "fungal sp."
     name none. Reading only the first token refused all four alike (#217).
 
     Brackets are NCBI's marker for a name whose generic placement is disputed,
     which is a taxonomic argument about a real organism, so they are stripped
     rather than treated as disqualifying.
 
-    A lower-case rank noun vetoes the preceding candidate. "Chloroflexi bacterium TSY" carries
-    a capitalized taxon and still names no organism, because that taxon is a
-    phylum and "bacterium" beside it is the source saying so.
+    A lower-case rank noun ends the context prefix. In "Marine sediment
+    bacterium strain Alpha", both capitalized words are outside the name.
     """
     return _genus_position(label.split()) is not None
 
@@ -3611,9 +3616,8 @@ def split_organism_strain(label: str) -> tuple[str, str | None]:
     is returned whole with no strain rather than split on whitespace and hoped
     over.
 
-    The genus is looked for anywhere in the label, not only at its start, and
-    everything before it stays part of the name. NCBI prefixes a nameable genus
-    with its culture status and brackets one whose generic placement is disputed,
+    The prefix before the detected genus stays part of the name. NCBI may
+    prefix a genus with culture status or bracket one whose placement is disputed,
     so "uncultured Prochloron sp. 06037A" and "[Oscillatoria] sp. PCC 6506" both
     carry a collection number this would otherwise leave inside `taxon_label`.
     `names_an_organism` was widened to accept exactly those labels, and a
