@@ -692,6 +692,9 @@ def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(mon
     "label",
     [
         "uncultured bacterium strain Alpha",
+        "uncultured bacterium str. Ames",
+        "uncultured bacterium Str. Amber",
+        "uncultured bacterium sTR. Amber",
         "uncultured bacterium isolate Delta",
         "Marine sediment bacterium XY1",
         "uncultured bacterium Strain Alpha",
@@ -725,3 +728,18 @@ def test_genus_between_context_and_strain_is_kept(monkeypatch):
     seed.attach_mibig_producers({"one": record}, "test")
     (producer,) = record["producer_organisms"]
     assert (producer["taxon_label"], producer["strain"]) == (name, "Alpha")
+
+
+def test_strain_abbreviation_does_not_hide_a_preceding_genus(monkeypatch):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    label = "Marine sediment bacterium [Example] species str. Amber"
+    row = _producer_candidate(taxon_label=label)
+    monkeypatch.setattr(seed, "load_tsv", lambda path: [row])
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    assert unnamed_producer_queue([record]) == []
+    counts = seed.attach_mibig_producers({"one": record}, "test")
+    assert counts["published"] == 1
+    (producer,) = record["producer_organisms"]
+    assert producer["biosynthetic_gene_cluster"] == row["mibig_accession"]

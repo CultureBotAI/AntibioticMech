@@ -3513,7 +3513,8 @@ def _genus_position(tokens: list[str]) -> int | None:
     start, stop = 0, len(tokens)
     for pos, token in enumerate(tokens):
         word = token.strip(".,:()")
-        if word.casefold() in {"strain", "isolate"}:
+        # Stripping punctuation above also normalizes the abbreviation "str.".
+        if word.casefold() in {"strain", "str", "isolate"}:
             stop = pos
             break
         if word in _RANK_NOUNS:
