@@ -574,3 +574,38 @@ def test_meaningful_history_text_is_trimmed(tmp_path):
     assert doc["events"][0]["summary"] == "Summary"
     assert doc["events"][0]["details"] == "Done."
     assert history_validation_errors(path, check_layout=True) == []
+
+
+@pytest.mark.parametrize("case,expected", [
+    ("unknown-field", 1), ("wrong-enum", 1), ("bad-link", 1), ("blank", 1),
+    ("padded", 1), ("empty", 1), ("blank-summary", 1), ("missing", 2),
+    ("extra-argument", 2), ("valid", 0),
+])
+def test_history_gate_exit_codes(tmp_path, case, expected):
+    doc, path = _run(tmp_path, "--issue", "205")
+    event = doc["events"][0]
+    targets = [path]
+    if case == "unknown-field":
+        event["extraneous"] = True
+    elif case == "wrong-enum":
+        event["type"] = "INVALID"
+    elif case == "bad-link":
+        doc["links"]["issues"] = ["205"]
+    elif case == "blank":
+        event["details"] = "  \n "
+    elif case == "padded":
+        event["details"] = "\n  " + CLAW_PLACEHOLDER
+    elif case == "empty":
+        event["details"] = ""
+    elif case == "blank-summary":
+        event["summary"] = "  "
+    elif case == "missing":
+        targets = [tmp_path / "absent.yaml"]
+    elif case == "extra-argument":
+        targets.append(path)
+    path.write_text(yaml.safe_dump(doc))
+    result = _gate(*targets)
+    assert result.returncode == expected, result.stdout + result.stderr
+    assert "Traceback" not in result.stderr
+    if expected == 1:
+        assert str(path) in result.stderr
