@@ -235,3 +235,19 @@ def test_landing_class_buttons_and_table_have_identical_destinations(tmp_path, m
     assert len(folders) > 4
     assert buttons == table
     assert sorted(table) == sorted(f"class/{folder}.html" for folder in folders)
+
+
+def test_family_footer_is_shared_and_preserves_the_license(tmp_path, monkeypatch):
+    folders = _render_sample_site(tmp_path, monkeypatch)
+    pages = [tmp_path / "index.html", tmp_path / folders[0] / f"{folders[0]}.html"]
+    navigation = []
+    for path in pages:
+        footer = path.read_text().split('<footer class="site">')[1].split("</footer>")[0]
+        assert 'LICENSE-DATA">CC BY 4.0</a>' in footer
+        assert 'LICENSE-CODE">BSD-3-Clause</a>' in footer
+        for name in ["CultureMech", "MediaIngredientMech", "CommunityMech", "TraitMech",
+                     "proteintraitsmech", "CellStructureMech", "HabitatMech",
+                     "NaturalProductMech", "TaxonMech", "mechs"]:
+            assert footer.count(f'href="https://culturebotai.github.io/{name}/"') == 1
+        navigation.append(footer.split('<p class="fam">', 1)[1])
+    assert navigation[0] == navigation[1]
