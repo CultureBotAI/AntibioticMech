@@ -250,7 +250,7 @@ def test_link_evidence_scope_reads_the_source_entry_not_the_surviving_rows(recor
     assert seen == 184
 
 
-def test_a_producer_naming_no_organism_is_refused_and_queued(records):
+def test_a_producer_naming_no_organism_is_refused_and_queued(records, monkeypatch):
     """"uncultured bacterium" answers no question a producer claim asks.
 
     A genus is the minimum, and an uncultivated symbiont that HAS one stays: the
@@ -258,8 +258,20 @@ def test_a_producer_naming_no_organism_is_refused_and_queued(records):
     a real organism identity the corpus should carry.
     """
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import seed_from_sources as seed
     from curation_worklist import unnamed_producer_queue
     from seed_from_sources import names_an_organism
+
+    # Change only the label, leaving the evidence and exact structure match intact.
+    for label, expected in [("uncultured bacterium", 0), ("Example species", 1)]:
+        candidate = _producer_candidate(taxon_label=label)
+        record = {"chemical_structure": {"standard_inchi_key": "key"}}
+        with monkeypatch.context() as patch:
+            patch.setattr(seed, "load_tsv", lambda path, row=candidate: [row])
+            counts = seed.attach_mibig_producers({"TEST:1": record}, "test")
+        assert counts["matched"] == 1
+        assert len(record.get("producer_organisms", [])) == expected
+        assert counts["refused_unnamed_producer"] == 1 - expected
 
     assert not names_an_organism("uncultured bacterium")
     assert not names_an_organism("Uncultured bacterium")
