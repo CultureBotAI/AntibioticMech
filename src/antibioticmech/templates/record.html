@@ -412,6 +412,11 @@ compound.</p>
   &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q={{ r.label|urlencode }}">NaturalProductMech</a>
   &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q={{ r.label|urlencode }}">PathwayMech</a>
   &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q={{ r.label|urlencode }}">TraitMech</a>
-  {% if r.producer_organisms and r.producer_organisms[0].taxon_label %}&middot; <a href="https://culturebotai.github.io/TaxonMech/browse.html?q={{ r.producer_organisms[0].taxon_label|urlencode }}">TaxonMech ({{ r.producer_organisms[0].taxon_label }})</a>{% endif %}
+  {% set producer = r.producer_organisms|first if r.producer_organisms else none %}
+  {% if producer and producer.taxon_id and producer.taxon_id.startswith('NCBITaxon:') %}
+  &middot; <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id={{ producer.taxon_id|urlencode }}">TaxonMech ({{ producer.taxon_label or producer.taxon_id }})</a>
+  {% elif producer and producer.taxon_label %}
+  &middot; <a href="https://culturebotai.github.io/TaxonMech/pages/browse.html?q={{ producer.taxon_label|urlencode }}">TaxonMech ({{ producer.taxon_label }})</a>
+  {% endif %}
 </p>
 {% endblock %}

@@ -165,3 +165,22 @@ def test_copied_assets_survive_repeated_rendering_while_stale_pages_are_pruned(t
     for name in ("record-facets.css", "record-facets.js"):
         assert (tmp_path / name).read_bytes() == (site.CONTENT_DIR / name).read_bytes()
     assert (tmp_path / "data/chemical-structure-map.json").is_file()
+
+
+def test_taxon_handoff_uses_identifiers_or_a_single_encoded_label():
+    from urllib.parse import parse_qs, urlsplit
+
+    template = environment().get_template("record.html")
+    label = "Example & partner"
+    for producer, route, query in [
+        ({"taxon_id": "NCBITaxon:562", "taxon_label": label}, "taxon", {"id": ["NCBITaxon:562"]}),
+        ({"taxon_label": label}, "browse", {"q": [label]}),
+    ]:
+        page = template.render(r={"label": "Test", "producer_organisms": [producer]}, stats={})
+        base = "https://culturebotai.github.io/TaxonMech/pages/"
+        assert page.count(base) == 1
+        link = urlsplit(base + page.split(base)[1].split('"')[0])
+        assert link.path == f"/TaxonMech/pages/{route}.html"
+        assert parse_qs(link.query) == query
+    empty = template.render(r={"label": "Test"}, stats={})
+    assert "/TaxonMech/pages/" not in empty
