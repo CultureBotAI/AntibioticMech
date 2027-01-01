@@ -55,6 +55,24 @@ useful on the no-structure queue, the largest backlog: grounding
 structure. If the target has no structure either, the seeder says so on stderr
 rather than dropping the decision silently.
 
+## Reading a reseed event
+
+A `RESEEDED_FROM_SOURCES` event lists the seeder-owned fields that changed.
+An unchanged record gets no event. For ChEBI and ARO, the upstream retrieval
+date is the manifest-wide `retrieved_on`, taken from the latest modification
+time among **all** manifested downloads, including MIBiG and Drugs@FDA.
+Refreshing one archive can therefore move that date on unrelated records.
+`Curator inputs` reports the separate `source_version` from each applicable
+row of `curation/curator_antibiotics.tsv`.
+
+Each value appears alone when first available, with an arrow when it moves,
+or with `unchanged` when it stays the same. Missing values are omitted.
+The fields and dates describe the difference. To establish whether a rule,
+a cached extraction or an upstream change caused it, consult the corresponding
+change history. Older events saying “Re-seeded from updated data/raw/
+inventories” mark a reseed only. Preserve that original wording even when
+the inventories were unchanged.
+
 ## Direct primary-literature additions
 
 `curation/curator_antibiotics.tsv` is the curator-owned seed inventory for
