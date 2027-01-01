@@ -4122,7 +4122,7 @@ def reseed_changes(existing: dict, record: dict, moved: list[str]) -> str:
 
     The first replacement tried to say which cause applied, and its review
     showed the record cannot support that either. The retrieval date on a
-    concept is the newest download mtime, shared by ChEBI and ARO, and it does
+    concept is the download date of that concept's own source, and it does
     not move when the extractor is re-run on cached downloads -- so "inventory
     unchanged" would have been the same class of falsehood pointed the other
     way. A record does not carry the inventory digests it was built from.

@@ -504,7 +504,6 @@ CLAIM_SHAPE = (
 CLAIM_EXEMPTIONS = {
     # Narrative about something that HAPPENED, not a current quantity.
     "115 record pages disappeared": "history: a past incident, not a live count",
-    "57 records moved class on a single run": "history: one pipeline run's delta",
 }
 
 
