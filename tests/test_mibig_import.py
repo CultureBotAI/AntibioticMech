@@ -369,6 +369,26 @@ def test_closed_validation_rejects_a_link_evidence_value_outside_the_vocabulary(
     assert errors(link_evidence_scope="PROBABLY_FINE")
 
 
+@pytest.mark.parametrize("evidence", [{}, {"link_evidence": None}])
+def test_producer_without_methods_neither_needs_nor_accepts_a_scope(evidence):
+    from antibioticmech.validation.write_validated import validate_antibiotic
+
+    producer = {"taxon_id": "NCBITaxon:1", "taxon_label": "Example organism", **evidence}
+    assert not validate_antibiotic(producer, target_class="ProducerOrganism")
+    producer["link_evidence_scope"] = "COMPOUND_SPECIFIC"
+    assert validate_antibiotic(producer, target_class="ProducerOrganism")
+
+
+@pytest.mark.parametrize("scope", [{}, {"link_evidence_scope": "COMPOUND_SPECIFIC"}])
+def test_empty_link_evidence_is_invalid_even_with_scope(scope):
+    from antibioticmech.validation.write_validated import validate_antibiotic
+
+    producer = {"taxon_id": "NCBITaxon:1", "taxon_label": "Example organism",
+                "link_evidence": [], **scope}
+    errors = validate_antibiotic(producer, target_class="ProducerOrganism")
+    assert any(error.source.validator == "minItems" for error in errors)
+
+
 def test_evidence_without_a_scope_is_rejected_by_the_schema_rule(repo_root):
     """Deleting the rule must not be a green-gate no-op.
 
