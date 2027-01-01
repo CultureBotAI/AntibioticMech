@@ -30,7 +30,7 @@ import argparse
 import datetime as _dt
 import hashlib
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.parse import urlsplit
 
 import yaml
@@ -114,10 +114,16 @@ def _link(value: str, kind: str) -> str:
 
 
 def build(args: argparse.Namespace, timestamp: str) -> tuple[dict, Path]:
-    target_path = f"{args.target_root.rstrip('/')}/{args.slug}.yaml" \
-        if args.target_root else args.path
-    if not target_path:
-        raise SystemExit("error: pass --target-root (with --slug) or --path")
+    if args.target_root is not None:
+        if args.kind != "record" or not args.slug or not args.target_root:
+            raise SystemExit("error: --target-root requires --kind record and --slug")
+        target_path = f"{args.target_root.rstrip('/')}/{args.slug}.yaml"
+    else:
+        target_path = args.path
+    if (not target_path or not Path(target_path).name or Path(target_path).is_absolute()
+            or PureWindowsPath(target_path).drive or "\\" in target_path
+            or ".." in Path(target_path).parts):
+        raise SystemExit("error: expected a repository-relative target path without '..'")
 
     sid = session_id(timestamp, args.actor_name,
                      f"{target_path}|{args.summary}|{args.details}")
@@ -292,10 +298,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--kind", required=True, choices=sorted(KINDS))
     ap.add_argument("--slug", default="", help="target identifier / directory name")
-    ap.add_argument("--path", default="",
-                    help="repo-relative path to the target; required for --kind other")
-    ap.add_argument("--target-root", default="",
-                    help="directory the target lives in, used to derive --path from --slug")
+    target = ap.add_mutually_exclusive_group(required=True)
+    target.add_argument("--path", help="repository-relative target path")
+    target.add_argument("--target-root", help="record class directory, requires --slug")
     ap.add_argument("--event", default="EDIT", choices=EVENTS)
     ap.add_argument("--outcome", default="changed", choices=OUTCOMES)
     ap.add_argument("--summary", required=True, help="one short line")

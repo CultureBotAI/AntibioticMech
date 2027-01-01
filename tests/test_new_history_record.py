@@ -442,3 +442,27 @@ def test_large_history_gate_names_a_late_error_without_a_path_executable(tmp_pat
     assert result.returncode == 1
     assert str(last) in result.stderr and "extra" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+@pytest.mark.parametrize("kind,selectors", [
+    ("record", ["--slug", "erythromycin-a", "--target-root", "data/antibiotics/antibacterial",
+                "--path", "curation/decisions.tsv"]),
+    ("record", ["--target-root", "data/antibiotics/antibacterial"]),
+    ("schema", ["--target-root", "schema", "--slug", "history"]),
+    ("infrastructure", ["--target-root", "scripts", "--slug", "task"]),
+    ("other", ["--path", "/outside/file"]),
+    ("mapping", ["--path", "sub/../file"]),
+])
+def test_invalid_target_selectors_do_not_write(tmp_path, kind, selectors):
+    with pytest.raises(SystemExit):
+        main(["--kind", kind, *selectors, "--history-root", str(tmp_path),
+              "--summary", "Summary", "--details", "Done"])
+    assert not list(tmp_path.rglob("*.yaml"))
+
+
+def test_explicit_infrastructure_path_reaches_the_gate(tmp_path):
+    main(["--kind", "infrastructure", "--path", "scripts/run_qc.py",
+          "--history-root", str(tmp_path), "--summary", "Summary", "--details", "Done"])
+    path = next(tmp_path.rglob("*.yaml"))
+    assert yaml.safe_load(path.read_text())["target"]["path"] == "scripts/run_qc.py"
+    assert _gate(path).returncode == 0

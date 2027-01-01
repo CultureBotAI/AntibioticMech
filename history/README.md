@@ -64,10 +64,9 @@ A record's slug is its filename stem: the `slug` column of
 `data/antibiotics/PATHS.tsv`, verbatim, Greek letters included (`β-punicalagin`
 and `punicalagin` are different records with different history directories).
 `--target-root` is the record's class directory, `data/antibiotics/<class-dir>`.
-`--kind record` and `--kind schema` derive the target path from `--slug` plus
-`--target-root`. Every other kind should pass an explicit `--path`: only those
-two are reliably `.yaml` (a decision is a `.tsv` row, a research note an `.md`,
-infrastructure a justfile or workflow).
+Only a record can derive its YAML path from `--slug` and `--target-root`.
+For every other kind, give an explicit repository-relative `--path`. Use one
+selector per invocation. Absolute paths and parent traversal are refused.
 
 Then validate and stage:
 
