@@ -607,3 +607,15 @@ def test_context_rank_nouns_do_not_hide_a_named_organism():
         assert split_organism_strain(label) == (name, strain)
     assert not names_an_organism("Chloroflexi bacterium TSY")
     assert not names_an_organism("uncultured bacterium")
+
+
+def test_name_and_strain_checks_skip_higher_ranks():
+    from seed_from_sources import names_an_organism, split_organism_strain
+
+    for rank in ("Fooaceae", "Fooales"):
+        label = f"{rank} alpha A1"
+        assert not names_an_organism(label)
+        assert split_organism_strain(label) == (label, None)
+        name = f"{rank} alpha Example speciesname"
+        assert names_an_organism(name)
+        assert split_organism_strain(f"{name} A1") == (name, "A1")

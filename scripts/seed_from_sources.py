@@ -3503,9 +3503,8 @@ _NON_ORGANISM_TAXA = {
 }
 
 
-def _genus_tokens(tokens: list[str]) -> list[str]:
-    """The genus-shaped names in `tokens`, minus status words and higher ranks."""
-    found = []
+def _genus_position(tokens: list[str]) -> int | None:
+    """Find the first genus candidate after excluding status words and higher ranks."""
     for pos, token in enumerate(tokens):
         match = _GENUS_TOKEN.match(token)
         if not match or match.group(1) in _NOT_A_GENUS:
@@ -3514,8 +3513,8 @@ def _genus_tokens(tokens: list[str]) -> list[str]:
             continue
         if pos + 1 < len(tokens) and tokens[pos + 1].strip(".,") in _RANK_NOUNS:
             continue
-        found.append(match.group(1))
-    return found
+        return pos
+    return None
 
 
 def producer_refusal_reason(taxon_id: str, taxon_label: str) -> str | None:
@@ -3565,8 +3564,7 @@ def names_an_organism(label: str) -> bool:
     a capitalized taxon and still names no organism, because that taxon is a
     phylum and "bacterium" beside it is the source saying so.
     """
-    tokens = label.split()
-    return bool(_genus_tokens(tokens))
+    return _genus_position(label.split()) is not None
 
 
 # What MIBiG actually attached each reference to. Neither basis is evidence for
@@ -3618,11 +3616,7 @@ def split_organism_strain(label: str) -> tuple[str, str | None]:
     designation as part of the species name the day one matched (#224).
     """
     tokens = label.split()
-    genus = next(
-        (position for position, token in enumerate(tokens)
-         if (match := _GENUS_TOKEN.match(token)) and match.group(1) not in _NOT_A_GENUS),
-        None,
-    )
+    genus = _genus_position(tokens)
     if genus is None or len(tokens) < genus + 2:
         return label, None
     index = genus + 1
