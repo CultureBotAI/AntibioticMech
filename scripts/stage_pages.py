@@ -1,7 +1,10 @@
 """Package the public website from tracked files. Run with --check or --out DIR."""
 
 import argparse
+import gzip
+import json
 import posixpath
+import re
 import shutil
 import subprocess
 from html.parser import HTMLParser
@@ -29,19 +32,46 @@ REQUIRED = {
 }
 
 
+# Literal browser requests use the document's base, including in external scripts.
+# Keep computed inputs in REQUIRED or the data attributes checked below.
+SCRIPT_URL = re.compile(
+    r"""(?:\bfetch(?:JSON)?\s*\(|\.(?:href|src)\s*=)\s*(["'`])([^"'`\\\r\n]+)\1(?=\s*[,);}]|\s*$)""",
+    re.MULTILINE,
+)
+
+
+def script_urls(text):
+    return [url for _, url in SCRIPT_URL.findall(text) if "${" not in url]
+
+
 class Links(HTMLParser):
     """Check local page dependencies, including URLs supplied to the JS loaders."""
 
-    def __init__(self, name: str, selected: set[str]):
+    def __init__(self, name: str, selected: set[str], scripts):
         super().__init__()
         self.name = name
+        self.scripts = scripts
+        self.inline = False
         self.selected = selected
+
+    def handle_data(self, data):
+        if self.inline:
+            for url in script_urls(data):
+                self.check(url)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.inline = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        self.inline = tag == "script" and not attrs.get("src")
         for key in ("href", "src", "action", "poster", "data-index", "data-source", "data-public-url"):
             if attrs.get(key):
-                self.check(attrs[key])
+                path = self.check(attrs[key])
+                if tag == "script" and key == "src":
+                    for url in self.scripts.get(path, ()):
+                        self.check(url)
         identifiers = attrs.get("data-identifiers") or ""
         if identifiers.endswith(".json"):
             self.check(identifiers)
@@ -68,6 +98,7 @@ class Links(HTMLParser):
         path = posixpath.normpath(path)
         if path not in self.selected:
             raise SystemExit(f"{self.name} needs unstaged file {path}")
+        return path
 
 
 def source(name: str) -> Path:
@@ -87,11 +118,23 @@ def stage(out: Path | None) -> None:
     if missing := REQUIRED - tracked:
         raise SystemExit(f"missing tracked site files {sorted(missing)}")
     selected.update(REQUIRED)
+    scripts = {
+        name: script_urls(source(name).read_text(encoding="utf-8"))
+        for name in selected if name.endswith((".js", ".mjs"))
+    }
     for name in sorted(selected):
         if name.endswith(".html"):
-            parser = Links(name, selected)
+            parser = Links(name, selected, scripts)
             parser.feed(source(name).read_text(encoding="utf-8"))
             parser.close()
+        elif posixpath.basename(name).startswith("membership-index-") and name.endswith(".json.gz"):
+            # membership-browser.js loads a second file named by the compressed index.
+            index = json.loads(gzip.decompress(source(name).read_bytes()))
+            targets = {ref["path"] for ref in index["collections"]}
+            targets.update(group["collection"] for group in index["groups"])
+            for target in targets:
+                if posixpath.join(posixpath.dirname(name), target) not in selected:
+                    raise SystemExit(f"{name} needs unstaged file {target}")
 
     total = sum(source(name).stat().st_size for name in selected)
     if total > MAX_BYTES:
