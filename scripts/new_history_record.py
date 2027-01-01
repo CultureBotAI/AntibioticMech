@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import hashlib
+import re
 import sys
 from pathlib import Path, PureWindowsPath
 from urllib.parse import urlsplit
@@ -80,6 +81,15 @@ DEFAULT_ACTOR = "claude-code"
 _VALIDATOR: Validator | None = None
 
 
+def _safe_component(value: str) -> bool:
+    """Preserve Unicode slugs verbatim while rejecting empty or nested paths."""
+    return bool(value.strip().strip(".")) and "/" not in value and "\\" not in value and "\0" not in value
+
+
+def _actor_token(name: str) -> str:
+    return re.sub(r"[^\w-]+", "-", name.lower()).strip("-")
+
+
 def session_id(timestamp: str, tool: str, seed: str) -> str:
     """`<compact-timestamp>-<tool>-<6 hex>`, matching the existing records.
 
@@ -125,7 +135,13 @@ def build(args: argparse.Namespace, timestamp: str) -> tuple[dict, Path]:
             or ".." in Path(target_path).parts):
         raise SystemExit("error: expected a repository-relative target path without '..'")
 
-    sid = session_id(timestamp, args.actor_name,
+    slug = args.slug or Path(target_path).stem
+    if not _safe_component(slug):
+        raise SystemExit("error: slug must be one non-dot path component")
+    token = _actor_token(args.actor_name)
+    if not _safe_component(args.actor_name) or not token or not _safe_component(timestamp):
+        raise SystemExit("error: unsafe actor name or timestamp")
+    sid = session_id(timestamp, token,
                      f"{target_path}|{args.summary}|{args.details}")
     actor = {"type": args.actor_type, "name": args.actor_name}
     for field, value in (("model", args.model), ("agent_tool", args.agent_tool),
@@ -170,8 +186,9 @@ def build(args: argparse.Namespace, timestamp: str) -> tuple[dict, Path]:
                   "target": record["target"], "session": record["session"],
                   "links": links, "events": record["events"]}
 
-    out_dir = (Path(args.history_root) / KIND_DIRS[args.kind]
-               / (args.slug or Path(target_path).stem))
+    out_dir = Path(args.history_root) / KIND_DIRS[args.kind] / slug
+    if not out_dir.resolve().is_relative_to(Path(args.history_root).resolve()):
+        raise SystemExit("error: history path leaves the history root")
     return record, out_dir / f"{sid}.yaml"
 
 
@@ -231,7 +248,20 @@ def history_link_errors(instance: object) -> list[str]:
     return errors
 
 
-def history_validation_errors(path: Path) -> list[str]:
+def _layout_errors(path: Path, instance: dict) -> list[str]:
+    target = instance["target"]
+    slug = target.get("slug") or Path(target["path"]).stem
+    if not _safe_component(slug) or path.parent.parts[-2:] != (KIND_DIRS[target["kind"]], slug):
+        return ["history directory does not match target kind and slug"]
+    if path.stem != instance["session"]["id"]:
+        return ["filename must match session.id"]
+    for actor in instance["session"]["actors"]:
+        if not _safe_component(actor["name"]) or not _actor_token(actor["name"]):
+            return ["unsafe actor name"]
+    return []
+
+
+def history_validation_errors(path: Path, *, check_layout: bool = False) -> list[str]:
     """Return ERROR messages for one history record, or an empty list."""
     try:
         instance = yaml.safe_load(path.read_text())
@@ -246,6 +276,8 @@ def history_validation_errors(path: Path) -> list[str]:
         return [f"{type(exc).__name__}: {exc}"]
     errors = [result.message for result in report.results
               if result.severity == Severity.ERROR]
+    if check_layout and not errors:
+        errors.extend(_layout_errors(path, instance))
     return [*errors, *history_link_errors(instance)]
 
 

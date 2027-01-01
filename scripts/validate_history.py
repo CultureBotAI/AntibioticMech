@@ -47,7 +47,7 @@ def main() -> int:
 
     invalid = False
     for path in paths:
-        for error in history_validation_errors(path):
+        for error in history_validation_errors(path, check_layout=True):
             print(f"{path}: {error}", file=sys.stderr)
             invalid = True
     if invalid:

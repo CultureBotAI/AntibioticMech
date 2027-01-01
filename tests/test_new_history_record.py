@@ -466,3 +466,40 @@ def test_explicit_infrastructure_path_reaches_the_gate(tmp_path):
     path = next(tmp_path.rglob("*.yaml"))
     assert yaml.safe_load(path.read_text())["target"]["path"] == "scripts/run_qc.py"
     assert _gate(path).returncode == 0
+
+
+@pytest.mark.parametrize("option,value", [
+    ("--slug", "."), ("--slug", "..."), ("--slug", "a/b"), ("--slug", "a\\b"),
+    ("--actor-name", "a/b"), ("--actor-name", "a\\b"), ("--actor-name", ".."),
+])
+def test_unsafe_history_components_are_refused(tmp_path, option, value):
+    with pytest.raises(SystemExit):
+        main(["--kind", "other", "--path", "docs/example.md", "--summary", "Summary",
+              "--details", "Done", "--history-root", str(tmp_path), option, value])
+    assert not list(tmp_path.rglob("*.yaml"))
+
+
+def test_actor_token_uses_a_safe_filename_and_preserves_the_display_name(tmp_path):
+    doc, path = _run(tmp_path, "--actor-name", "Claude Code")
+    assert doc["session"]["actors"][0]["name"] == "Claude Code"
+    assert "-claude-code-" in path.name
+
+
+def test_gate_checks_the_canonical_history_layout(tmp_path, monkeypatch):
+    import validate_history
+
+    doc, path = _run(tmp_path)
+
+    def check(candidate):
+        monkeypatch.setattr(sys, "argv", ["validate_history.py", str(candidate)])
+        return validate_history.main()
+
+    assert check(path) == 0
+    for misplaced in [tmp_path / "other" / path.parent.name / path.name,
+                      tmp_path / "records" / "wrong" / path.name, path.with_name("wrong.yaml")]:
+        misplaced.parent.mkdir(parents=True, exist_ok=True)
+        misplaced.write_text(path.read_text())
+        assert check(misplaced) == 1
+    doc["session"]["id"] += "-different"
+    path.write_text(yaml.safe_dump(doc))
+    assert check(path) == 1
