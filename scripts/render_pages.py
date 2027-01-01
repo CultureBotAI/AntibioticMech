@@ -172,7 +172,8 @@ LINK_EVIDENCE_LABELS = {
 # 260 pages -- the corpus's own w3id namespace resolves nowhere -- and on 1,935
 # more for three print registries with no public resolver at all, which are
 # shown as bare CURIEs instead.
-NO_RESOLVER = {"reaxys", "beilstein", "gmelin"}
+# The LINCS host is unavailable and the GlyGen prefix points to GlyTouCan (#263).
+NO_RESOLVER = {"reaxys", "beilstein", "gmelin", "lincs.smallmolecule", "glygen"}
 # A base plus an id is not always a URL: these registries key their pages by
 # id but serve them under a file suffix, which a trailing placeholder cannot
 # express. Verified against each host.
