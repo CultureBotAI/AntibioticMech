@@ -184,3 +184,16 @@ def test_taxon_handoff_uses_identifiers_or_a_single_encoded_label():
         assert parse_qs(link.query) == query
     empty = template.render(r={"label": "Test"}, stats={})
     assert "/TaxonMech/pages/" not in empty
+
+
+def test_ingredient_exploration_preserves_a_name_as_one_query_value():
+    from urllib.parse import parse_qs, urlsplit
+
+    label = "Alpha & beta"
+    page = environment().get_template("record.html").render(r={"label": label}, stats={})
+    section = page.split("Explore across X-Mech:", 1)[1].split("</p>", 1)[0]
+    link = urlsplit(section.split('href="')[1].split('"')[0])
+    assert link.netloc == "culturebotai.github.io"
+    assert link.path == "/MediaIngredientMech/browser.html"
+    assert parse_qs(link.query) == {"q": [label]}
+    assert "MediaIngredientMech (Alpha &amp; beta)" in section
