@@ -127,10 +127,33 @@ EMIT_OPTS = {
 }
 
 
-def emit_antibiotic_yaml(doc: dict[str, Any], yaml_kwargs: dict[str, Any] | None = None) -> str:
-    """Serialise ``doc`` exactly as :func:`write_validated_antibiotic` writes it."""
-    physical = doc if "activity_collections" in doc else pack_activities(doc)[0]
+# Follow the seeder's usual layout for first publication. Existing records
+# have several historical layouts, preserved on replay.
+NEW_RECORD_KEY_ORDER = (
+    "identifier", "label", "antimicrobial_class", "curation_status", "grounding_status",
+    "grounding_notes", "definition", "definition_source", "synonyms", "parent_compounds",
+    "activity_roles", "structural_class", "structural_class_id", "mode_of_action",
+    "mode_of_action_notes", "mode_of_action_target_scope", "cidality", "chemical_structure",
+    "xrefs", "drug_xrefs", "document_xrefs", "structural_observations", "source_concepts",
+    "resistance_mechanisms", "molecular_targets", "activity_spectrum", "activity_collections",
+    "activity_membership_collections", "genotype_resistance_score_rules", "biosynthesis_origin",
+    "producer_organisms", "clinical_status", "clinical_status_assertions", "related_records",
+    "evidence", "causal_graphs", "discussions", "datasets", "curation_history",
+)
+
+
+def _dump_physical(physical: dict, yaml_kwargs: dict | None, *, new_record: bool) -> str:
+    if new_record:
+        physical = {key: physical[key] for key in sorted(physical, key=NEW_RECORD_KEY_ORDER.index)}
     return yaml.safe_dump(physical, **{**EMIT_OPTS, **(yaml_kwargs or {})})
+
+
+def emit_antibiotic_yaml(
+    doc: dict[str, Any], yaml_kwargs: dict[str, Any] | None = None, *, new_record: bool = False,
+) -> str:
+    """Emit in stored order unless this is the first publication of a new identity."""
+    physical = doc if "activity_collections" in doc else pack_activities(doc)[0]
+    return _dump_physical(physical, yaml_kwargs, new_record=new_record)
 
 
 def write_validated_antibiotic(
@@ -140,6 +163,7 @@ def write_validated_antibiotic(
     target_class: str = DEFAULT_TARGET_CLASS,
     schema_path: Path = DEFAULT_SCHEMA_PATH,
     yaml_kwargs: dict[str, Any] | None = None,
+    new_record: bool = False,
     membership_artifacts: dict[str, bytes] | None = None,
 ) -> None:
     """Write ``doc`` to ``path`` as YAML, but only if validation passes.
@@ -147,6 +171,9 @@ def write_validated_antibiotic(
     Raises :class:`ValidationFailedError` *without writing* when closed-schema
     validation finds any error. Use in place of
     ``path.write_text(yaml.safe_dump(doc, ...))`` inside mutating scripts.
+
+    Set ``new_record`` only for a new identity. A move or snapshot can have a
+    new destination while still needing the original key order.
 
     Re-running this helper over an existing record is byte-identical, which is
     what makes it safe for bulk rewrites: a script that touches one field
@@ -178,7 +205,7 @@ def write_validated_antibiotic(
         errors = [r for r in report.results if r.severity == Severity.ERROR]
         if errors:
             raise ValidationFailedError(path, errors)
-    text = yaml.safe_dump(physical, **{**EMIT_OPTS, **(yaml_kwargs or {})})
+    text = _dump_physical(physical, yaml_kwargs, new_record=new_record)
     path.parent.mkdir(parents=True, exist_ok=True)
     write_artifacts(artifacts, path.parent)
     write_membership_artifacts(membership_artifacts or {}, path.parent)

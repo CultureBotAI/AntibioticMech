@@ -4653,8 +4653,7 @@ def main() -> int:
         # The insertion-position drift this originally guarded against is gone:
         # `_restore_key_order` now keeps a merged record in the order it already
         # had on disk (#216). So `--force` no longer normalizes key order either
-        # -- it re-emits each record in its own stored order. Imposing one order
-        # across the corpus is #244, and it needs the emitter, not this flag.
+        # -- only the first publication of an identity uses the common order.
         if (
             source == path
             and not args.force
@@ -4670,7 +4669,10 @@ def main() -> int:
                     record_artifacts[name] = membership_artifacts[name]
                 elif source is not None and source.parent != path.parent:
                     record_artifacts[name] = membership_bytes(reference, source)
-            write_validated_antibiotic(record, path, membership_artifacts=record_artifacts)
+            write_validated_antibiotic(
+                record, path, membership_artifacts=record_artifacts,
+                new_record=source is None and old_path is None,
+            )
             written += 1
         except ValidationFailedError as exc:
             print(exc.summary(), file=sys.stderr)

@@ -112,15 +112,17 @@ the product: this is what shows ChEBI and CARD are describing the same structure
 <h2>Producer organisms</h2>
 <p class="meta" id="producer-scope">Organisms that biosynthesize this compound. Cluster link evidence
 is how the upstream source graded the gene cluster, so it is populated only for a
-source that grades it. An empty cell is not weaker support: a curator-authored
-producer carries its support in Evidence instead. Where the source entry named
+source that grades it. Where the source entry named
 several compounds, the evidence is marked inherited, meaning it covers this
 compound together with the cluster's other products rather than singling it out.
 Those products need not be related to each other: a cluster can list an
 intermediate, a precursor and a finished antibiotic side by side.</p>
 <div class="table-scroll" role="region" aria-label="Producer organisms" tabindex="0">
 <table aria-describedby="producer-scope">
-  <caption>Producer organisms</caption>
+  <caption>Producer organisms
+    <p class="meta">An empty cell in Cluster link evidence does not mean weaker support.
+    For curator-authored producers, see Evidence.</p>
+  </caption>
   <thead><tr><th scope="col">Organism</th><th scope="col">BGC</th><th scope="col">Cluster link evidence</th><th scope="col">Source</th><th scope="col">Quality</th><th scope="col">Note</th><th scope="col">Evidence</th></tr></thead>
   <tr>
     <td><em>Streptomyces antibioticus</em> <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=1890">NCBITaxon:1890</a></td>

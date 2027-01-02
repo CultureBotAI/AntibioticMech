@@ -765,7 +765,11 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
     """
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from seed_from_sources import eligible_mibig_producers, producer_refusal_reason
+    from seed_from_sources import (
+        eligible_mibig_producers,
+        is_mibig_sourced_producer,
+        producer_refusal_reason,
+    )
 
     by_id = {record["identifier"]: record for record in records}
     grouped, _ = eligible_mibig_producers(by_id)
@@ -778,6 +782,7 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
         (record["identifier"], item.get("biosynthetic_gene_cluster"))
         for record in records
         for item in (record.get("producer_organisms") or [])
+        if not is_mibig_sourced_producer(item)
     }
 
     out: list[dict] = []

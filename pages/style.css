@@ -298,6 +298,12 @@ caption {
   padding-bottom: .3rem;
 }
 
+/* Keep the explanation readable before the reader scrolls a wide table. */
+caption .meta {
+  max-width: calc(100vw - 2.5rem); margin: .25rem 0 0;
+  text-transform: none; letter-spacing: normal;
+}
+
 /* Available to screen readers, absent from the visual layout. */
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
