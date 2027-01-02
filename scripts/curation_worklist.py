@@ -43,6 +43,7 @@ from seed_from_sources import (  # noqa: E402
     CONF_PATH,
     DECISIONS_PATH,
     RAW_DIR,
+    _claims_mode_of_action,
     build_concepts,
     curator_owns_mode_of_action,
     load_decisions,
@@ -91,12 +92,11 @@ def mechanism_queue(records: list[dict]) -> list[dict]:
         # 68 of them carrying the CARD evidence that puts them at the top. Both
         # figures are HISTORICAL — the count on the day it happened, not a live
         # one; the role map has narrowed since.
-        # A curator who has claimed the field has decided, whether they set a
-        # value or vetoed one. Requiring a value here left a documented veto in
-        # the queue forever with no way out — and re-introduced the divergence
-        # the single ownership predicate exists to prevent.
-        curator_set_moa = curator_owns_mode_of_action(record)
-        if record.get("causal_graphs") or curator_set_moa:
+        # Free prose protects the note from reseeding. With no value it
+        # still needs review unless the curator explicitly claimed the field.
+        decided = (_claims_mode_of_action(record.get("mode_of_action_notes") or "")
+                   or (record.get("mode_of_action") and curator_owns_mode_of_action(record)))
+        if record.get("causal_graphs") or decided:
             continue
         targets = len(record.get("molecular_targets") or [])
         resistance = len(record.get("resistance_mechanisms") or [])

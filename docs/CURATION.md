@@ -173,6 +173,10 @@ reverted on the next run and `verify-corpus` reports drift until it is. Replacin
 the note wholesale with your own prose does claim the field — but appending is
 the natural thing to do, and appending is the case that needs the token.
 
+A note such as “revisit later” with no mechanism stays on
+`just worklist --queue mechanism` until you supply a curator-owned value,
+record a causal graph or use `CURATOR:` to explicitly leave the value blank.
+
 ## Evidence rules
 
 - `AntibioticRecord.evidence` is **optional**: a seeded record inherits

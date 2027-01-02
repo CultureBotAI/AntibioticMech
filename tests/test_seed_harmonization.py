@@ -1866,3 +1866,20 @@ def test_seed_and_worklist_send_the_same_concept_references_to_the_gate(monkeypa
     worklist.xref_span_conflict_queue([mixed, proposed])
     assert calls[:2] == [["ARO:2", "cas:123", "chembl:CHEMBL3"], ["pubchem.compound:123"]]
     assert [set(values) for values in calls[2:]] == [set(values) for values in calls[:2]]
+
+
+def test_mechanism_queue_distinguishes_an_open_note_from_a_veto():
+    from curation_worklist import mechanism_queue
+    from seed_from_sources import MOA_NOTE_MARKER
+
+    def pending(note, **fields):
+        return bool(mechanism_queue([{
+            "identifier": "EX:1", "label": "Example", "mode_of_action_notes": note, **fields,
+        }]))
+
+    assert pending("Mechanism unclear, revisit after literature.")
+    assert pending("Ask a CURATOR: about this later.")
+    assert pending(MOA_NOTE_MARKER, mode_of_action="MEMBRANE_DISRUPTION")
+    assert not pending("CURATOR: leave blank.")
+    assert not pending("Checked the paper.", mode_of_action="MEMBRANE_DISRUPTION")
+    assert not pending("Revisit later.", causal_graphs=[{}])
