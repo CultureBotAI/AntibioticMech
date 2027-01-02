@@ -407,6 +407,49 @@ def _pair(selector: str, state: State):
     return _resolve(styles[selector].get("color"), tokens), _surface(selector, tokens, styles)
 
 
+def _template_rules(name: str) -> list[Rule]:
+    page = STYLESHEET.with_name(name).read_text(encoding="utf-8")
+    return _rules(page.split("<style>")[1].split("</style>")[0])
+
+
+def test_landing_links_on_the_gradient_and_translucent_cards():
+    rules = _rules(STYLESHEET.read_text(encoding="utf-8")) + _template_rules("index.html")
+    for state in _states(rules):
+        tokens, styles = _cascade(rules, state)
+        link = _resolve(styles.get(".hero p a", styles["a"])["color"], tokens)
+        label = _resolve(styles[".stat span"]["color"], tokens)
+        for stop in _surface(".hero", tokens, styles):
+            assert contrast(link, stop) >= AA_BODY_TEXT, (state, link, stop)
+            for card in (".stat", "a.stat:hover"):
+                fill = styles[card]["background"]
+                surface = _over(_resolve(fill, tokens), stop, _alpha(fill, tokens))
+                assert contrast(label, surface) >= AA_BODY_TEXT, (state, card, label, surface)
+
+
+def test_stat_link_labels_have_a_cue_before_hover():
+    rules = _template_rules("index.html")
+    label = next(rule.body for rule in rules if rule.selector == ".stat span")
+    assert "underline" in (_declaration(label, "text-decoration") or "")
+
+
+def test_search_hints_on_the_input_background():
+    rules = _rules(STYLESHEET.read_text(encoding="utf-8"))
+    for state in _states(rules):
+        tokens, styles = _cascade(rules, state)
+        # Chromium defaults to grey even on a dark input.
+        hint = _resolve(styles.get("input::placeholder", {}).get("color", "#757575"), tokens)
+        assert contrast(hint, tokens["--bg"]) >= AA_BODY_TEXT, state
+
+
+def test_controls_and_separators_do_not_fade_their_text():
+    rules = _rules(STYLESHEET.read_text(encoding="utf-8")) + _template_rules("text_map.html")
+    selectors = {".map-legend button.off", "#map-controls .legend.off",
+                 ".map-pager button:disabled", ".meta .sep", "input::placeholder"}
+    faded = [r.selector for r in rules if r.selector in selectors
+             and float(_declaration(r.body, "opacity") or 1) < 1]
+    assert not faded
+
+
 def test_the_map_tooltip_specifically_survives_a_rewrite():
     """The reported defect, pinned to the RULE rather than to its tokens.
 
