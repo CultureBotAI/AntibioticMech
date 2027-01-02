@@ -979,6 +979,37 @@ def test_strain_abbreviation_does_not_hide_a_preceding_genus(monkeypatch):
         "Marine sediment bacterium [Example] species", "str. Amber")
 
 
+@pytest.mark.parametrize("wrong_file", [False, True], ids=["missing", "mismatch"])
+def test_taxdump_cli_refuses_before_writing(tmp_path, wrong_file):
+    import shutil
+    import subprocess
+
+    script = tmp_path / "scripts/inventory_taxonomy.py"
+    script.parent.mkdir()
+    shutil.copyfile(Path(__file__).resolve().parents[1] / "scripts" / script.name, script)
+    raw = tmp_path / "data/raw"
+    raw.mkdir(parents=True)
+    (tmp_path / "conf").mkdir()
+    (tmp_path / "conf/sources.yaml").write_text("bindingdb: {taxdump_archive_name: pinned.zip}")
+    digest = "ab" * 32
+    url = "https://example.org/taxdmp.zip"
+    manifest = raw / "MANIFEST.yaml"
+    manifest.write_text(f"downloads:\n  pinned.zip:\n    sha256: {digest}\n    url: {url}\n")
+    archive = tmp_path / "input.zip"
+    if wrong_file:
+        archive.write_bytes(b"not the pinned archive")
+    before = manifest.read_bytes()
+
+    result = subprocess.run([sys.executable, str(script), "--taxdump", str(archive)],
+                            capture_output=True, text=True, cwd=tmp_path)
+
+    assert result.returncode != 0
+    assert not result.stdout and "Traceback" not in result.stderr
+    assert "pinned.zip" in result.stderr and digest in result.stderr
+    assert url in result.stderr and "docs/CURATION.md" in result.stderr
+    assert list(raw.iterdir()) == [manifest] and manifest.read_bytes() == before
+
+
 def test_taxdump_checks_name_and_genus_ancestry_before_seeding(tmp_path, monkeypatch):
     import hashlib
     import zipfile

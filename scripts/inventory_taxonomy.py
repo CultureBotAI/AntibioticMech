@@ -14,6 +14,10 @@ import yaml
 INVENTORY = "inventory_taxonomy.tsv"
 
 
+class TaxdumpError(ValueError):
+    """The supplied NCBI archive is unavailable or differs from the pinned input."""
+
+
 def normalized_taxon_name(value: str) -> str:
     return " ".join(value.casefold().split())
 
@@ -59,9 +63,16 @@ def extract(root: Path, archive: Path, *, dry_run: bool) -> None:
     pin = conf["bindingdb"]["taxdump_archive_name"]
     manifest_path = raw / "MANIFEST.yaml"
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    if digest != manifest["downloads"][pin]["sha256"]:
-        raise ValueError(f"taxdump SHA-256 does not match {pin}")
+    entry = manifest["downloads"][pin]
+    expected = entry["sha256"]
+    hint = (f"Expected {pin} (SHA-256 {expected}).\n"
+            f"See docs/CURATION.md for the NCBI download ({entry.get('url', 'data/raw/MANIFEST.yaml')}).")
+    try:
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    except OSError as exc:
+        raise TaxdumpError(f"Cannot read {archive} ({exc.strerror}). {hint}") from exc
+    if digest != expected:
+        raise TaxdumpError(f"Checksum mismatch for {archive}. {hint}")
 
     labels = set()
     for source in ("mibig_producers.tsv", "phibase_amr.tsv"):
@@ -103,4 +114,7 @@ if __name__ == "__main__":
     parser.add_argument("--taxdump", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    extract(Path(__file__).resolve().parents[1], args.taxdump, dry_run=args.dry_run)
+    try:
+        extract(Path(__file__).resolve().parents[1], args.taxdump, dry_run=args.dry_run)
+    except TaxdumpError as exc:
+        parser.exit(1, f"{exc}\n")

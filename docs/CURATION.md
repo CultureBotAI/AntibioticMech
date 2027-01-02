@@ -276,8 +276,11 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   PHI-base, run `uv run python scripts/inventory_taxonomy.py --taxdump downloads/taxdmp-2026-08-31.zip --dry-run`.
   The reader shared with [BindingDB](../scripts/evaluate_bindingdb_targets.py)
   reads scientific names from `names.dmp` and parent IDs and ranks from
-  `nodes.dmp`. Use the exact archive listed in the raw manifest. Check the
-  count, then omit `--dry-run` to write `data/raw/inventory_taxonomy.tsv`
+  `nodes.dmp`. The [NCBI download](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdmp.zip)
+  changes over time. Use a copy matching the SHA-256 in
+  [the raw manifest](../data/raw/MANIFEST.yaml). If the current download differs,
+  use the archived copy from the original extraction. Check the count, then
+  omit `--dry-run` to write `data/raw/inventory_taxonomy.tsv`
   and update its manifest entry. Review the resulting refusals and corpus
   diff before accepting a refresh. The separate table keeps the reviewed
   PHI-base rows and their checksums intact.
