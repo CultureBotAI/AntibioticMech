@@ -562,9 +562,8 @@ aro_class_to_class:
 # deliberately last, on the grounds that "a biocide role is the least specific
 # thing a source can say about a compound" — and benzalkonium chloride carries
 # both CHEBI:48219 (disinfectant) and CHEBI:33282 (antibacterial agent), with the
-# role table ranking the antibacterial claim higher on purpose. Putting
-# ARO:3005386 at step 1 made BIOCIDE the STRONGEST signal for five compounds and
-# falsified the note beside that priority saying nothing turns on it today.
+# role_to_class table ranking ANTIBACTERIAL (priority 2) above BIOCIDE (priority 6).
+# Putting ARO:3005386 at step 1 reversed that ordering for five compounds.
 #
 # The same trap on the other side: ARO:3009165 is a "without defined
 # classification" wastebasket, and at step 1 it refiled PYRIMETHAMINE, an

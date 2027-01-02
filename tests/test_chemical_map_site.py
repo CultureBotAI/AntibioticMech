@@ -66,3 +66,23 @@ def test_site_navigation_and_sitemap_include_distinct_chemical_map():
 
     assert '../chemical-map.html">Chemical map</a>' in record_page
     assert "/pages/chemical-map.html</loc>" in sitemap
+
+
+def _exercise_chemical_map(case):
+    import subprocess
+
+    script = REPO / "src/antibioticmech/templates/chemical_map.js"
+    subprocess.run(["node", str(Path(__file__).with_name("map_browser.test.cjs")), case],
+                   input=script.read_text(), text=True, check=True)
+
+
+def test_chemical_pointer_matches_the_drawn_point():
+    _exercise_chemical_map("pointer")
+
+
+def test_chemical_neighbors_follow_the_class_filter():
+    _exercise_chemical_map("neighbors")
+
+
+def test_chemical_count_zero_one_and_two():
+    _exercise_chemical_map("counts")

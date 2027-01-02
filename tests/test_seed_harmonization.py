@@ -1716,12 +1716,7 @@ def test_a_rule_driven_change_is_not_recorded_as_an_inventory_update():
 
 
 def test_a_moved_retrieval_date_is_reported_once_with_its_transition():
-    """ChEBI and ARO share one retrieval date, so it is reported once.
-
-    Reporting it per source would say "CHEBI moved" whenever only aro.obo was
-    re-fetched, which is a refresh that did not happen -- the defect class this
-    fix exists to remove.
-    """
+    """If both sources move to the same date, report that transition once."""
     fresh = _seeded_record(
         xrefs=["cas:1", "chembl:CHEMBL1", "drugbank:DB1"],
         source_concepts=[
@@ -1845,3 +1840,29 @@ def test_no_delta_writes_no_event():
     existing = _seeded_record()
     merged = merge_with_existing(_seeded_record(), existing)
     assert merged["curation_history"] == existing["curation_history"]
+
+
+def test_seed_and_worklist_send_the_same_concept_references_to_the_gate(monkeypatch, tmp_path):
+    import curation_worklist as worklist
+    import seed_from_sources as seed
+
+    chebi = Concept("CHEBI", "CHEBI:1", "example")
+    chebi.xrefs = ["CHEBI:1", "antibioticmech:local", "cas:123"]
+    aro = Concept("ARO", "ARO:2", "example")
+    aro.xrefs = ["cas:123", "chembl:CHEMBL3"]
+    curator = load_curator_concepts(_curator_inventory(tmp_path))[0]
+    concepts = [chebi, aro, curator]
+    monkeypatch.setattr(worklist, "build_concepts", lambda conf: (concepts, {}))
+    calls = []
+
+    def capture(values, **kwargs):
+        calls.append(list(values))
+        return []
+
+    monkeypatch.setattr(seed, "gate_xrefs", capture)
+    # The seed permits a mixed ChEBI/ARO group and keeps curator additions separate.
+    mixed = build_record("CHEBI:1", "EXACT", [chebi, aro], CONF, "test")
+    proposed = build_record("antibioticmech:other", "MINTED", [curator], CONF, "test")
+    worklist.xref_span_conflict_queue([mixed, proposed])
+    assert calls[:2] == [["ARO:2", "cas:123", "chembl:CHEMBL3"], ["pubchem.compound:123"]]
+    assert [set(values) for values in calls[2:]] == [set(values) for values in calls[:2]]

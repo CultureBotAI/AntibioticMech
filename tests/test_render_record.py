@@ -13,6 +13,44 @@ import render_pages  # noqa: E402
 from render_pages import TEMPLATES_DIR  # noqa: E402
 
 
+def test_class_move_redirect_survives_pruning_and_points_at_the_current_record(tmp_path, monkeypatch):
+    import seed_from_sources as seed
+
+    corpus, site = tmp_path / "corpus", tmp_path / "pages"
+    monkeypatch.setattr(seed, "PATHS_FILE", corpus / "PATHS.tsv")
+    monkeypatch.setattr(seed, "RETIRED_FILE", corpus / "RETIRED.tsv")
+    monkeypatch.setattr(seed, "CORPUS_DIR", corpus)
+    monkeypatch.setattr(render_pages, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(render_pages, "CORPUS_DIR", corpus)
+    chemical_map = json.loads(render_pages.CHEMICAL_MAP_ARTIFACT.read_text(encoding="utf-8"))
+    monkeypatch.setattr(render_pages, "load_chemical_map", lambda ids: chemical_map)
+    identifier = "antibioticmech:widget"
+    slugs = {identifier: "widget"}
+
+    def publish(cls, only=None):
+        record = {"identifier": identifier, "label": "Widget", "antimicrobial_class": cls}
+        seed.write_lockfile({identifier: record}, slugs, only=only)
+        path = seed.record_path(record, "widget")
+        render_pages.build(site, records=[(path, record)])
+
+    publish("ANTIBACTERIAL")
+    old = site / "antibacterial/widget.html"
+    assert "Widget" in old.read_text()
+    publish("BIOCIDE", only={identifier})
+    assert old.is_file()
+    assert 'content="0; url=../biocide/widget.html"' in old.read_text()
+    assert "Widget" in (old.parent / "../biocide/widget.html").read_text()
+    ledger = corpus / "MOVED.tsv"
+    first = ledger.read_bytes()
+    publish("BIOCIDE")
+    assert ledger.read_bytes() == first and old.is_file()
+    publish("ANTIFUNGAL")
+    for directory in ("antibacterial", "biocide"):
+        assert 'href="../antifungal/widget.html"' in (site / directory / "widget.html").read_text()
+    publish("ANTIBACTERIAL")
+    assert "Widget" in old.read_text() and "http-equiv=\"refresh\"" not in old.read_text()
+
+
 def test_record_build_renders_directed_graph_and_evidence_tables(tmp_path, monkeypatch):
     path = render_pages.CORPUS_DIR / "antibacterial/widget.yaml"
     record = {

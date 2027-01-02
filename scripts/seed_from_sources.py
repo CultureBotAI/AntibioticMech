@@ -781,7 +781,18 @@ def classify(roles: list[str], conf: dict, from_aro: bool,
     return "ANTIMICROBIAL_UNSPECIFIED"
 
 
-def build_concepts(conf: dict) -> tuple[list[Concept], dict[str, dict]]:
+def download_date(manifest: dict, name: str) -> str:
+    """Legacy manifests dated the entire ChEBI/ARO inventory together."""
+    entry = manifest.get("downloads", {}).get(name, {})
+    return str(entry.get("retrieved_on") or manifest.get("retrieved_on", ""))
+
+
+def build_concepts(conf: dict, manifest: dict | None = None) -> tuple[list[Concept], dict[str, dict]]:
+    if manifest is None:
+        manifest = yaml.safe_load((RAW_DIR / "MANIFEST.yaml").read_text(encoding="utf-8"))
+    # ChEBI joins several files. Its single version can only claim the oldest input.
+    chebi_date = min(download_date(manifest, name) for name in conf["chebi"]["files"])
+    aro_date = download_date(manifest, "aro.obo")
     chebi_rows = {r["chebi_id"]: r for r in load_tsv(RAW_DIR / "chebi_antimicrobials.tsv")}
     aro_rows = load_tsv(RAW_DIR / "aro_antibiotics.tsv")
     pubchem_path = RAW_DIR / "pubchem_structures.tsv"
@@ -793,6 +804,7 @@ def build_concepts(conf: dict) -> tuple[list[Concept], dict[str, dict]]:
         if row["in_role_scope"] != "true":
             continue  # pulled in only to lend its structure to an ARO concept
         concept = Concept("CHEBI", chebi_id, row["name"])
+        concept.source_version = chebi_date
         concept.definition = row["definition"]
         concept.roles = split_pipe(row["role_ids"])
         concept.parents = split_pipe(row["parent_ids"])
@@ -808,6 +820,7 @@ def build_concepts(conf: dict) -> tuple[list[Concept], dict[str, dict]]:
     refused: list[tuple[str, str]] = []
     for row in aro_rows:
         concept = Concept("ARO", row["aro_id"], row["name"])
+        concept.source_version = aro_date
         concept.definition = row["definition"]
         concept.definition_refs = split_pipe(row["definition_refs"])
         concept.xrefs = [x for x in (normalize_xref(v) for v in split_pipe(row["xrefs"])) if x]
@@ -995,13 +1008,14 @@ def structural_observations(group: list, source_version: str,
             if structure_id in seen:
                 continue
             seen.add(structure_id)
+            version = concept.source_version if concept.source in SEEDER_STRUCTURE_SOURCES else ""
             out.append({
                 "structure_id": structure_id,
                 "relevance": "UNREVIEWED",
                 "evidence_status": "PRIMARY_EVIDENCE_NEEDED",
                 "source": concept.source,
-                "source_version": source_version,
-                **({"retrieved_on": retrieved_on} if retrieved_on else {}),
+                "source_version": version or source_version,
+                **({"retrieved_on": version or retrieved_on} if version or retrieved_on else {}),
             })
     return sorted(out, key=lambda item: item["structure_id"])
 
@@ -1516,6 +1530,15 @@ def mode_of_action_from_roles(mechanism_roles: list[str], conf: dict,
                         f"{scope_caveat}{disagree} Not a curator's mechanistic review."), scope
 
 
+def concept_xrefs(identifier: str, group: list[Concept]) -> list[str]:
+    """Collect the candidate accessions in seed order before applying the identity gate."""
+    xrefs = _dedupe(x for c in group for x in c.xrefs
+                    if x != identifier and not x.startswith("antibioticmech:"))
+    for concept in (c for c in group if c.source == "ARO"):
+        xrefs.insert(0, concept.source_id)
+    return _dedupe(xrefs)
+
+
 def build_record(identifier: str, grounding_status: str, group: list[Concept],
                  conf: dict, source_version: str,
                  chebi_keys: dict[str, str] | None = None,
@@ -1593,11 +1616,7 @@ def build_record(identifier: str, grounding_status: str, group: list[Concept],
     parents = _dedupe(p for c in group for p in c.parents)
     if parents:
         record["parent_compounds"] = parents
-    xrefs = _dedupe(x for c in group for x in c.xrefs
-                    if x != identifier and not x.startswith("antibioticmech:"))
-    for concept in aro:
-        xrefs.insert(0, concept.source_id)
-    xrefs = _dedupe(xrefs)
+    xrefs = concept_xrefs(identifier, group)
     if roles:
         record["activity_roles"] = roles
     if structural_class:
@@ -3392,7 +3411,6 @@ MIBIG_PRODUCER_SOURCE = "MIBIG"
 # four tokens followed by a strain; "Streptomyces rochei NBRC 12908" is a name of
 # two.
 _RANK_MARKERS = ("subsp.", "var.", "f.", "pv.", "sp.", "bv.", "serovar")
-_EPITHET = re.compile(r"^[a-z][a-z-]+$")
 
 # The inventory is faithful to MIBiG's wording; the corpus speaks the schema's
 # closed vocabulary. Mapping here rather than in the extractor keeps the
@@ -3431,16 +3449,12 @@ def mibig_link_evidence(raw: str) -> list[str]:
 # A producer claim answers "which organism makes this". A label that names no
 # genus cannot answer it: "uncultured bacterium" says only that some bacterium
 # does. Refused rather than published, and reported, the way an unverifiable
-# cross-reference is (#217). A label that DOES name a genus is kept even when it
-# is an uncultivated symbiont -- "uncultured Candidatus Entotheonella sp." is a
-# real organism identity and the corpus should carry it.
+# cross-reference is (#217). Ambiguous labels stay intact for review.
 REFUSED_UNNAMED_PRODUCERS: list[tuple[str, str, str]] = []
 
-# Capitalized words that are status or placement markers rather than genera.
-# `Candidatus` prefixes a proposed name, and the rest are NCBI's words for "we
-# cannot say". Without this list they would each pass for a genus.
-_NOT_A_GENUS = frozenset({"Candidatus", "Uncultured", "Unclassified",
-                          "Unidentified", "Unknown"})
+# Only these status words may precede an ordinary name.
+_STATUS_PREFIXES = frozenset({"candidatus", "uncultured", "unclassified",
+                              "unidentified", "unknown"})
 # NCBI writes "<higher taxon> bacterium <strain>" for an organism it can place
 # but not name, so a rank noun is the source saying the name is missing.
 # "Chloroflexi bacterium TSY" names a PHYLUM, and reading only for a
@@ -3461,30 +3475,37 @@ _RANK_NOUNS = frozenset({"bacterium", "archaeon", "organism", "fungus",
 # still accepted; NCBI does not write labels that way, and no suffix separates
 # Chloroflexi from a genus without also refusing real ones.
 _HIGHER_RANK_SUFFIXES = ("aceae", "ales")
-_GENUS_TOKEN = re.compile(r"^\[?([A-Z][a-z]{2,})\]?$")
+_GENUS_TOKEN = re.compile(r"[A-Z][a-z]{2,}|\[[A-Z][a-z]{2,}\]")
+_EPITHET = re.compile(r"[a-z]+(?:-[a-z]+)*")
+# One vocabulary for all name positions. Recognizing an abbreviation here
+# does not make it a supported prefix or rank operator.
+_NAME_MARKERS = _STATUS_PREFIXES | {marker.rstrip(".") for marker in _RANK_MARKERS} | {
+    "unnamed", "unassigned", "unspecified", "undetermined", "unresolved",
+    "ca", "uncl", "uncult", "unid", "unk",
+    "strain", "str", "isolate", "clone",
+    "cf", "aff", "spp",  # qualifiers cannot end a name and start a strain
+    "type", "sample", "culture", "voucher", "isolation", "isolated",
+    "from", "of", "in", "on", "at", "by", "for", "with", "and", "or", "the", "to", "as", "is",
+    "subspecies", "ssp", "substrain", "substr", "variety", "forma",
+    "biovar", "pathovar", "serotype", "serogroup", "subtype",
+}
 
-# NCBI nodes that are containers rather than organisms. A label beside one is
-# asserting something the identifier cannot support. #94 required a taxon CURIE
-# to arrive WITH a label, which is co-presence; that a label is the one the CURIE
-# denotes is checked nowhere yet, and this is the narrow part of it that needs no
-# taxonomy source. MIBiG ships exactly one such row today,
-# BGC0001875, whose id is the unclassified-sequences bucket while its label
-# names a real strain. The two disagree about what is being claimed, and the
-# label alone cannot show it (#221).
-#
-# Only these nodes. Checking that any id denotes its label needs a taxonomy
-# names source this repository does not commit; that is #186, and this list is
-# the narrow part that does not need one.
-# Two kinds, and the list is necessarily partial. NCBI's containers hold no
-# organism at all, and its top-level clades hold every organism, which answers
-# the producer question no better: "a bacterium makes this" is the same empty
-# claim as "uncultured bacterium", already refused on its label.
-#
-# Partial because there is no end to the ranks above genus, and enumerating them
-# is the wrong shape of fix. The general answer is a lineage check against the
-# NCBI taxdump, which this repository already reads at extraction time in the
-# BindingDB evaluator; see #248. Until then, refusing the nodes a producer could
-# plausibly be grounded in beats refusing none of them.
+# The sole exception to the rank-noun veto (#239) matches the entire label.
+# Require context + genus + (plain epithet or sp.) + marked ID or collection code.
+# Never search for a plausible pair of words somewhere inside a description.
+_CONTEXT_PRODUCER = re.compile(
+    r"(?P<name>(?:(?:[Mm]arine(?: sediment)?|coastal) bacterium|endophytic fungus) "
+    r"(?P<genus>\S+) (?P<species>sp\.|[a-z]{2,})) "
+    r"(?P<designation>(?:strain|str\.) [A-Z0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"
+    r"|[A-Z]{2,}(?: [A-Z]*[0-9]+)?)"
+)
+
+# Reject known containers and top-level clades even when the producer label
+# looks specific. For example, BGC0001875 names a strain but supplies the
+# unclassified-sequences ID (#221). This list catches only known cases.
+# A general ID, name and rank check could use the pinned NCBI taxdump at
+# extraction time, as BindingDB does for names and ancestry. The gate could
+# read the resulting inventory columns without loading the taxdump (#248).
 _NON_ORGANISM_TAXA = {
     "1": "the taxonomy root",
     "12908": "unclassified sequences",
@@ -3503,17 +3524,77 @@ _NON_ORGANISM_TAXA = {
 }
 
 
-def _genus_tokens(tokens: list[str]) -> list[str]:
-    """The genus-shaped names in `tokens`, minus status words and higher ranks."""
-    found = []
-    for token in tokens:
-        match = _GENUS_TOKEN.match(token)
-        if not match or match.group(1) in _NOT_A_GENUS:
-            continue
-        if match.group(1).endswith(_HIGHER_RANK_SUFFIXES):
-            continue
-        found.append(match.group(1))
-    return found
+def _is_name_value(token: str) -> bool:
+    """A marker stays a marker inside brackets, abbreviations and hyphenated words."""
+    words = re.findall(r"[A-Za-z0-9]+", token)
+    return bool(words) and all(word.lower() not in _NAME_MARKERS and word not in _RANK_NOUNS
+                               for word in words)
+
+
+def _is_genus(token: str) -> bool:
+    if not _GENUS_TOKEN.fullmatch(token):
+        return False
+    word = token.strip("[]")
+    return _is_name_value(word) and not word.endswith(_HIGHER_RANK_SUFFIXES)
+
+
+def _is_epithet(token: str) -> bool:
+    return (len(token) >= 2 and _EPITHET.fullmatch(token) is not None
+            and _is_name_value(token))
+
+
+def _starts_prose(token: str) -> bool:
+    # Keep collection codes such as "(QR 39)" but catch "(from Pond)".
+    word = token.lstrip("([").rstrip(":.")
+    return word[:1].islower() or (not word.isupper() and word.lower() in _NAME_MARKERS)
+
+
+def _producer_name(label: str) -> tuple[str, str | None] | None:
+    """Return the name and optional strain, or refuse the whole label."""
+    tokens = label.split()
+    if not tokens or " ".join(tokens) != label:
+        return None
+    if _RANK_NOUNS.intersection(t.strip(".,:()") for t in tokens):
+        match = _CONTEXT_PRODUCER.fullmatch(label)
+        if not match or not _is_genus(match["genus"]):
+            return None
+        if match["species"] != "sp." and not _is_epithet(match["species"]):
+            return None
+        return match["name"], match["designation"].removeprefix("strain ")
+
+    # Keep the ordinary name boundary. A status or a family/order followed
+    # by its lower-case placement can precede the genus (#217, #238).
+    index = 0
+    while index < len(tokens) and tokens[index].lower() in _STATUS_PREFIXES:
+        index += 1
+    if (index + 1 < len(tokens) and tokens[index].endswith(_HIGHER_RANK_SUFFIXES)
+            and _is_epithet(tokens[index + 1])):
+        index += 2
+    if index >= len(tokens) or not _is_genus(tokens[index]):
+        return None
+    index += 1
+    if index == len(tokens):
+        return label, None
+    if tokens[index] != "sp." and not _is_epithet(tokens[index]):
+        return None
+    index += 1
+    while index < len(tokens) and tokens[index] in _RANK_MARKERS:
+        serovar_f = tokens[index:index + 2] == ["serovar", "F"]
+        if index + 1 == len(tokens) or not (serovar_f or _is_name_value(tokens[index + 1])):
+            return None
+        index += 2
+    if index == len(tokens):
+        return label, None
+
+    # Ordinary names keep the established strain boundary and collection
+    # punctuation. A lower-case continuation leaves the boundary unclear.
+    name_end = index
+    if tokens[index] == "strain":
+        index += 1
+    remainder = tokens[index:]
+    if not remainder or any(_starts_prose(token) for token in remainder):
+        return None
+    return " ".join(tokens[:name_end]), " ".join(remainder)
 
 
 def producer_refusal_reason(taxon_id: str, taxon_label: str) -> str | None:
@@ -3529,8 +3610,7 @@ def producer_refusal_reason(taxon_id: str, taxon_label: str) -> str | None:
     if reason:
         return reason
     if not names_an_organism(taxon_label):
-        return (f"{taxon_label!r} (NCBITaxon:{taxon_id}) identifies no organism. The "
-                "producer claim would say only that some microbe makes this.")
+        return f"{taxon_label!r} (NCBITaxon:{taxon_id}) has no unambiguous producer name."
     return None
 
 
@@ -3546,27 +3626,8 @@ def non_organism_taxon_reason(taxon_id: str, taxon_label: str) -> str | None:
 
 
 def names_an_organism(label: str) -> bool:
-    """True when some token in the label is shaped like a genus.
-
-    Any token, not the first one. NCBI routinely prefixes a genus it can name
-    with words for the culture status or the uncertainty of its placement, and
-    those prefixes do not make the name less of an identity: "uncultured
-    Candidatus Entotheonella sp." and "[Oscillatoria] sp. PCC 6506" both name a
-    genus a reader can look up, while "uncultured bacterium" and "fungal sp."
-    name none. Reading only the first token refused all four alike (#217).
-
-    Brackets are NCBI's marker for a name whose generic placement is disputed,
-    which is a taxonomic argument about a real organism, so they are stripped
-    rather than treated as disqualifying.
-
-    A lower-case rank noun vetoes the label. "Chloroflexi bacterium TSY" carries
-    a capitalized taxon and still names no organism, because that taxon is a
-    phylum and "bacterium" beside it is the source saying so.
-    """
-    tokens = label.split()
-    if _RANK_NOUNS & {token.strip(".,") for token in tokens}:
-        return False
-    return bool(_genus_tokens(tokens))
+    """Use the same complete parse for publication, the worklist and strain splitting."""
+    return _producer_name(label) is not None
 
 
 # What MIBiG actually attached each reference to. Neither basis is evidence for
@@ -3608,46 +3669,9 @@ def split_organism_strain(label: str) -> tuple[str, str | None]:
     is returned whole with no strain rather than split on whitespace and hoped
     over.
 
-    The genus is looked for anywhere in the label, not only at its start, and
-    everything before it stays part of the name. NCBI prefixes a nameable genus
-    with its culture status and brackets one whose generic placement is disputed,
-    so "uncultured Prochloron sp. 06037A" and "[Oscillatoria] sp. PCC 6506" both
-    carry a collection number this would otherwise leave inside `taxon_label`.
-    `names_an_organism` was widened to accept exactly those labels, and a
-    splitter still reading only the first token would have published the
-    designation as part of the species name the day one matched (#224).
+    A refused label stays byte-for-byte intact, including its whitespace.
     """
-    tokens = label.split()
-    genus = next(
-        (position for position, token in enumerate(tokens)
-         if (match := _GENUS_TOKEN.match(token)) and match.group(1) not in _NOT_A_GENUS),
-        None,
-    )
-    if genus is None or len(tokens) < genus + 2:
-        return label, None
-    index = genus + 1
-    if tokens[index] == "sp." or _EPITHET.match(tokens[index]):
-        index += 1
-    else:
-        return label, None
-    # Consume "subsp. tularensis" and friends.
-    while index + 1 < len(tokens) and tokens[index] in _RANK_MARKERS:
-        index += 2
-    if index >= len(tokens):
-        return label, None
-    # The name ends where the designation begins; an explicit "strain" keyword
-    # belongs to neither, so the boundary is fixed before consuming it.
-    name_end = index
-    if tokens[index] == "strain":
-        index += 1
-    remainder = tokens[index:]
-    if not remainder:
-        return label, None
-    # A lowercase continuation is more likely an unrecognized rank marker than a
-    # strain designation; leave the name alone rather than truncate a real name.
-    if remainder[0][0].islower():
-        return label, None
-    return " ".join(tokens[:name_end]), " ".join(remainder)
+    return _producer_name(label) or (label, None)
 
 
 def is_mibig_sourced_producer(item: dict) -> bool:
@@ -3664,24 +3688,14 @@ def mibig_sourced_producer_view(record: dict) -> list[dict]:
     ]
 
 
-def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Counter:
-    """Attach experimentally supported MIBiG producer/BGC evidence by InChIKey.
-
-    Names, database cross-references, and connectivity-only matches are never
-    identity evidence here. An inventory row with incomplete potential stereo,
-    or a key shared by multiple corpus records, is counted and skipped.
-    """
-    # Cleared here rather than in `merge`, because this is where it is filled.
-    # The two sibling lists are appended from inside `merge`'s call tree, so
-    # clearing at its entry is right for them; doing the same for this one would
-    # make correctness depend on the order the caller happens to use, and would
-    # leak state into any test calling this function directly (#227).
-    REFUSED_UNNAMED_PRODUCERS.clear()
+def eligible_mibig_producers(records: dict[str, dict]) -> tuple[dict[str, list[dict]], Counter]:
+    """Count matching inventory rows, then keep the first row per record, cluster and taxon."""
     rows = load_tsv(RAW_DIR / "mibig_producers.tsv")
     by_key: dict[str, list[str]] = defaultdict(list)
     for identifier, record in records.items():
-        key = record["chemical_structure"]["standard_inchi_key"]
-        by_key[key].append(identifier)
+        key = (record.get("chemical_structure") or {}).get("standard_inchi_key")
+        if key:
+            by_key[key].append(identifier)
 
     grouped: dict[str, list[dict]] = defaultdict(list)
     counts: Counter = Counter()
@@ -3702,24 +3716,39 @@ def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Co
         grouped[matches[0]].append(row)
         counts["matched"] += 1
 
+    eligible = {}
     for identifier, matched_rows in sorted(grouped.items()):
+        unique = {}
+        for row in sorted(matched_rows, key=lambda r: (r["mibig_accession"], r["compound_index"])):
+            unique.setdefault((row["mibig_accession"], row["taxon_id"]), row)
+        eligible[identifier] = list(unique.values())
+    return eligible, counts
+
+
+def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Counter:
+    """Attach experimentally supported MIBiG producer/BGC evidence by InChIKey.
+
+    Names, database cross-references, and connectivity-only matches are never
+    identity evidence here. An inventory row with incomplete potential stereo,
+    or a key shared by multiple corpus records, is counted and skipped.
+    """
+    # Cleared here rather than in `merge`, because this is where it is filled.
+    # The two sibling lists are appended from inside `merge`'s call tree, so
+    # clearing at its entry is right for them; doing the same for this one would
+    # make correctness depend on the order the caller happens to use, and would
+    # leak state into any test calling this function directly (#227).
+    REFUSED_UNNAMED_PRODUCERS.clear()
+    grouped, counts = eligible_mibig_producers(records)
+    for identifier, matched_rows in grouped.items():
         items = []
-        seen = set()
-        for row in sorted(
-            matched_rows,
-            key=lambda value: (value["mibig_accession"], value["compound_index"]),
-        ):
-            key = (row["mibig_accession"], row["taxon_id"])
-            if key in seen:
-                continue
-            seen.add(key)
+        for row in matched_rows:
             refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
             if refusal:
                 REFUSED_UNNAMED_PRODUCERS.append((
                     identifier, row["mibig_accession"],
                     f"{row['mibig_accession']}: {refusal} The cluster and its citation "
                     "are real; the producer claim is not published."))
-                counts["refused_unnamed_producer"] += 1
+                counts["refused_producers"] += 1
                 continue
             taxon_label, strain = split_organism_strain(row["taxon_label"])
             # Schema order, optional slots dropped afterwards -- see the same
@@ -3762,6 +3791,18 @@ def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Co
             records[identifier]["producer_organisms"] = items
             _history_last(records[identifier])
     return counts
+
+
+def format_mibig_counts(counts: Counter) -> str:
+    """Report refused claims together, whether the label or the identifier failed."""
+    return (
+        "MIBiG producers: "
+        f"matched={counts['matched']} "
+        f"refused_producers={counts['refused_producers']} "
+        f"published={counts['published']} "
+        f"ambiguous={counts['ambiguous_stereochemistry'] + counts['ambiguous_corpus_identity']} "
+        f"out_of_scope={counts['out_of_scope']}"
+    )
 
 
 FDA_CLINICAL_SOURCE = "DRUGS_AT_FDA"
@@ -3999,9 +4040,7 @@ def _restore_key_order(merged: dict, existing: dict) -> dict:
 def _retrieval_dates(record: dict) -> tuple[set[str], set[str]]:
     """The upstream retrieval date(s) and curator-input version(s) on a record.
 
-    ChEBI and ARO concepts both carry the ONE manifest `retrieved_on`, which is
-    the newest download mtime -- so they are collapsed to a single set rather
-    than reported per source, where one would move whenever the other did.
+    ChEBI and ARO may have different retrieval dates. Report each distinct date once.
     CURATOR concepts carry their row's `source_version` column from
     curation/curator_antibiotics.tsv instead, which is a different file with a
     different meaning, so it is kept apart. Empty values are dropped rather than printed as a blank.
@@ -4067,7 +4106,7 @@ def reseed_changes(existing: dict, record: dict, moved: list[str]) -> str:
 
     The first replacement tried to say which cause applied, and its review
     showed the record cannot support that either. The retrieval date on a
-    concept is the newest download mtime, shared by ChEBI and ARO, and it does
+    concept is the download date of that concept's own source, and it does
     not move when the extractor is re-run on cached downloads -- so "inventory
     unchanged" would have been the same class of falsehood pointed the other
     way. A record does not carry the inventory digests it was built from.
@@ -4376,6 +4415,21 @@ def write_lockfile(records: dict[str, dict], slugs: dict[str, str],
         for identifier in only:
             rows[identifier] = (records[identifier]["antimicrobial_class"], slugs[identifier])
 
+    # Save the old address before replacing PATHS. Resolve by identifier at
+    # render time so repeated moves always lead directly to the live page.
+    moves = {(i, previous_classes[i], previous[i]) for i in previous.keys() & rows.keys()
+             if previous_classes[i] and rows[i] != (previous_classes[i], previous[i])}
+    if moves:
+        ledger = PATHS_FILE.with_name("MOVED.tsv")
+        if ledger.exists():
+            with ledger.open(newline="", encoding="utf-8") as fh:
+                moves.update((r["identifier"], r["antimicrobial_class"], r["slug"])
+                             for r in csv.DictReader(fh, delimiter="\t"))
+        with ledger.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
+            writer.writerow(["identifier", "antimicrobial_class", "slug"])
+            writer.writerows(sorted(moves))
+
     with PATHS_FILE.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
         writer.writerow(["identifier", "antimicrobial_class", "slug"])
@@ -4468,10 +4522,10 @@ def main() -> int:
     manifest = yaml.safe_load((RAW_DIR / "MANIFEST.yaml").read_text(encoding="utf-8"))
     source_version = manifest.get("retrieved_on", "")
 
-    concepts, chebi_rows = build_concepts(conf)
+    concepts, chebi_rows = build_concepts(conf, manifest)
     decisions = load_decisions()
     records, skipped = merge(concepts, chebi_rows, conf, decisions, source_version)
-    attach_aro_mechanism(records, source_version)
+    attach_aro_mechanism(records, download_date(manifest, "aro.obo"))
     phibase_counts = attach_phibase_resistance(records)
     bindingdb_counts = attach_bindingdb_targets(records)
     cryptic_counts = attach_cryptic_activity(records)
@@ -4499,7 +4553,7 @@ def main() -> int:
             print(f"    {label}: {reason}")
     if REFUSED_UNNAMED_PRODUCERS:
         print(f"  {len(REFUSED_UNNAMED_PRODUCERS)} producer claim(s) refused: the taxon "
-              "does not identify an organism (see `just worklist --queue "
+              "needs review (see `just worklist --queue "
               "unnamed-producer`)", file=sys.stderr)
         for identifier, _, reason in REFUSED_UNNAMED_PRODUCERS:
             print(f"    {identifier}: {reason}", file=sys.stderr)
@@ -4552,15 +4606,7 @@ def main() -> int:
         f"records={hivdb_counts['matched_records']}",
         file=sys.stderr,
     )
-    print(
-        "  MIBiG producers: "
-        f"matched={mibig_counts['matched']} "
-        f"refused_unnamed={mibig_counts['refused_unnamed_producer']} "
-        f"published={mibig_counts['published']} "
-        f"ambiguous={mibig_counts['ambiguous_stereochemistry'] + mibig_counts['ambiguous_corpus_identity']} "
-        f"out_of_scope={mibig_counts['out_of_scope']}",
-        file=sys.stderr,
-    )
+    print(f"  {format_mibig_counts(mibig_counts)}", file=sys.stderr)
     print(
         "  Drugs@FDA status: "
         f"products={fda_counts['matched_products']} records={fda_counts['matched_records']} "
@@ -4607,8 +4653,7 @@ def main() -> int:
         # The insertion-position drift this originally guarded against is gone:
         # `_restore_key_order` now keeps a merged record in the order it already
         # had on disk (#216). So `--force` no longer normalizes key order either
-        # -- it re-emits each record in its own stored order. Imposing one order
-        # across the corpus is #244, and it needs the emitter, not this flag.
+        # -- only the first publication of an identity uses the common order.
         if (
             source == path
             and not args.force
@@ -4624,7 +4669,10 @@ def main() -> int:
                     record_artifacts[name] = membership_artifacts[name]
                 elif source is not None and source.parent != path.parent:
                     record_artifacts[name] = membership_bytes(reference, source)
-            write_validated_antibiotic(record, path, membership_artifacts=record_artifacts)
+            write_validated_antibiotic(
+                record, path, membership_artifacts=record_artifacts,
+                new_record=source is None and old_path is None,
+            )
             written += 1
         except ValidationFailedError as exc:
             print(exc.summary(), file=sys.stderr)

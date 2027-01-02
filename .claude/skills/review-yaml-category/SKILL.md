@@ -184,6 +184,10 @@ search, call the miss provisional.
 
 ## Output
 
+For the save step below, use `just review-save <completed-review.yaml>`.
+It applies the [local command privacy rules](../../../docs/record-review-profile.md#private-execution-receipts)
+before calling the shared saver.
+
 <!-- canonical:begin output -->
 Save one immutable structured review bundle per reviewed cohort
 using the CLAW-governed contract in `docs/record-reviews.md` and

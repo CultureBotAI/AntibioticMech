@@ -22,8 +22,8 @@ linkml-runtime, jsonschema and PyYAML; pytest in the dev extra):
 
 ```bash
 uv run python scripts/record_review.py inspect --targets /tmp/review-targets.yaml
-just review-validate /tmp/completed-review.yaml
-just review-save /tmp/completed-review.yaml
+just review-validate .temp/completed-review.yaml
+just review-save .temp/completed-review.yaml
 just review-check
 ```
 
@@ -33,6 +33,21 @@ and hashes. Checks record actual commands and exit codes, never invented
 success. New observations are immutable; link both saved files in the final
 response. Missing dependencies or required checks are an explicit blocked output
 step or partial assessment, not permission to save unvalidated prose.
+
+## Private execution receipts
+
+Keep the completed review with its exact commands in an ignored, private
+location. For new AntibioticMech reviews, use `just review-save` for the save
+step in the shared instructions. It reads the private file without changing it.
+The local adapter records the CLAW checkout as `$CLAW_ROOT` for the source
+runner and its `uv run --project` form. Other local command paths use
+`$HOME` for the operator’s home directory. These are literal placeholders.
+Arguments, check results and exit codes come from the original receipt.
+
+The adapter checks the rendered Markdown, including its complete YAML block,
+before the shared saver writes either file. If another field contains a local
+home directory, remove the private detail from the publication input first.
+Keep the original receipt private. The shared saver alone does no redaction.
 
 ## Native questions and ownership
 

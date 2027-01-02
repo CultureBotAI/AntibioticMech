@@ -57,6 +57,7 @@ from seed_from_sources import (  # noqa: E402
     cryptic_membership_view,
     cryptic_sourced_activity_view,
     curator_owns_mode_of_action,
+    download_date,
     fda_sourced_clinical_view,
     flag_structure_collisions,
     hivdb_sourced_score_rule_view,
@@ -86,10 +87,10 @@ CARD_FIELDS = ["molecular_targets", "resistance_mechanisms"]
 def rebuild(*, ncbi_ast_inventory: Path | None = None) -> dict[str, dict]:
     conf = yaml.safe_load(CONF_PATH.read_text(encoding="utf-8"))
     manifest = yaml.safe_load((RAW_DIR / "MANIFEST.yaml").read_text(encoding="utf-8"))
-    concepts, chebi_rows = build_concepts(conf)
+    concepts, chebi_rows = build_concepts(conf, manifest)
     records, _ = merge(concepts, chebi_rows, conf, load_decisions(),
                        manifest.get("retrieved_on", ""))
-    attach_aro_mechanism(records, manifest.get("retrieved_on", ""))
+    attach_aro_mechanism(records, download_date(manifest, "aro.obo"))
     attach_phibase_resistance(records)
     attach_bindingdb_targets(records)
     attach_cryptic_activity(records)

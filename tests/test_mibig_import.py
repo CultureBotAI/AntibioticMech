@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import csv
+import re
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -250,7 +253,7 @@ def test_link_evidence_scope_reads_the_source_entry_not_the_surviving_rows(recor
     assert seen == 184
 
 
-def test_a_producer_naming_no_organism_is_refused_and_queued(records):
+def test_a_producer_naming_no_organism_is_refused_and_queued(records, monkeypatch):
     """"uncultured bacterium" answers no question a producer claim asks.
 
     A genus is the minimum, and an uncultivated symbiont that HAS one stays: the
@@ -258,8 +261,20 @@ def test_a_producer_naming_no_organism_is_refused_and_queued(records):
     a real organism identity the corpus should carry.
     """
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import seed_from_sources as seed
     from curation_worklist import unnamed_producer_queue
     from seed_from_sources import names_an_organism
+
+    # Change only the label, leaving the evidence and exact structure match intact.
+    for label, expected in [("uncultured bacterium", 0), ("Example species", 1)]:
+        candidate = _producer_candidate(taxon_label=label)
+        record = {"chemical_structure": {"standard_inchi_key": "key"}}
+        with monkeypatch.context() as patch:
+            patch.setattr(seed, "load_tsv", lambda path, row=candidate: [row])
+            counts = seed.attach_mibig_producers({"TEST:1": record}, "test")
+        assert counts["matched"] == 1
+        assert len(record.get("producer_organisms", [])) == expected
+        assert counts["refused_producers"] == 1 - expected
 
     assert not names_an_organism("uncultured bacterium")
     assert not names_an_organism("Uncultured bacterium")
@@ -293,6 +308,23 @@ def test_a_producer_naming_no_organism_is_refused_and_queued(records):
         "uncultured bacterium BAC AB649/1850",
         "uncultured bacterium psy1",
         "uncultured organism",
+        # The trailing marker also fails the name check. Its container ID
+        # already sent this row to the queue.
+        "Nocardia arthritidis AUSMDU00012717 Unclassified.",
+        # Ambiguous names and designations already refused by the full-label
+        # parser. None of these rows passes the structure join below.
+        "Agrobacterium fabrum str. C58",
+        "Bacillus anthracis str. Ames",
+        "Bacillus subtilis subsp. subtilis str. 168",
+        "Escherichia coli str. K-12 substr. MG1655",
+        "Metschnikowia aff. pulcherrima",
+        "Micromonospora carbonacea africana",
+        "Moorena bouillonii bAprat14",
+        "Nostoc sp. 'Peltigera membranacea cyanobiont'",
+        "Pseudanabaena sp. dqh15",
+        "Pseudomonas syringae pv. tomato str. DC3000",
+        "Sorangium cellulosum So ce56",
+        "Stigmatella aurantiaca Sg a15",
     }
 
     published = {record["identifier"] for _, record in records
@@ -301,6 +333,7 @@ def test_a_producer_naming_no_organism_is_refused_and_queued(records):
     assert published == set()
     # Refused, not lost: the cluster and its citation stay reachable.
     queued = unnamed_producer_queue([record for _, record in records])
+    assert len(queued) == 5
     assert {(row["key"], row["source_id"]) for row in queued} == {
         ("CHEBI:156313", "BGC0001336"),
         ("CHEBI:156314", "BGC0001336"),
@@ -335,6 +368,26 @@ def test_closed_validation_rejects_a_link_evidence_value_outside_the_vocabulary(
     # forgot to map would fail loudly rather than write prose into the slot.
     assert errors(link_evidence=["Knock-out studies"])
     assert errors(link_evidence_scope="PROBABLY_FINE")
+
+
+@pytest.mark.parametrize("evidence", [{}, {"link_evidence": None}])
+def test_producer_without_methods_neither_needs_nor_accepts_a_scope(evidence):
+    from antibioticmech.validation.write_validated import validate_antibiotic
+
+    producer = {"taxon_id": "NCBITaxon:1", "taxon_label": "Example organism", **evidence}
+    assert not validate_antibiotic(producer, target_class="ProducerOrganism")
+    producer["link_evidence_scope"] = "COMPOUND_SPECIFIC"
+    assert validate_antibiotic(producer, target_class="ProducerOrganism")
+
+
+@pytest.mark.parametrize("scope", [{}, {"link_evidence_scope": "COMPOUND_SPECIFIC"}])
+def test_empty_link_evidence_is_invalid_even_with_scope(scope):
+    from antibioticmech.validation.write_validated import validate_antibiotic
+
+    producer = {"taxon_id": "NCBITaxon:1", "taxon_label": "Example organism",
+                "link_evidence": [], **scope}
+    errors = validate_antibiotic(producer, target_class="ProducerOrganism")
+    assert any(error.source.validator == "minItems" for error in errors)
 
 
 def test_evidence_without_a_scope_is_rejected_by_the_schema_rule(repo_root):
@@ -439,11 +492,8 @@ def test_the_inventory_counts_an_entry_s_compounds_not_its_usable_ones(repo_root
 def test_a_taxon_that_is_a_container_rather_than_an_organism_is_refused():
     """The identifier and the name must agree about what is being claimed.
 
-    BGC0001875 grounds its producer in NCBITaxon:12908, NCBI's unclassified
-    sequences bucket, while its label names a real strain. The label alone
-    cannot catch that: it reads as a perfectly good organism, and the naming
-    test accepts it. The row matches no corpus structure today, so the defect is
-    latent and only a direct call reaches it (#221).
+    BGC0001875 has both a container ID and a trailing marker. Check the
+    container independently with a complete label as well (#221).
     """
     import csv
 
@@ -452,6 +502,7 @@ def test_a_taxon_that_is_a_container_rather_than_an_organism_is_refused():
         _NON_ORGANISM_TAXA,
         REFUSED_UNNAMED_PRODUCERS,
         attach_mibig_producers,
+        format_mibig_counts,
         names_an_organism,
         producer_refusal_reason,
     )
@@ -469,8 +520,10 @@ def test_a_taxon_that_is_a_container_rather_than_an_organism_is_refused():
         row = next(r for r in csv.DictReader(handle, delimiter="\t")
                    if r["mibig_accession"] == "BGC0001875")
     assert row["taxon_id"] == "12908"
-    # The naming test passes on this label, which is the whole point.
-    assert names_an_organism(row["taxon_label"])
+    label = "Zorvia nivalis strain A2"
+    assert names_an_organism(label)
+    assert producer_refusal_reason(row["taxon_id"], label)
+    assert producer_refusal_reason("405948", label) is None
 
     seeded = {"CHEBI:X": {
         "identifier": "CHEBI:X", "label": "t", "curation_history": [],
@@ -478,7 +531,8 @@ def test_a_taxon_that_is_a_container_rather_than_an_organism_is_refused():
     counts = attach_mibig_producers(seeded, "4.0.1")
 
     assert "producer_organisms" not in seeded["CHEBI:X"]
-    assert counts["refused_unnamed_producer"] == 1
+    assert counts["refused_producers"] == 1
+    assert "refused_producers=1" in format_mibig_counts(counts).split()
     assert any("unclassified sequences" in reason
                for _, _, reason in REFUSED_UNNAMED_PRODUCERS)
     assert producer_refusal_reason(row["taxon_id"], row["taxon_label"])
@@ -593,3 +647,333 @@ def test_reseed_replaces_only_the_mibig_owned_producer_slice():
     fresh = dict(base) | {"producer_organisms": [new_mibig]}
     existing = dict(base) | {"producer_organisms": [old_mibig, curated]}
     assert merge_with_existing(fresh, existing)["producer_organisms"] == [new_mibig, curated]
+
+
+def test_context_rank_nouns_do_not_hide_a_named_organism():
+    from seed_from_sources import names_an_organism, split_organism_strain
+
+    for name, strain in [
+        ("endophytic fungus Aspergillus nidulans", "FGSC A4"),
+        ("marine bacterium Streptomyces sp.", "ABC"),
+    ]:
+        label = f"{name} {strain}"
+        assert names_an_organism(label)
+        assert split_organism_strain(label) == (name, strain)
+    assert not names_an_organism("Chloroflexi bacterium TSY")
+    assert not names_an_organism("uncultured bacterium")
+
+
+def test_name_and_strain_checks_skip_higher_ranks():
+    from seed_from_sources import names_an_organism, split_organism_strain
+
+    for rank in ("Fooaceae", "Fooales"):
+        label = f"{rank} alpha A1"
+        assert not names_an_organism(label)
+        assert split_organism_strain(label) == (label, None)
+        name = f"{rank} alpha Example speciesname"
+        assert names_an_organism(name)
+        assert split_organism_strain(f"{name} A1") == (name, "A1")
+
+
+def _producer_candidate(**overrides):
+    return {
+        "mibig_accession": "BGC1", "compound_index": "1", "entry_compound_count": "1",
+        "compound_name": "example", "entry_version": "1", "entry_quality": "high",
+        "link_evidence": "Knock-out studies", "stereo_complete": "true",
+        "standard_inchi_key": "key", "taxon_label": "Example species", "taxon_id": "123",
+        "primary_reference": "PMID:1", "reference_basis": "first_mibig_legacy_reference",
+        **overrides,
+    }
+
+
+@pytest.mark.parametrize("stored_id", ["123", "456"])
+def test_imported_producer_does_not_resolve_a_refusal(monkeypatch, stored_id):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    refused = _producer_candidate(taxon_id="123", taxon_label="Zorvia nivalis str. ABC")
+    rows = [refused]
+    if stored_id != refused["taxon_id"]:
+        rows.append(_producer_candidate(taxon_id=stored_id, compound_index="2"))
+    monkeypatch.setattr(seed, "load_tsv", lambda path: rows)
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    expected = unnamed_producer_queue([record])
+    assert len(expected) == 1 and refused["taxon_label"] in expected[0]["hint"]
+
+    # An old import or an accepted second taxon can share the refused cluster.
+    producer = {"source": "MIBIG", "biosynthetic_gene_cluster": "BGC1",
+                "taxon_id": f"NCBITaxon:{stored_id}", "reviewed": True}
+    record["producer_organisms"] = [producer]
+    assert unnamed_producer_queue([record]) == expected
+    record["producer_organisms"].append({"biosynthetic_gene_cluster": "BGC1"})
+    assert unnamed_producer_queue([record]) == []
+
+
+def test_producer_rows_share_structure_checks_and_deduplicate_before_refusal(monkeypatch):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    unnamed = _producer_candidate(taxon_label="uncultured bacterium")
+    mismatch = _producer_candidate(mibig_accession="BGC2", taxon_id="12908")
+    rows = [
+        dict(unnamed, compound_index="2"), _producer_candidate(),
+        mismatch, dict(mismatch),
+        dict(unnamed, mibig_accession="BGC3", link_evidence=""),
+        dict(unnamed, mibig_accession="BGC4", stereo_complete="false"),
+        dict(unnamed, mibig_accession="BGC5", standard_inchi_key="shared"),
+        dict(unnamed, mibig_accession="BGC6", standard_inchi_key="absent"),
+    ]
+    monkeypatch.setattr(seed, "load_tsv", lambda path: rows)
+    records = {name: {"identifier": name, "label": name,
+                      "chemical_structure": {"standard_inchi_key": key}}
+               for name, key in [("one", "key"), ("two", "shared"), ("three", "shared")]}
+    queue = unnamed_producer_queue(list(records.values()))
+    counts = seed.attach_mibig_producers(records, "test")
+    assert counts == dict(
+        matched=4,
+        published=1,
+        refused_producers=1,
+        rejected_no_link_evidence=1,
+        ambiguous_stereochemistry=1,
+        ambiguous_corpus_identity=1,
+        out_of_scope=1,
+    )
+    # Only the named row with a container ID was refused.
+    assert seed.format_mibig_counts(counts) == (
+        "MIBiG producers: matched=4 refused_producers=1 published=1 ambiguous=2 out_of_scope=1"
+    )
+    assert [row["queue"] for row in queue] == ["unnamed-producer"]
+    refused = [(key, acc) for key, acc, _ in seed.REFUSED_UNNAMED_PRODUCERS]
+    assert [(row["key"], row["source_id"]) for row in queue] == refused == [("one", "BGC2")]
+    records["one"]["producer_organisms"].append({"biosynthetic_gene_cluster": "BGC2"})
+    assert unnamed_producer_queue(list(records.values())) == []
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "uncultured bacterium strain Alpha",
+        "uncultured bacterium str. Ames",
+        "uncultured bacterium Str. Amber",
+        "uncultured bacterium sTR. Amber",
+        "uncultured bacterium isolate Delta",
+        "Marine sediment bacterium XY1",
+        "uncultured bacterium Strain Alpha",
+        "uncultured organism Isolate: Delta",
+        "uncultured bacterium Ames",
+        "uncultured bacterium Amber 12",
+        "uncultured bacterium Amber clone 12",
+        "uncultured bacterium Amber type strain 12",
+        "uncultured bacterium Amber from soil",
+        "uncultured bacterium Amber serovar 12",
+        "uncultured bacterium Amber subsp. minor",
+        "uncultured bacterium Amber biovar 12",
+        "uncultured bacterium Amber sample 12",
+        "uncultured bacterium Amber in soil",
+        "bacterium Lincoln",
+        "uncultured bacterium Violet type strain R14",
+        "uncultured bacterium Violet from a pond",
+        "uncultured bacterium Violet serovar 97",
+        "uncultured bacterium Violet type-strain R14",
+        "uncultured bacterium Violet collected from a pond",
+        "uncultured bacterium Violet recovered from sediment",
+        "marine bacterium Violet type-strain R14",
+        "marine bacterium Violet type strain R14",
+        "marine bacterium Violet collected from a pond",
+        "marine bacterium Violet serovar 97",
+        "marine bacterium Violet sample strain 12",
+        "marine bacterium Violet uncultured strain 12",
+        "marine bacterium Violet biovar ABC",
+        "marine bacterium Violet strain R14",
+        "marine bacterium Example alpha",
+        "marine bacterium Example alpha strain R14-",
+        "marine bacterium Example alpha strain X1 from a pond",
+        "marine bacterium Example alpha strain 12 extra",
+        "river bacterium Norvella eu strain R14",
+        "coastal bacterium Norvella eu serovar Dark R14",
+        "uncultured bacterium Violet alpha strain R14",
+        "Violet type-strain R14",
+        "marine bacterium Fooaceae alpha strain R14",
+        "marine bacterium Strain alpha strain R14",
+        "marine bacterium Type alpha strain R14",
+        "marine bacterium Sample sp. AB 12",
+        "marine bacterium From eu strain R14",
+        "Norvella aurora strain  R14",
+        "marine bacterium Example cf. [Veluna] aurora strain T7",
+        "Norvella cf. [Veluna] aurora strain T7",
+        "Norvella aff. [Veluna] aurora strain T7",
+        "Norvella cf. aurora RX 88",
+        "Norvella spp. NX 88",
+        "Norvella sp. nov. NX 77",
+        "Norvella aurora NX 17 from a pond",
+        "Norvella aurora strain",
+        "Norvella aurora subsp.",
+        "marine bacterium Unnamed sp. strain T7",
+        "coastal bacterium Zorvia ssp strain K2",
+        "Zorvia unnamed strain K2",
+        "[Ssp] nivalis strain X8",
+        "Zorvia forma strain K2",
+        "Zorvia unassigned strain K2",
+        "Zorvia nivalis subsp. cf. Polar X8",
+        "Zorvia nivalis subsp. strain X8",
+        "Zorvia nivalis subsp. alba var. Ssp. X8",
+        "Zorvia nivalis serovar [Unnamed] X8",
+        "Zorvia nivalis serovar f strain X8",
+        "Zorvia nivalis subsp. F strain X8",
+        "Zorvia nivalis var. type-strain X8",
+        "Zorvia nivalis subsp. (aff.) X8",
+        "Zorvia nivalis strain A2 (from Pond)",
+        "Zorvia nivalis strain A2 From Pond",
+        "Zorvia nivalis strain A2 (cf. Polar)",
+        "Zorvia nivalis strain A2 (From: Pond)",
+        "Zorvia nivalis strain A2 (Cf. Polar)",
+        "uncultured  bacterium Violet collected from a pond ",
+    ],
+)
+def test_context_and_designations_cannot_supply_a_genus(monkeypatch, label):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    row = _producer_candidate(taxon_id="77133", taxon_label=label)
+    monkeypatch.setattr(seed, "load_tsv", lambda path: [row])
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    queue = unnamed_producer_queue([record])
+    counts = seed.attach_mibig_producers({"one": record}, "test")
+    assert counts["matched"] == 1
+    assert counts["published"] == 0
+    assert counts["refused_producers"] == 1
+    assert not seed.names_an_organism(label)
+    assert "producer_organisms" not in record
+    assert [(item["queue"], item["source_id"]) for item in queue] == [("unnamed-producer", "BGC1")]
+    assert repr(label) in queue[0]["hint"]
+    assert seed.split_organism_strain(label) == (label, None)
+
+
+def test_reserved_words_cannot_fill_any_name_slot(monkeypatch):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    labels = set()
+    for word in seed._NAME_MARKERS:
+        for prefix in ("", "marine bacterium "):
+            labels.add(f"{prefix}{word.capitalize()} alba strain X8")
+            labels.add(f"{prefix}Zorvia {word} strain X8")
+        for rank in seed._RANK_MARKERS:
+            labels.add(f"Zorvia nivalis {rank} {word.upper()}. X8")
+
+    rows = [_producer_candidate(mibig_accession=f"BGC{i}", taxon_label=label)
+            for i, label in enumerate(sorted(labels))]
+    monkeypatch.setattr(seed, "load_tsv", lambda path: rows)
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    queued = {item["source_id"] for item in unnamed_producer_queue([record])}
+    counts = seed.attach_mibig_producers({"one": record}, "test")
+    refused = {acc for _, acc, _ in seed.REFUSED_UNNAMED_PRODUCERS}
+    assert queued == refused
+    for row in rows:
+        label = row["taxon_label"]
+        assert row["mibig_accession"] in refused, label
+        assert seed.split_organism_strain(label) == (label, None)
+    assert counts["refused_producers"] == len(labels)
+    assert "producer_organisms" not in record
+
+
+def test_producer_guide_points_to_the_existing_taxdump_reader(repo_root):
+    guide = (repo_root / "docs" / "CURATION.md").read_text(encoding="utf-8")
+    producers = guide.split("**A producer claim**", 1)[1].split("*Cluster evidence", 1)[0]
+    reader = "scripts/evaluate_bindingdb_targets.py"
+    assert reader in producers and (repo_root / reader).is_file()
+    assert "names.dmp" in producers and "nodes.dmp" in producers
+
+
+def test_producer_rule_matches_curation_guide(repo_root):
+    import seed_from_sources as seed
+
+    guide = (repo_root / "docs" / "CURATION.md").read_text(encoding="utf-8")
+
+    def terms(heading):
+        _, marker, body = guide.partition(f"**{heading}.**")
+        assert marker, heading
+        return re.findall(r"`([^`]+)`", body.split("\n\n", 1)[0])
+
+    assert terms("Genus spelling") == [seed._GENUS_TOKEN.pattern, *seed._HIGHER_RANK_SUFFIXES]
+    assert terms("Reserved words") == sorted(seed._NAME_MARKERS)
+    assert terms("Lower-case rank nouns") == sorted(seed._RANK_NOUNS)
+    assert {s.lower() for s in terms("Status prefixes")} == seed._STATUS_PREFIXES
+    assert terms("Rank markers") == ["sp.", *seed._RANK_MARKERS]
+    assert seed._is_genus("Zuv") and seed._is_genus("[Zuv]")
+    for token in ("Zu", "[Zu]", "zuv", "ZuV", "Zúv", "[Zuv", "Zuv]", "Zuvaceae", "[Zuvales]"):
+        assert not seed._is_genus(token), token
+
+
+@pytest.mark.parametrize("word", ["type", "from", "serovar", "isolate", "subsp", "in"])
+def test_designation_or_context_is_not_a_species_epithet(word):
+    from seed_from_sources import split_organism_strain
+
+    label = f"Example {word} 12"
+    assert split_organism_strain(label) == (label, None)
+
+
+@pytest.mark.parametrize(("name", "strain"), [
+    ("Marine sediment bacterium Example species", "Alpha"),
+    ("Example xy", "12"),
+    ("marine bacterium Example xy", "12"),
+    ("marine bacterium Example alpha", "12"),
+    ("Norvella eu", "R14"),
+    ("coastal bacterium Norvella eu", "R14"),
+    ("Norvella alba-striata", "39"),
+    ("Zorvia nivalis subsp. alba", "X8"),
+    ("Zorvia nivalis serovar F", "X8"),
+    ("Zorvia nivalis serovar Glacier", "NX 17 (QR 39)"),
+])
+def test_genus_between_context_and_strain_is_kept(monkeypatch, name, strain):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    label = f"{name} strain {strain}"
+    row = _producer_candidate(taxon_label=label)
+    monkeypatch.setattr(seed, "load_tsv", lambda path: [row])
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    assert unnamed_producer_queue([record]) == []
+    assert seed.names_an_organism(label)
+    assert seed.split_organism_strain(label) == (name, strain)
+    counts = seed.attach_mibig_producers({"one": record}, "test")
+    assert counts["published"] == 1
+    (producer,) = record["producer_organisms"]
+    assert (producer["taxon_label"], producer["strain"]) == (name, strain)
+
+
+@pytest.mark.parametrize(("name", "code"), [
+    ("endophytic fungus Norvella aurora", "NX A4"),
+    ("marine bacterium Norvella sp.", "ABC"),
+    ("coastal bacterium Norvella sp.", "NW 13"),
+    ("Norvella aurora subsp. alba", "NX 17"),
+    ("Norvella aurora serovar Dark", "R14"),
+    ("uncultured [Norvella] sp.", "R59"),
+    ("Norvella sp.", "NQ 781/3"),
+    ("Norvella sp.", "No.123"),
+    ("Norvella aurora", "NX 17 (QR 39)"),
+])
+def test_collection_code_after_complete_name(name, code):
+    from seed_from_sources import producer_refusal_reason, split_organism_strain
+
+    label = f"{name} {code}"
+    assert producer_refusal_reason("77133", label) is None
+    assert split_organism_strain(label) == (name, code)
+    assert producer_refusal_reason("12908", label)  # Container IDs still veto the name.
+
+
+def test_strain_abbreviation_does_not_hide_a_preceding_genus(monkeypatch):
+    import seed_from_sources as seed
+    from curation_worklist import unnamed_producer_queue
+
+    label = "Marine sediment bacterium [Example] species str. Amber"
+    row = _producer_candidate(taxon_label=label)
+    monkeypatch.setattr(seed, "load_tsv", lambda path: [row])
+    record = {"identifier": "one", "label": "one", "chemical_structure": {"standard_inchi_key": "key"}}
+    assert unnamed_producer_queue([record]) == []
+    counts = seed.attach_mibig_producers({"one": record}, "test")
+    assert counts["published"] == 1
+    (producer,) = record["producer_organisms"]
+    assert producer["biosynthetic_gene_cluster"] == row["mibig_accession"]
+    assert (producer["taxon_label"], producer["strain"]) == (
+        "Marine sediment bacterium [Example] species", "str. Amber")

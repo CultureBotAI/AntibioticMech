@@ -246,3 +246,24 @@ def test_no_operational_export_or_completion_promotion(dossier):
         == 0
     )
     assert "ncbi.nlm.nih.gov" not in json.dumps(dossier)
+
+
+def test_source_queue_replay_preserves_the_historical_pin_and_rejects_drift(tmp_path):
+    from audit_topoisomerase_references import SOURCE_QUEUE_BEFORE_HOLOMYCIN_SHA256, check_pin
+
+    item = {"path": "curation/source_queue.tsv", "sha256": SOURCE_QUEUE_BEFORE_HOLOMYCIN_SHA256}
+    queue = tmp_path / item["path"]
+    queue.parent.mkdir()
+    current = (ROOT / item["path"]).read_bytes()
+    queue.write_bytes(current)
+    historical = check_pin(tmp_path, item)
+    assert hashlib.sha256(historical.read_bytes()).hexdigest() == item["sha256"]
+    assert queue.read_bytes() == current
+    for changed in (
+        current.replace(b"\tNONCOMMERCIAL\t", b"\tNON_COMMERCIAL\t", 1),
+        current.replace(b"\tBLOCKED\t", b"\tADOPTED\t", 1),
+    ):
+        assert changed != current
+        queue.write_bytes(changed)
+        with pytest.raises(ValueError, match="input checksum changed"):
+            check_pin(tmp_path, item)

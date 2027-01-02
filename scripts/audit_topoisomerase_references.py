@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import audit_card_named_taxa as names
+from source_queue_snapshot import historical_source_queue
 
 from antibioticmech.activity_collections import load_record
 
@@ -28,10 +29,6 @@ DEFAULT_CACHE = Path("reports/resistance-grounding-2026-10-09-topoisomerase-foll
 DEFAULT_OUTPUT = Path("research/2026-10-09-topoisomerase-reference-followup.json")
 SOURCE_QUEUE_BEFORE_HOLOMYCIN_SHA256 = (
     "32ff6b625b7787e8935d6f1ec7195d2ba61fda714a664ee1b54049ebc2bd9fdb"
-)
-SOURCE_QUEUE_MIBIG_DELTA = (
-    "the seeder's structure gate matches 189, of which it publishes 184: five",
-    "the seeder's structure gate matches the same 66, of which it publishes 64: two",
 )
 
 
@@ -51,9 +48,7 @@ def check_pin(root, item):
             item.get("path") == "curation/source_queue.tsv"
             and item.get("sha256") == SOURCE_QUEUE_BEFORE_HOLOMYCIN_SHA256
         ):
-            restored = path.read_text(encoding="utf-8").replace(
-                SOURCE_QUEUE_MIBIG_DELTA[0], SOURCE_QUEUE_MIBIG_DELTA[1], 1
-            ).encode("utf-8")
+            restored = historical_source_queue(path)
             if hashlib.sha256(restored).hexdigest() == SOURCE_QUEUE_BEFORE_HOLOMYCIN_SHA256:
                 snapshot = (
                     Path(tempfile.gettempdir())

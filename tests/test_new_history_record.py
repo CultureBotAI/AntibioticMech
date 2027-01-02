@@ -31,7 +31,6 @@ from new_history_record import (  # noqa: E402
     main,
     session_id,
 )
-from validate_history import not_a_record  # noqa: E402
 from validate_history import records as gate_records  # noqa: E402
 from validate_history_links import record_paths as link_gate_records  # noqa: E402
 
@@ -250,7 +249,7 @@ def test_the_placeholder_is_claw_s_exact_string(tmp_path):
     committable, which is what the first version of this script did
     (CellStructureMech#296).
     """
-    main(["--kind", "record", "--slug", "x", "--target-root", "data/antibiotics/antibacterial",
+    main(["--kind", "record", "--slug", "erythromycin-a", "--target-root", "data/antibiotics/antibacterial",
           "--summary", "s", "--history-root", str(tmp_path),
           "--timestamp", "2026-08-05T12:00:00Z"])
     doc = yaml.safe_load(next(tmp_path.rglob("*.yaml")).read_text())
@@ -259,7 +258,7 @@ def test_the_placeholder_is_claw_s_exact_string(tmp_path):
 
 def test_a_placeholder_record_fails_the_schema_as_the_readme_promises(tmp_path):
     """history/README: "an unfilled record cannot slip through"."""
-    main(["--kind", "record", "--slug", "x", "--target-root", "data/antibiotics/antibacterial",
+    main(["--kind", "record", "--slug", "erythromycin-a", "--target-root", "data/antibiotics/antibacterial",
           "--summary", "s", "--history-root", str(tmp_path),
           "--timestamp", "2026-08-05T12:00:00Z"])
     path = next(tmp_path.rglob("*.yaml"))
@@ -326,7 +325,7 @@ def test_the_placeholder_path_still_validates_everything_else(tmp_path):
     """Skipping validation wholesale let `--timestamp nonsense` write a record
     and exit 0. A copy with `details` substituted is validated instead."""
     with pytest.raises(SystemExit, match="failed validation"):
-        main(["--kind", "record", "--slug", "x",
+        main(["--kind", "record", "--slug", "erythromycin-a",
               "--target-root", "data/antibiotics/antibacterial", "--summary", "s",
               "--history-root", str(tmp_path), "--timestamp", "nonsense"])
     assert list(tmp_path.rglob("*.yaml")) == []
@@ -379,18 +378,14 @@ def test_the_gate_selects_yml_records_too(tmp_path):
     assert link_gate_records([tmp_path]) == expected
 
 
-@pytest.mark.parametrize("text,holds_a_record", [
-    ("", False),
-    ("[]\n", False),
-    ("- history_version: 1\n", False),
-    ("just a string\n", False),
-    ("history_version: [unclosed\n", False),
-    ("history_version: 1\n", True),  # a mapping; the schema judges the rest
+@pytest.mark.parametrize("text", [
+    "", "[]\n", "- history_version: 1\n", "just a string\n",
+    "history_version: [unclosed\n", "history_version: 1\n",
 ])
-def test_a_file_that_cannot_hold_a_record_is_named(tmp_path, text, holds_a_record):
+def test_a_file_that_cannot_hold_a_record_is_named(tmp_path, text):
     path = tmp_path / "r.yaml"
     path.write_text(text)
-    assert (not_a_record(path) is None) is holds_a_record
+    assert history_validation_errors(path)
 
 
 def test_the_gate_fails_on_an_empty_record_file(tmp_path):
@@ -404,7 +399,7 @@ def test_the_gate_fails_on_an_empty_record_file(tmp_path):
 
 
 def test_the_gate_fails_on_an_unfilled_record_and_passes_a_filled_one(tmp_path):
-    """End to end through linkml-validate, as qc runs it: the exit code is the
+    """End to end through the validator, as qc runs it: the exit code is the
     gate, and the placeholder pattern lives in the vendored schema."""
     main(["--kind", "record", "--slug", "erythromycin-a",
           "--target-root", "data/antibiotics/antibacterial", "--summary", "s",
@@ -425,3 +420,222 @@ def test_the_gate_fails_on_an_unfilled_record_and_passes_a_filled_one(tmp_path):
     record.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True))
     filled = gate()
     assert filled.returncode == 0, filled.stdout + filled.stderr
+
+
+def _gate(*targets, **kwargs):
+    return subprocess.run([sys.executable, "scripts/validate_history.py", *map(str, targets)],
+                          cwd=REPO_ROOT, capture_output=True, text=True, **kwargs)
+
+
+def test_large_history_gate_names_a_late_error_without_a_path_executable(tmp_path):
+    doc, path = _run(tmp_path)
+    env = {"PATH": str(tmp_path)}
+    assert _gate(path, env=env).returncode == 0
+    for n in range(512):
+        sid = f"2026-08-05T120000Z-claude-code-{n:06x}"
+        doc["session"]["id"] = sid
+        last = path.with_name(f"{sid}.yaml")
+        last.write_text(yaml.safe_dump(doc))
+    doc["extra"] = True
+    last.write_text(yaml.safe_dump(doc))
+    result = _gate(tmp_path, env=env)
+    assert result.returncode == 1
+    assert str(last) in result.stderr and "extra" in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+@pytest.mark.parametrize("kind,selectors", [
+    ("record", ["--slug", "erythromycin-a", "--target-root", "data/antibiotics/antibacterial",
+                "--path", "curation/decisions.tsv"]),
+    ("record", ["--target-root", "data/antibiotics/antibacterial"]),
+    ("schema", ["--target-root", "schema", "--slug", "history"]),
+    ("infrastructure", ["--target-root", "scripts", "--slug", "task"]),
+    ("other", ["--path", "/outside/file"]),
+    ("mapping", ["--path", "sub/../file"]),
+])
+def test_invalid_target_selectors_do_not_write(tmp_path, kind, selectors):
+    with pytest.raises(SystemExit):
+        main(["--kind", kind, *selectors, "--history-root", str(tmp_path),
+              "--summary", "Summary", "--details", "Done"])
+    assert not list(tmp_path.rglob("*.yaml"))
+
+
+def test_explicit_infrastructure_path_reaches_the_gate(tmp_path):
+    main(["--kind", "infrastructure", "--path", "scripts/run_qc.py",
+          "--history-root", str(tmp_path), "--summary", "Summary", "--details", "Done"])
+    path = next(tmp_path.rglob("*.yaml"))
+    assert yaml.safe_load(path.read_text())["target"]["path"] == "scripts/run_qc.py"
+    assert _gate(path).returncode == 0
+
+
+@pytest.mark.parametrize("option,value", [
+    ("--slug", "."), ("--slug", "..."), ("--slug", "a/b"), ("--slug", "a\\b"),
+    ("--actor-name", "a/b"), ("--actor-name", "a\\b"), ("--actor-name", ".."),
+])
+def test_unsafe_history_components_are_refused(tmp_path, option, value):
+    with pytest.raises(SystemExit):
+        main(["--kind", "other", "--path", "docs/example.md", "--summary", "Summary",
+              "--details", "Done", "--history-root", str(tmp_path), option, value])
+    assert not list(tmp_path.rglob("*.yaml"))
+
+
+def test_actor_token_uses_a_safe_filename_and_preserves_the_display_name(tmp_path):
+    doc, path = _run(tmp_path, "--actor-name", "Claude Code")
+    assert doc["session"]["actors"][0]["name"] == "Claude Code"
+    assert "-claude-code-" in path.name
+
+
+def test_gate_checks_the_canonical_history_layout(tmp_path, monkeypatch):
+    import validate_history
+
+    doc, path = _run(tmp_path)
+
+    def check(candidate):
+        monkeypatch.setattr(sys, "argv", ["validate_history.py", str(candidate)])
+        return validate_history.main()
+
+    assert check(path) == 0
+    for misplaced in [tmp_path / "other" / path.parent.name / path.name,
+                      tmp_path / "records" / "wrong" / path.name, path.with_name("wrong.yaml")]:
+        misplaced.parent.mkdir(parents=True, exist_ok=True)
+        misplaced.write_text(path.read_text())
+        assert check(misplaced) == 1
+    doc["session"]["id"] += "-different"
+    path.write_text(yaml.safe_dump(doc))
+    assert check(path) == 1
+
+
+@pytest.mark.parametrize("slug,directory", [
+    ("invented-example", "antibacterial"), ("erythromycin-a", "unspecified"),
+])
+def test_record_target_must_match_the_lockfile(tmp_path, slug, directory):
+    with pytest.raises(SystemExit):
+        _run(tmp_path, "--slug", slug, "--target-root", f"data/antibiotics/{directory}")
+    assert not list(tmp_path.rglob("*.yaml"))
+
+
+def test_locked_record_target_must_exist_for_an_edit(tmp_path, monkeypatch):
+    import seed_from_sources as seed
+
+    missing = REPO_ROOT / "data/antibiotics/antibacterial/missing-example.yaml"
+    monkeypatch.setattr(seed, "read_lockfile_paths", lambda: {"TEST:1": missing})
+    with pytest.raises(SystemExit, match="does not exist"):
+        _run(tmp_path, "--slug", missing.stem)
+
+
+def test_record_target_accepts_a_real_edit_and_explicit_creation(tmp_path):
+    _, edited = _run(tmp_path / "edit")
+    _, created = _run(tmp_path / "create", "--slug", "new-example", "--event", "CREATE")
+    assert _gate(edited).returncode == _gate(created).returncode == 0
+    with pytest.raises(SystemExit):
+        _run(tmp_path / "wrong", "--event", "CREATE",
+             "--target-root", "data/antibiotics/unspecified")
+
+
+@pytest.mark.parametrize("name,tool,model", [
+    ("claude-code", "codex", "gpt-5"), ("claude-code", "claude-code", "gpt-5"),
+    ("codex", "claude-code", "gpt-5"), ("codex", "codex", "claude-opus-5"),
+])
+def test_explicit_harness_conflicts_fail_for_writer_and_gate(tmp_path, name, tool, model):
+    doc, path = _run(tmp_path / "valid")
+    doc["session"]["actors"][0].update(name=name, agent_tool=tool, model=model)
+    path.write_text(yaml.safe_dump(doc))
+    assert history_validation_errors(path, check_layout=True)
+    with pytest.raises(SystemExit):
+        _run(tmp_path / "bad", "--actor-name", name, "--agent-tool", tool, "--model", model)
+
+
+@pytest.mark.parametrize("args", [
+    ["--actor-name", "codex", "--agent-tool", "codex", "--model", "gpt-5"],
+    ["--actor-name", "claude-code", "--agent-tool", "claude-code", "--model", "claude-opus-5"],
+    ["--actor-name", "reviewer", "--actor-type", "human"],
+])
+def test_consistent_history_actors_pass_both_checks(tmp_path, args):
+    _, path = _run(tmp_path, *args)
+    assert history_validation_errors(path, check_layout=True) == []
+
+
+@pytest.mark.parametrize("field,value", [
+    ("details", ""), ("details", "  \n "), ("details", "\n " + CLAW_PLACEHOLDER),
+    ("summary", " \t"), ("summary", "  " + CLAW_PLACEHOLDER),
+])
+def test_history_text_must_be_substantive_in_every_event(tmp_path, field, value):
+    doc, path = _run(tmp_path / "valid")
+    doc["events"].append({**doc["events"][0], field: value})
+    path.write_text(yaml.safe_dump(doc))
+    assert history_validation_errors(path, check_layout=True)
+    with pytest.raises(SystemExit):
+        _run(tmp_path / "invalid", f"--{field}", value)
+    assert not list((tmp_path / "invalid").rglob("*.yaml"))
+
+
+def test_meaningful_history_text_is_trimmed(tmp_path):
+    doc, path = _run(tmp_path, "--summary", " Summary ", "--details", " \n Done.  ")
+    assert doc["events"][0]["summary"] == "Summary"
+    assert doc["events"][0]["details"] == "Done."
+    assert history_validation_errors(path, check_layout=True) == []
+
+
+@pytest.mark.parametrize("case,expected", [
+    ("unknown-field", 1), ("wrong-enum", 1), ("bad-link", 1), ("blank", 1),
+    ("padded", 1), ("empty", 1), ("blank-summary", 1), ("missing", 2),
+    ("extra-argument", 2), ("valid", 0),
+])
+def test_history_gate_exit_codes(tmp_path, case, expected):
+    doc, path = _run(tmp_path, "--issue", "205")
+    event = doc["events"][0]
+    targets = [path]
+    if case == "unknown-field":
+        event["extraneous"] = True
+    elif case == "wrong-enum":
+        event["type"] = "INVALID"
+    elif case == "bad-link":
+        doc["links"]["issues"] = ["205"]
+    elif case == "blank":
+        event["details"] = "  \n "
+    elif case == "padded":
+        event["details"] = "\n  " + CLAW_PLACEHOLDER
+    elif case == "empty":
+        event["details"] = ""
+    elif case == "blank-summary":
+        event["summary"] = "  "
+    elif case == "missing":
+        targets = [tmp_path / "absent.yaml"]
+    elif case == "extra-argument":
+        targets.append(path)
+    path.write_text(yaml.safe_dump(doc))
+    result = _gate(*targets)
+    assert result.returncode == expected, result.stdout + result.stderr
+    assert "Traceback" not in result.stderr
+    if expected == 1:
+        assert str(path) in result.stderr
+
+
+def test_default_gate_requires_the_entire_history_directory(tmp_path):
+    import shutil
+
+    # Exercise the real no-argument entry point in a separate repository layout.
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    for name in ("new_history_record.py", "validate_history.py"):
+        shutil.copyfile(REPO_ROOT / "scripts" / name, scripts / name)
+    (tmp_path / "src").symlink_to(REPO_ROOT / "src", target_is_directory=True)
+    root = tmp_path / "history"
+    _, path = _run(root)
+
+    def gate(*args):
+        return subprocess.run(
+            [sys.executable, "scripts/validate_history.py", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+        )
+
+    control = gate()
+    assert control.returncode == 0 and "1 history record" in control.stdout
+    archived = root / "archive" / path.relative_to(root)
+    archived.parent.mkdir(parents=True)
+    path.rename(archived)
+    for result in (gate(), gate(archived.relative_to(tmp_path))):
+        assert result.returncode == 1
+        assert archived.name in result.stderr and "directory" in result.stderr

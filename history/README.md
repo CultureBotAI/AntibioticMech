@@ -35,7 +35,7 @@ changelog would conflict on every parallel PR.
 
 ## Writing a record
 
-Do not hand-write the filename or timestamp — scaffold it:
+Set `harness` and `model` to the values for this session, then scaffold the record.
 
 ```bash
 just new-history --kind record --slug erythromycin-a \
@@ -43,7 +43,7 @@ just new-history --kind record --slug erythromycin-a \
   --event EDIT --outcome changed \
   --sections causal_graphs \
   --summary "Add a primary-paper causal graph for ribosomal binding" \
-  --actor-name claude-code --model claude-opus-5-5 --agent-tool claude-code \
+  --actor-name "$harness" --model "$model" --agent-tool "$harness" \
   --issue https://github.com/CultureBotAI/AntibioticMech/issues/<n> \
   --details "What was done, what evidence was used, how it was validated."
 ```
@@ -55,19 +55,31 @@ The command prints the record path as its final stdout line.
 **Name the actor that actually ran.** `--actor-name` defaults to `claude-code`,
 and that name is also the filename's actor token. Pass it explicitly — `codex`
 for a Codex session, a GitHub login with `--actor-type human` — together with
-`--model` and `--agent-tool`, so the three agree. The scaffolder refuses to keep
-the default when `--actor-type`, `--agent-tool` or a non-Claude `--model` says
-otherwise; an explicit `--actor-name` is written as given, so check
+`--model` and `--agent-tool`, so the three agree. The writer and validator check explicit and
+default harness names for contradictions with the tool and model. Verify
 `session.actors` before committing.
+
+Use the same actor in both layers. For a successful edit, append the inline
+event, write the validated record, then use `just new-history` for the session.
+
+| Session | Inline `CurationEvent.curator` | Sidecar `session.actors[].name` and `agent_tool` |
+|---|---|---|
+| Claude Code | `claude` | `claude-code` |
+| Codex | `codex` | `codex` |
+
+For a human edit use the human's identifier in both places and set
+`--actor-type human`. Omit the model and agent tool for a human actor.
 
 A record's slug is its filename stem: the `slug` column of
 `data/antibiotics/PATHS.tsv`, verbatim, Greek letters included (`β-punicalagin`
 and `punicalagin` are different records with different history directories).
 `--target-root` is the record's class directory, `data/antibiotics/<class-dir>`.
-`--kind record` and `--kind schema` derive the target path from `--slug` plus
-`--target-root`. Every other kind should pass an explicit `--path`: only those
-two are reliably `.yaml` (a decision is a `.tsv` row, a research note an `.md`,
-infrastructure a justfile or workflow).
+For edits the slug and class directory must agree with `PATHS.tsv` and the
+file must exist. Use `unspecified` for `ANTIMICROBIAL_UNSPECIFIED`. Only an
+explicit `--event CREATE` can introduce a new path.
+Only a record can derive its YAML path from `--slug` and `--target-root`.
+For every other kind, give an explicit repository-relative `--path`. Use one
+selector per invocation. Absolute paths and parent traversal are refused.
 
 Then validate and stage:
 
@@ -82,19 +94,24 @@ git add history/
 
 `outcome`: `changed` · `no_change` · `needs_followup` · `blocked`
 
-Outcome is **orthogonal** to event on purpose. A `REVIEW` that found nothing is
-`no_change`, a real result that records something was checked. An `EDIT` that
-hit a wall is `blocked`, and `details` must say what the wall was so the next
-session does not rediscover it.
+An authorized curation session can end with a blocked `EDIT`. In that case
+use `blocked` and explain the obstacle in `details`.
 
 `kind`: `record` · `schema` · `mapping` · `report` · `infrastructure` · `other`
 (`other` requires an explicit `--path`).
 
-A review or audit request changes no record, status or curation history; it
-saves a structured review under `reviews/structured/` instead (see
-[the review profile](../docs/record-review-profile.md)), and needs no record
-here. Curation that a review leads to, once separately authorized, writes the
-`CREATE`/`EDIT` record for its actual change.
+### Standalone reviews and audits
+
+Save the structured pair under `reviews/structured/<timestamp>-<slug>/`.
+The authoritative `review.yaml` supplies the generated `review.md`. A clean
+review and a review with findings follow the same [review rules](../docs/record-reviews.md).
+Leave the target, status and inline history unchanged. Do not add a sidecar,
+including a `REVIEW` with outcome `no_change`, when a review validates.
+
+### Separately authorized curation
+
+If a later session edits the record, append its inline curation event and
+write an `EDIT` sidecar for that change. Use `CREATE` for a new record.
 
 ## One record per CHANGE, not per file
 

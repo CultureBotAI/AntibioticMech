@@ -1,0 +1,17 @@
+---
+# Run from the repository root with `just validate-id-labels`. These are
+# source-native names from the committed inventories, not a full ontology.
+# Preferred record labels, target terms and taxa need independent coverage.
+adapters:
+  CHEBI: antibioticinventory:data/raw/chebi_antimicrobials.tsv
+  ARO: antibioticinventory:data/raw/aro_antibiotics.tsv
+ignored_prefixes: [DOI]  # A curator's publication has no compound label.
+targets:
+  - name: source concepts and structural classes
+    kind: yaml
+    glob: "data/antibiotics/**/*.yaml"
+    required: true
+    policy: canonical
+    pairs:
+      - [source_id, source_label]
+      - [structural_class_id, structural_class]

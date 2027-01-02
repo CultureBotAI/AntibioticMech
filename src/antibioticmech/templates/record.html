@@ -22,7 +22,7 @@
 </p>
 
 {% if r.definition %}<p>{{ r.definition }}{% if r.definition_source %}
-  <span class="meta">— {{ r.definition_source }}</span>{% endif %}</p>{% endif %}
+  <span class="meta">— {{ reference_link(r.definition_source) }}</span>{% endif %}</p>{% endif %}
 
 {% if r.curation_status == 'SEEDED' %}
 <div class="note warn"><p>Machine-generated and unreviewed. Identity, structure and
@@ -162,7 +162,7 @@ carries evidence — this is a mechanistic claim, not a classification.</p>
 <h3>{{ t.target_label }} <span class="pill plain">{{ t.target_type }}</span> <span class="pill">{{ t.target_relation }}</span></h3>
 {% if t.target_id %}<p class="meta">{% if t.target_id.href %}<a href="{{ t.target_id.href }}">{{ t.target_id.id }}</a>{% else %}<code class="curie">{{ t.target_id.id }}</code>{% endif %}</p>{% endif %}
 <p class="meta">{{ t.experimental_context }} Evidence status: {{ t.evidence_status }}. Source: {{ t.source }} {{ t.source_version }} (retrieved {{ t.source_retrieved_on }}).</p>
-{% if t.taxon_label %}<p><em>{{ t.taxon_label }}</em>{% if t.taxon_id %} <code class="curie">{{ t.taxon_id }}</code>{% endif %}{% if t.strain %}; strain {{ t.strain }}{% endif %}</p>{% endif %}
+{% if t.taxon_label %}<p><em>{{ t.taxon_label }}</em>{% if t.taxon_id %} <code class="curie">{{ reference_link(t.taxon_id) }}</code>{% endif %}{% if t.strain %}; strain {{ t.strain }}{% endif %}</p>{% endif %}
 {% if t.measurements %}
 {% call scroll_table(t.target_label ~ " quantitative measurements") %}
 <table>
@@ -174,7 +174,7 @@ carries evidence — this is a mechanistic claim, not a classification.</p>
     <td>{{ m.original_value }} {{ m.unit }}</td>
     <td><strong>{{ m.assay_name }}</strong><br><span class="meta">{{ m.assay_description }}</span></td>
     <td><code class="curie">RSID {{ m.bindingdb_reactant_set_id }}</code><br><code class="curie">assay {{ m.bindingdb_entry_assay_id }}</code><br><code class="curie">monomer {{ m.bindingdb_monomer_id }}</code></td>
-    <td><code class="curie">{{ m.reference }}</code></td>
+    <td><code class="curie">{{ reference_link(m.reference) }}</code></td>
   </tr>
   {% endfor %}
 </table>
@@ -187,9 +187,9 @@ carries evidence — this is a mechanistic claim, not a classification.</p>
   <thead><tr><th scope="col">Protein</th><th scope="col">Gene</th><th scope="col">Organism</th><th scope="col">Entry</th></tr></thead>
   {% for p in t.protein_examples %}
   <tr>
-    <td>{{ p.protein_label }}{% if p.resolved_uniprot_id %}{{ curie_link(p.resolved_uniprot_id) }}{% elif p.uniprot_id %} <code class="curie">{{ p.uniprot_id }}</code>{% endif %}{% if p.role %}<br><span class="meta">{{ p.role }}</span>{% endif %}</td>
+    <td>{{ p.protein_label }}{% if p.resolved_uniprot_id %}{{ curie_link(p.resolved_uniprot_id) }}{% elif p.uniprot_id %} <code class="curie">{{ reference_link(p.uniprot_id) }}</code>{% endif %}{% if p.role %}<br><span class="meta">{{ p.role }}</span>{% endif %}</td>
     <td>{{ p.gene_symbol or '—' }}</td>
-    <td><em>{{ p.taxon_label }}</em>{% if p.resolved_taxon_id %}{{ curie_link(p.resolved_taxon_id) }}{% elif p.taxon_id %} <code class="curie">{{ p.taxon_id }}</code>{% endif %}</td>
+    <td><em>{{ p.taxon_label }}</em>{% if p.resolved_taxon_id %}{{ curie_link(p.resolved_taxon_id) }}{% elif p.taxon_id %} <code class="curie">{{ reference_link(p.taxon_id) }}</code>{% endif %}</td>
     <td><span class="pill{{ ' plain' if p.entry_status == 'UNREVIEWED' else '' }}">{{ p.entry_status }}</span></td>
   </tr>
   {% endfor %}
@@ -274,17 +274,19 @@ with ARO grounding where reported. Grouped by reported mechanism type.</p>
 
 {% if r.producer_organisms %}
 <h2>Producer organisms</h2>
-<p class="meta">Organisms that biosynthesize this compound. Cluster link evidence
+<p class="meta" id="producer-scope">Organisms that biosynthesize this compound. Cluster link evidence
 is how the upstream source graded the gene cluster, so it is populated only for a
-source that grades it. An empty cell is not weaker support: a curator-authored
-producer carries its support in Evidence instead. Where the source entry named
+source that grades it. Where the source entry named
 several compounds, the evidence is marked inherited, meaning it covers this
 compound together with the cluster's other products rather than singling it out.
 Those products need not be related to each other: a cluster can list an
 intermediate, a precursor and a finished antibiotic side by side.</p>
 {% call scroll_table("Producer organisms") %}
-<table>
-  <caption>Producer organisms</caption>
+<table aria-describedby="producer-scope">
+  <caption>Producer organisms
+    <p class="meta">An empty cell in Cluster link evidence does not mean weaker support.
+    For curator-authored producers, see Evidence.</p>
+  </caption>
   <thead><tr><th scope="col">Organism</th><th scope="col">BGC</th><th scope="col">Cluster link evidence</th><th scope="col">Source</th><th scope="col">Quality</th><th scope="col">Note</th><th scope="col">Evidence</th></tr></thead>
   {% for p in r.producer_organisms %}
   <tr>
@@ -321,7 +323,7 @@ or death.</p>
   {% for n in cg.nodes %}
   <tr>
     <td><code class="curie">{{ n.node_id }}</code></td>
-    <td>{{ n.label }}{% if n.protein_examples %}<br><span class="meta">Examples: {% for p in n.protein_examples %}{{ p.protein_label }}{% if p.gene_symbol %} ({{ p.gene_symbol }}){% endif %}{% if p.resolved_uniprot_id %}{{ curie_link(p.resolved_uniprot_id) }}{% elif p.uniprot_id %} <code class="curie">{{ p.uniprot_id }}</code>{% endif %}, <em>{{ p.taxon_label }}</em>{% if p.resolved_taxon_id %}{{ curie_link(p.resolved_taxon_id) }}{% elif p.taxon_id %} <code class="curie">{{ p.taxon_id }}</code>{% endif %} <span class="pill{{ ' plain' if p.entry_status == 'UNREVIEWED' else '' }}">{{ p.entry_status }}</span>{% if p.role %} — {{ p.role }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</span>{% endif %}</td>
+    <td>{{ n.label }}{% if n.protein_examples %}<br><span class="meta">Examples: {% for p in n.protein_examples %}{{ p.protein_label }}{% if p.gene_symbol %} ({{ p.gene_symbol }}){% endif %}{% if p.resolved_uniprot_id %}{{ curie_link(p.resolved_uniprot_id) }}{% elif p.uniprot_id %} <code class="curie">{{ reference_link(p.uniprot_id) }}</code>{% endif %}, <em>{{ p.taxon_label }}</em>{% if p.resolved_taxon_id %}{{ curie_link(p.resolved_taxon_id) }}{% elif p.taxon_id %} <code class="curie">{{ reference_link(p.taxon_id) }}</code>{% endif %} <span class="pill{{ ' plain' if p.entry_status == 'UNREVIEWED' else '' }}">{{ p.entry_status }}</span>{% if p.role %} — {{ p.role }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</span>{% endif %}</td>
     <td class="meta">{{ n.node_type }}</td>
     <td>{% if n.resolved_grounding and n.resolved_grounding.href %}{{ curie_link(n.resolved_grounding) }}{% elif n.grounding %}{{ reference_link(n.grounding) }}{% elif n.grounding_status %}<span class="pill warn">{{ n.grounding_status }}</span>{% else %}—{% endif %}</td>
   </tr>
@@ -407,11 +409,13 @@ compound.</p>
 </p>
 <p class="meta">
   <strong>Explore across X-Mech:</strong>
-  <a href="https://culturebotai.github.io/MediaIngredientMech/app.html?q={{ r.label|urlencode }}">MediaIngredientMech ({{ r.label }})</a>
-  &middot; <a href="https://culturebotai.github.io/CultureMech/?q={{ r.label|urlencode }}">CultureMech</a>
-  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q={{ r.label|urlencode }}">NaturalProductMech</a>
-  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q={{ r.label|urlencode }}">PathwayMech</a>
-  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q={{ r.label|urlencode }}">TraitMech</a>
-  {% if r.producer_organisms and r.producer_organisms[0].taxon_label %}&middot; <a href="https://culturebotai.github.io/TaxonMech/browse.html?q={{ r.producer_organisms[0].taxon_label|urlencode }}">TaxonMech ({{ r.producer_organisms[0].taxon_label }})</a>{% endif %}
+  <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q={{ r.label|urlencode }}">Search MediaIngredientMech</a> ({{ r.label }})
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q={{ r.label|urlencode }}">Search NaturalProductMech</a>
+  {% set producer = r.producer_organisms|first if r.producer_organisms else none %}
+  {% if producer and producer.taxon_id and producer.taxon_id in published_taxon_ids %}
+  &middot; <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id={{ producer.taxon_id|urlencode }}">TaxonMech ({{ producer.taxon_label or producer.taxon_id }})</a>
+  {% elif producer and producer.taxon_label %}
+  &middot; <a href="https://culturebotai.github.io/TaxonMech/pages/browse.html?q={{ producer.taxon_label|urlencode }}">Search TaxonMech</a> ({{ producer.taxon_label }})
+  {% endif %}
 </p>
 {% endblock %}

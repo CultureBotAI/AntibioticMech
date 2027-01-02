@@ -55,6 +55,28 @@ useful on the no-structure queue, the largest backlog: grounding
 structure. If the target has no structure either, the seeder says so on stderr
 rather than dropping the decision silently.
 
+## Reading a reseed event
+
+A `RESEEDED_FROM_SOURCES` event lists the seeder-owned fields that changed.
+An unchanged record gets no event. The manifest records `retrieved_on`
+for each of the configured ChEBI files and ARO's `aro.obo` using its own
+UTC modification date. ARO uses the date of `aro.obo`. ChEBI uses the
+oldest date among its joined files. The top-level date is the oldest of
+these inputs and supplies the fallback for legacy manifests.
+Run `just provenance-check` before committing a refresh. It checks the
+manifest and individual download dates against `HEAD` locally and against
+the workflow's `RECORD_REVIEW_BASE` in CI.
+`Curator inputs` reports the separate `source_version` from each applicable
+row of `curation/curator_antibiotics.tsv`.
+
+Each value appears alone when first available, with an arrow when it moves,
+or with `unchanged` when it stays the same. Missing values are omitted.
+The fields and dates describe the difference. To establish whether a rule,
+a cached extraction or an upstream change caused it, consult the corresponding
+change history. Older events saying “Re-seeded from updated data/raw/
+inventories” mark a reseed only. Preserve that original wording even when
+the inventories were unchanged.
+
 ## Direct primary-literature additions
 
 `curation/curator_antibiotics.tsv` is the curator-owned seed inventory for
@@ -193,15 +215,66 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   taxon and a real thing for a source to say, but as a producer claim it answers
   nothing: it states that some microbe makes this. A label that names no genus is
   refused and queued on `just worklist --queue unnamed-producer`, with its
-  cluster and citation intact so a curator can restore it. The genus may appear
-  anywhere in the label, because NCBI prefixes a nameable genus with its culture
-  status and brackets one whose placement is disputed: "uncultured Candidatus
-  Entotheonella sp." and "[Oscillatoria] sp. PCC 6506" both name an organism a
-  reader can look up, and both are kept. A lower-case rank noun overrides all of
-  that, because it is the source saying the name is missing: "Chloroflexi
-  bacterium TSY" carries a capitalized taxon and is still refused, since that
-  taxon is a phylum. Case matters — *Cyanobacterium aponinum* is a genus and
-  stays.
+  cluster and citation intact so a curator can restore it. Ordinary names keep
+  their status prefixes and brackets. A lower-case rank noun normally sends the
+  whole label to review. The sole exception must match the entire line
+  `context Genus (epithet | sp.) designation`, with single spaces.
+
+  - The supported contexts are `marine bacterium`, `marine sediment bacterium`,
+    `coastal bacterium` and `endophytic fungus`. An initial `Marine` also works.
+  - The epithet in this pattern is a single word of at least two lower-case
+    ASCII letters. Ordinary names also allow hyphenated epithets.
+  - The designation is `strain` or `str.` followed by one alphanumeric ID
+    starting with a capital or digit (internal hyphens allowed), or a collection
+    code of at least two capitals optionally followed by a number such as
+    `17` or `A4`. For example, `coastal bacterium Norvella eu strain R14`
+    keeps the context and assigns `R14` to the strain. Only the literal word
+    `strain` is dropped. The abbreviation `str.` stays in the designation.
+
+  **Genus spelling.** The entire token must match
+  `[A-Z][a-z]{2,}|\[[A-Z][a-z]{2,}\]` (one ASCII capital followed by at least
+  two lower-case ASCII letters, optionally enclosed in square brackets).
+  After removing the brackets, reject endings `aceae` and `ales`.
+
+  **Reserved words.** These cannot supply a genus, epithet or rank value.
+  The sole exception is a single capital F after serovar. Compare each run
+  of ASCII letters and digits without regard to case, including inside
+  brackets and hyphenated words.
+  `aff`, `and`, `as`, `at`, `biovar`, `bv`, `by`, `ca`, `candidatus`, `cf`,
+  `clone`, `culture`, `f`, `for`, `forma`, `from`, `in`, `is`, `isolate`,
+  `isolated`, `isolation`, `of`, `on`, `or`, `pathovar`, `pv`, `sample`,
+  `serogroup`, `serotype`, `serovar`, `sp`, `spp`, `ssp`, `str`, `strain`,
+  `subsp`, `subspecies`, `substr`, `substrain`, `subtype`, `the`, `to`,
+  `type`, `unassigned`, `uncl`, `unclassified`, `uncult`, `uncultured`,
+  `undetermined`, `unid`, `unidentified`, `unk`, `unknown`, `unnamed`,
+  `unresolved`, `unspecified`, `var`, `variety`, `voucher`, `with`.
+
+  **Lower-case rank nouns.** The separate context rule above applies only
+  to these lower-case forms, which also cannot fill a name position.
+  `actinobacterium`, `archaeon`, `bacterium`, `cyanobacterium`, `eukaryote`,
+  `fungus`, `organism`, `proteobacterium`.
+
+  **Status prefixes.** Ordinary names may start with `Candidatus`,
+  `uncultured`, `unclassified`, `unidentified` or `unknown` in any case.
+
+  **Rank markers.** The literal `sp.` may stand in place of an epithet.
+  Each subsequent `subsp.`, `var.`, `f.`, `pv.`, `sp.`, `bv.` or `serovar`
+  needs its own value.
+
+  A failed parse keeps the complete label for review, including
+  comparisons such as `subsp. cf. Polar` or trailing prose such as
+  `strain A2 (From: Pond)` or `strain A2 (Cf. Polar)`. A parenthesized collection
+  code such as `NX 17 (QR 39)` stays intact. A known container or top-level
+  taxon ID always vetoes publication. The pattern cannot verify a name
+  against its ID.
+
+  **Cost of checking taxon names.** The BindingDB extractor already uses
+  [the pinned NCBI taxdump reader](../scripts/evaluate_bindingdb_targets.py)
+  to resolve scientific names from `names.dmp` and follow parent IDs in
+  `nodes.dmp`. MIBiG could use the same archive during extraction and
+  store the results in its inventory. The quality gate could then check
+  those columns without loading a taxonomy database. The current MIBiG
+  inventory contains the supplied IDs and labels, with no such verdict.
 - *Cluster evidence is not compound evidence.* Sources grade a gene cluster, not
   a molecule. When the source entry names one compound the two coincide; when it
   names several, the same evidence is recorded against all of them and cannot say
@@ -452,7 +525,11 @@ silently was the error.
 - **A moved record keeps its curation.** A record whose class changes moves
   directory, and the seeder reads its previous location from `PATHS.tsv` before
   writing, so curated fields survive the move and the old file is removed in the
-  same step. 57 records moved class on a single run of this pipeline.
+  same step. The seeder saves the previous class and slug in
+  `data/antibiotics/MOVED.tsv` before replacing the lockfile. The renderer
+  redirects these addresses to the current page for that identifier. A live
+  page always takes precedence. An identifier with no current page gets no
+  redirect.
 
 - **`--prune` only on a full run.** The seeder refuses `--prune` together with
   `--only` or `--limit`, because pruning against a partial build deletes records

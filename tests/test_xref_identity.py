@@ -227,6 +227,18 @@ def test_every_xref_prefix_is_declared_and_the_type_enforces_it(records, repo_ro
     assert validate_antibiotic(doc), "an undeclared prefix validated clean"
 
 
+def test_unverified_registry_routes_keep_the_identifier_without_a_link():
+    from jinja2 import Environment, FileSystemLoader
+    from render_pages import TEMPLATES_DIR, resolve_curie
+
+    render = Environment(loader=FileSystemLoader(TEMPLATES_DIR)).get_template("macros.html").module.curie_link
+    for curie in ("lincs.smallmolecule:LSM-1", "glygen:G00001AB"):
+        html = render(resolve_curie(curie, {}, "../"))
+        assert curie in html and "href=" not in html
+    html = render(resolve_curie("glytoucan:G00001AB", {}, "../"))
+    assert 'href="https://glytoucan.org/Structures/Glycans/G00001AB"' in html
+
+
 def test_the_site_links_only_namespaces_that_resolve(repo_root):
     """Deriving link templates from every schema prefix minted 404 links.
 

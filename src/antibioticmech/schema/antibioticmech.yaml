@@ -663,7 +663,10 @@ classes:
           experimental support; the slot says which experiment, not merely that
           one exists. MIBiG attaches no reference to the method, so this slot and
           `evidence` are independent facts rather than a citation and its label.
+          Omit the slot or use null for no methods. An empty list is invalid
+          even when a scope is supplied (#234).
         multivalued: true
+        minimum_cardinality: 1
         range: LinkEvidenceMethodEnum
       link_evidence_scope:
         description: >-

@@ -53,13 +53,13 @@ STRUCTURES = {"COMPLETE", "PARTIAL", "NONE", "UNVERIFIED"}
 # problem. (No source was actually let through on that route — the two affected
 # rows are CURATE_ONLY candidates the gate never applied to — but the enum could
 # not express the distinction a reader was being told it enforced.)
-REDISTRIBUTION = {"CC0_OK", "ATTRIBUTION", "SHARE_ALIKE", "NON_COMMERCIAL",
+REDISTRIBUTION = {"CC0_OK", "ATTRIBUTION", "SHARE_ALIKE", "NONCOMMERCIAL",
                   "RESTRICTED", "UNVERIFIED"}
 
 # Terms a CC BY 4.0 corpus cannot seed from.
 UNSEEDABLE = {
     "SHARE_ALIKE": "share-alike would propagate an obligation CC BY does not impose",
-    "NON_COMMERCIAL": "NonCommercial would restrict downstream users CC BY does not restrict",
+    "NONCOMMERCIAL": "NonCommercial would restrict downstream users CC BY does not restrict",
     "RESTRICTED": "the terms do not permit redistribution",
     "UNVERIFIED": "the terms have not been checked",
 }

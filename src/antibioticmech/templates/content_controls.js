@@ -28,7 +28,7 @@ for (const event of ['input','change','reset']) {
   form.addEventListener(event, () => { visibleLimit = 500; }, {capture: true});
 }
 function contentPage(hits) {
-  more.hidden = !selected.size || visibleLimit >= hits.length;
+  more.hidden = visibleLimit >= hits.length;
   return hits.slice(0, visibleLimit);
 }
 const states = {present:'Recorded', missing:'Not recorded', unassessed:'Not assessed', inapplicable:'Inapplicable'};

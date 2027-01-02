@@ -188,6 +188,11 @@ validate-all *args:
 validate-strict *args:
     uv run python scripts/validate_strict.py {{args}}
 
+# Check source concept and structural class names against the local ChEBI and ARO inventories.
+# Use --report reports/id_label_drift.tsv for a non-blocking baseline.
+validate-id-labels *args:
+    uv run python scripts/validate_id_label_correspondence.py {{args}}
+
 # Verify data/antibiotics/ is exactly what data/raw/ produces. Schema validation
 # checks each record's shape but not its content; without this a hand-edited or
 # drifted record passes every other check.
@@ -319,7 +324,7 @@ review-validate +paths:
 
 # Save authoritative YAML and derived Markdown without staging or committing.
 review-save content:
-    uv run python scripts/record_review.py save --content {{content}}
+    uv run python scripts/save_record_review.py "$1"
 
 # --- curation history: the schema is vendored from culturebotai-claw ---
 

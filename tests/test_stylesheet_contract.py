@@ -10,7 +10,10 @@ whether it rendered correctly. See issue #116.
 
 from __future__ import annotations
 
+import os
 import re
+
+import pytest
 
 STYLESHEET = "src/antibioticmech/templates/style.css"
 
@@ -111,3 +114,33 @@ def test_both_dark_blocks_declare_the_same_tokens(repo_root):
         if by_preference[name].strip() != by_toggle[name].strip()
     )
     assert not differing, f"same token, different dark value: {differing}"
+
+
+def test_compound_words_and_keys_use_normal_breaks(repo_root):
+    """#1419: keep free wrapping for long structure strings, not evidence."""
+    css = _text(repo_root)
+    assert (repo_root / "pages/style.css").read_text(encoding="utf-8") == css
+    assert re.search(r"(?m)^h1\s*\{[^}]*overflow-x:\s*auto", css)
+    for selector, rules in re.findall(r"(?m)^([^{}]*?)\{([^{}]*)\}", css):
+        if "td.struct-value" in selector or "main li" in selector:
+            assert not re.search(r"(?:word-break|overflow-wrap):\s*(?:break-all|anywhere)", rules)
+    assert re.search(r"\.struct-block\s*\{[^}]*overflow-wrap:\s*anywhere", css)
+    assert re.search(r"\.table-scroll\s*\{[^}]*overflow-x:\s*auto", css)
+
+
+def test_long_alias_and_history_key_fit_phone(repo_root):
+    """#1419: long text outside the scrollable tables must fit the viewport."""
+    playwright = pytest.importorskip("playwright.sync_api")
+    with (
+        playwright.sync_playwright() as engine,
+        engine.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE")) as browser,
+    ):
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        for path, text in [
+            ("antiviral/enfuvirtide.html", "AcTyrThrSerLeuIleHisSerLeuIle"),
+            ("antibacterial/grepafloxacin.html", "grepafloxacin_gyrase_topoisomerase_iv"),
+            ("antibacterial/alanylclavam.html", "CURATED_MODE_OF_ACTION_AND_BIOSYNTHESIS_ORIGIN"),
+        ]:
+            page.goto((repo_root / "pages" / path).as_uri())
+            assert text in page.locator("main").inner_text()
+            assert page.evaluate("document.documentElement.scrollWidth") <= 390, path

@@ -74,7 +74,7 @@ both rather than shown here, since it names at most one of them.</p>
   <li><a href="http://www.chemspider.com/Chemical-Structure.10280269.html">chemspider:10280269</a></li>
   <li><a href="https://www.kegg.jp/entry/C06088">kegg.compound:C06088</a></li>
   <li><a href="http://www.knapsackfamily.com/knapsack_core/information.php?word=C00000873">knapsack:C00000873</a></li>
-  <li><a href="http://lincsportal.ccs.miami.edu/SmallMolecules/#/view/LSM-45486">lincs.smallmolecule:LSM-45486</a></li>
+  <li>lincs.smallmolecule:LSM-45486</li>
   <li><a href="https://metacyc.org/compound?orgid=META&amp;id=CPD-11426">metacyc.compound:CPD-11426</a></li>
   <li><a href="https://www.ebi.ac.uk/pdbe-srv/pdbechem/chemicalCompound/show/2ZE">pdb-ccd:2ZE</a></li>
   <li>reaxys:2055641</li>
@@ -124,17 +124,19 @@ the product: this is what shows ChEBI and CARD are describing the same structure
 
 
 <h2>Producer organisms</h2>
-<p class="meta">Organisms that biosynthesize this compound. Cluster link evidence
+<p class="meta" id="producer-scope">Organisms that biosynthesize this compound. Cluster link evidence
 is how the upstream source graded the gene cluster, so it is populated only for a
-source that grades it. An empty cell is not weaker support: a curator-authored
-producer carries its support in Evidence instead. Where the source entry named
+source that grades it. Where the source entry named
 several compounds, the evidence is marked inherited, meaning it covers this
 compound together with the cluster's other products rather than singling it out.
 Those products need not be related to each other: a cluster can list an
 intermediate, a precursor and a finished antibiotic side by side.</p>
 <div class="table-scroll" role="region" aria-label="Producer organisms" tabindex="0">
-<table>
-  <caption>Producer organisms</caption>
+<table aria-describedby="producer-scope">
+  <caption>Producer organisms
+    <p class="meta">An empty cell in Cluster link evidence does not mean weaker support.
+    For curator-authored producers, see Evidence.</p>
+  </caption>
   <thead><tr><th scope="col">Organism</th><th scope="col">BGC</th><th scope="col">Cluster link evidence</th><th scope="col">Source</th><th scope="col">Quality</th><th scope="col">Note</th><th scope="col">Evidence</th></tr></thead>
   <tr>
     <td><em>Phoma betae</em> <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=1979465">NCBITaxon:1979465</a></td>
@@ -198,12 +200,10 @@ intermediate, a precursor and a finished antibiotic side by side.</p>
 </p>
 <p class="meta">
   <strong>Explore across X-Mech:</strong>
-  <a href="https://culturebotai.github.io/MediaIngredientMech/app.html?q=aphidicolin">MediaIngredientMech (aphidicolin)</a>
-  &middot; <a href="https://culturebotai.github.io/CultureMech/?q=aphidicolin">CultureMech</a>
-  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q=aphidicolin">NaturalProductMech</a>
-  &middot; <a href="https://culturebotai.github.io/PathwayMech/pages/index.html?q=aphidicolin">PathwayMech</a>
-  &middot; <a href="https://culturebotai.github.io/TraitMech/pages/index.html?q=aphidicolin">TraitMech</a>
-&middot; <a href="https://culturebotai.github.io/TaxonMech/browse.html?q=Phoma%20betae">TaxonMech (Phoma betae)</a></p>
+  <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=aphidicolin">Search MediaIngredientMech</a> (aphidicolin)
+  &middot; <a href="https://culturebotai.github.io/NaturalProductMech/pages/browse.html?q=aphidicolin">Search NaturalProductMech</a>
+  &middot; <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1979465">TaxonMech (Phoma betae)</a>
+</p>
 </main>
 <footer class="site">
   <p>
@@ -218,12 +218,13 @@ intermediate, a precursor and a finished antibiotic side by side.</p>
     <span class="pill plain">SEEDED</span> as a starting point, not a fully
     reviewed claim. <a href="../index.html">Current workflow counts</a>.
   </p>
-  <p class="fam"><a href="https://culturebotai.github.io/CultureMech/">CultureMech</a> · <a href="https://culturebotai.github.io/MediaIngredientMech/">MediaIngredientMech</a> · <a href="https://culturebotai.github.io/CommunityMech/">CommunityMech</a> · <a href="https://culturebotai.github.io/TraitMech/">TraitMech</a> · <a href="https://culturebotai.github.io/proteintraitsmech/">ProteinTraitsMech</a> · <span class="self">AntibioticMech</span> · <a href="https://culturebotai.github.io/CellStructureMech/">CellStructureMech</a></p>
+    <p class="fam"><a href="https://culturebotai.github.io/CultureMech/">CultureMech</a> · <a href="https://culturebotai.github.io/MediaIngredientMech/">MediaIngredientMech</a> · <a href="https://culturebotai.github.io/CommunityMech/">CommunityMech</a> · <a href="https://culturebotai.github.io/TraitMech/">TraitMech</a> · <a href="https://culturebotai.github.io/proteintraitsmech/">ProteinTraitsMech</a> · <span class="self">AntibioticMech</span> · <a href="https://culturebotai.github.io/CellStructureMech/">CellStructureMech</a> · <a href="https://culturebotai.github.io/HabitatMech/">HabitatMech</a> · <a href="https://culturebotai.github.io/NaturalProductMech/">NaturalProductMech</a> · <a href="https://culturebotai.github.io/TaxonMech/">TaxonMech</a></p>
   <p class="fam">
     <a href="https://github.com/Knowledge-Graph-Hub/kg-microbe">kg-microbe</a> ·
     <a href="https://bioportal.bioontology.org/ontologies/METPO">METPO</a>
   </p>
   <p class="fam"><a href="https://culturebotai.github.io/mechs/">All Mech projects</a></p>
+
 </footer>
 </div>
 </body>

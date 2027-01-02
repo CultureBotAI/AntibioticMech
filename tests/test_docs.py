@@ -27,7 +27,7 @@ def _skill_docs() -> list[str]:
     ]
 
 
-DOC_FILES = ["README.md", "CLAUDE.md", "pyproject.toml", "docs/HARMONIZATION.md",
+DOC_FILES = ["README.md", "history/README.md", "CLAUDE.md", "pyproject.toml", "docs/HARMONIZATION.md",
              "docs/CURATION.md", "docs/NCBI_AST_INVENTORY.md", "NEXT_TASKS.md",
              # Skills are instructions an agent will follow literally, so a
              # command that does not exist is worse here than in prose.
@@ -181,7 +181,7 @@ NUMERIC_CLAIMS = [
 ]
 
 
-def _derived(repo_root):
+def _derived(repo_root, records):
     import yaml
 
     conf = yaml.safe_load((repo_root / "conf" / "sources.yaml").read_text(encoding="utf-8"))
@@ -192,7 +192,7 @@ def _derived(repo_root):
     # after curators add mechanisms. Rebuild the source-derived view so signing
     # off a record does not rewrite the historical/source-coverage count.
     sys.path.insert(0, str(repo_root / "scripts"))
-    from curation_worklist import corpus_records, seeded_mechanism_view
+    from curation_worklist import seeded_mechanism_view
 
     seeded = seeded_mechanism_view()
     moa_records = sum(bool(item.get("mode_of_action")) for item in seeded.values())
@@ -202,7 +202,7 @@ def _derived(repo_root):
         for scope in ("MICROBIAL_TARGET", "HOST_SHARED_TARGET")
     }
 
-    records = corpus_records()
+    records = [doc for _, doc in records]
     producers = [p for r in records for p in (r.get("producer_organisms") or [])]
     mibig = [p for p in producers if p.get("source") == "MIBIG"]
     fda = [
@@ -237,20 +237,21 @@ def _derived(repo_root):
                 1 for p in mibig if p.get("link_evidence_scope") == "CLUSTER_INHERITED")}
 
 
-def test_numeric_claims_in_prose_match_the_corpus(repo_root):
+def test_numeric_claims_in_prose_match_the_corpus(repo_root, records):
     """Re-derives each figure from conf/ and the records themselves.
 
     A number in prose is an assertion about the data. Deriving it here means the
     docs cannot drift from the corpus silently: the commit that changes the map
     or the seeding either updates the sentence or fails the gate.
     """
-    derived = _derived(repo_root)
+    derived = _derived(repo_root, records)
     wrong, absent = [], []
     for name, template, key in NUMERIC_CLAIMS:
-        # Whitespace-normalized, so a claim may straddle a line break. Matching
-        # raw text forced every registered sentence onto one line, and the prose
-        # was visibly bent around the matcher rather than the other way round.
-        text = re.sub(r"\s+", " ", (repo_root / name).read_text(encoding="utf-8"))
+        path = repo_root / name
+        text = path.read_text(encoding="utf-8")
+        # Wrap prose freely. Each TSV cell is an independent claim boundary.
+        parts = re.split(r"[\t\n]", text) if path.suffix == ".tsv" else [text]
+        text = "\n".join(re.sub(r"\s+", " ", part) for part in parts)
         expected = template.format(derived[key])
         if expected in text:
             continue
@@ -503,11 +504,10 @@ CLAIM_SHAPE = (
 CLAIM_EXEMPTIONS = {
     # Narrative about something that HAPPENED, not a current quantity.
     "115 record pages disappeared": "history: a past incident, not a live count",
-    "57 records moved class on a single run": "history: one pipeline run's delta",
 }
 
 
-def test_no_unregistered_numeric_claim_about_the_corpus(repo_root):
+def test_no_unregistered_numeric_claim_about_the_corpus(repo_root, records):
     """A tripwire for figures nobody registered.
 
     `NUMERIC_CLAIMS` only catches a claim someone remembered to add to it, which
@@ -537,10 +537,7 @@ def test_no_unregistered_numeric_claim_about_the_corpus(repo_root):
     sys.path.insert(0, str(repo_root / "scripts"))
     sys.path.insert(0, str(repo_root / "src"))
 
-    from antibioticmech.activity_collections import load_record
-
-    records = [load_record(p)
-               for p in (repo_root / "data" / "antibiotics").rglob("*.yaml")]
+    records = [doc for _, doc in records]
     conf = yaml.safe_load((repo_root / "conf" / "sources.yaml").read_text(encoding="utf-8"))
 
     from collections import Counter
@@ -678,3 +675,101 @@ def test_the_published_page_shows_the_method_wording_and_the_scope(repo_root):
     specific = (repo_root / "pages" / "antibacterial" / "vancomycin.html").read_text(
         encoding="utf-8")
     assert "compound specific" in specific
+
+
+def test_numeric_claim_boundaries(tmp_path, monkeypatch):
+    import pytest
+
+    module = sys.modules[__name__]
+    monkeypatch.setattr(module, "_derived", lambda *args: {"total": 42})
+    for name, contents, matches in [
+        ("queue.tsv", "a\t42\nrecords\tb", False),
+        ("queue.tsv", "a\t42\trecords", False),
+        ("queue.tsv", "a\t42 records\nb\tother", True),
+        ("guide.md", "42\n   records", True),
+    ]:
+        (tmp_path / name).write_text(contents, encoding="utf-8")
+        monkeypatch.setattr(module, "NUMERIC_CLAIMS", [(name, "{} records", "total")])
+        if matches:
+            test_numeric_claims_in_prose_match_the_corpus(tmp_path, [])
+        else:
+            with pytest.raises(AssertionError, match="no longer contains"):
+                test_numeric_claims_in_prose_match_the_corpus(tmp_path, [])
+
+
+def test_derived_uses_supplied_records_and_source_mechanisms(repo_root, monkeypatch):
+    sys.path.insert(0, str(repo_root / "scripts"))
+    import curation_worklist
+
+    monkeypatch.setattr(curation_worklist, "seeded_mechanism_view", lambda: {})
+    supplied = [(Path("example.yaml"), {"mode_of_action": "curated",
+                                        "producer_organisms": [{"source": "MIBIG"}]})]
+    counts = _derived(repo_root, supplied)
+    assert counts["moa_records"] == 0
+    assert counts["producer_records"] == counts["mibig_producer_items"] == 1
+
+
+def test_producer_table_description_is_unique_and_explains_shared_evidence(repo_root):
+    from jinja2 import Environment, FileSystemLoader
+
+    env = Environment(loader=FileSystemLoader(repo_root / "src/antibioticmech/templates"),
+                      autoescape=True)
+    producer = {"taxon_id": "NCBITaxon:123", "taxon_label": "Example species",
+                "link_evidence": ["EXAMPLE"], "link_evidence_labels": ["Example"],
+                "link_evidence_scope": "CLUSTER_INHERITED"}
+    page = env.get_template("record.html").render(
+        r={"label": "Example", "producer_organisms": [producer]}, root="../", stats={})
+    assert "cluster inherited" in page
+    table = re.search(r'<table[^>]*aria-describedby="([^"]+)"[^>]*>\s*'
+                      r'<caption>(.*?)</caption>', page, re.S)
+    assert table
+    description, caption = table.groups()
+    assert caption.startswith("Producer organisms")
+    assert "An empty cell in Cluster link evidence does not mean weaker support." in caption
+    assert "Evidence" in caption and "curator-authored" in caption
+    assert page.count("weaker support") == 1
+    assert page.count(f'id="{description}"') == 1
+    explanation = re.search(rf'<p[^>]*id="{re.escape(description)}"[^>]*>(.*?)</p>', page, re.S)
+    assert explanation and "the evidence is marked inherited" in explanation.group(1)
+
+
+def test_antiseptic_fallback_explains_the_role_priorities(repo_root):
+    import yaml
+
+    config = (repo_root / "conf/sources.yaml").read_text(encoding="utf-8")
+    roles = yaml.safe_load(config)["role_to_class"]
+    note = config.split("# ARO GROUP-NAMING TERM", 1)[1].split("\naro_group_terms:", 1)[0]
+    assert "nothing turns on" not in note
+    for role in ("CHEBI:33282", "CHEBI:48219"):
+        row = roles[role]
+        assert f"{row['class']} (priority {row['priority']})" in note
+
+
+def test_reseed_guide_explains_per_download_dates_for_chebi_and_aro(repo_root):
+    guide = (repo_root / "docs/CURATION.md").read_text(encoding="utf-8")
+    section = guide.split("## Reading a reseed event\n", 1)[1].split("\n## ", 1)[0]
+    paragraph = " ".join(section.strip().split("\n\n", 1)[0].split())
+    assert "MIBiG" not in paragraph and "FDA" not in paragraph
+    assert "all manifested downloads" not in paragraph.replace("*", "")
+    for term in ("ChEBI files", "ARO", "`aro.obo`", "`retrieved_on`", "UTC", "oldest date",
+                 "legacy manifests"):
+        assert term in paragraph
+
+
+def test_history_guide_checks_both_kinds_of_reference(repo_root, monkeypatch):
+    import pytest
+
+    guide = "history/README.md"
+    assert guide in DOC_FILES
+    read_text = Path.read_text
+    for broken, check in [
+        ("scripts/missing_history_script.py", test_every_referenced_script_exists),
+        ("just missing-history-recipe", test_every_referenced_just_target_exists),
+    ]:
+        def inject(path, *args, reference=broken, **kwargs):
+            return reference if path == repo_root / guide else read_text(path, *args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "read_text", inject)
+            with pytest.raises(AssertionError, match=re.escape(f"{guide}: {broken}")):
+                check(repo_root)

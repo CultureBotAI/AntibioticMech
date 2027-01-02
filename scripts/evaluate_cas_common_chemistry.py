@@ -39,7 +39,7 @@ Outputs:
 License Gate:
   CAS Common Chemistry is licensed under CC BY-NC 4.0
   (https://commonchemistry.cas.org/terms). Under `scripts/check_source_queue.py`
-  (`UNSEEDABLE["NON_COMMERCIAL"]`), CC BY-NC 4.0 data cannot be seeded into the
+  (`UNSEEDABLE["NONCOMMERCIAL"]`), CC BY-NC 4.0 data cannot be seeded into the
   CC BY 4.0 AntibioticMech corpus (`data/raw/` or `data/antibiotics/`).
 
 Date: 2026-11-09
@@ -72,7 +72,7 @@ DEFAULT_CHEBI_STRUCTURES_TSV = (
 
 CAS_LICENSE = "CC-BY-NC-4.0"
 CORPUS_LICENSE = "CC-BY-4.0"
-REDISTRIBUTION_CLASS = "NON_COMMERCIAL"
+REDISTRIBUTION_CLASS = "NONCOMMERCIAL"
 
 INCHIKEY_PREFIX_RE = re.compile(r"^InChIKey=", re.IGNORECASE)
 
