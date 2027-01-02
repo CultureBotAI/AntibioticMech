@@ -163,7 +163,8 @@ header.site nav { margin-top: .4rem; font-size: .9rem; }
 header.site nav a { color: var(--masthead-nav); text-decoration: none; margin-right: 1rem; }
 header.site nav a:hover, header.site nav a:focus { color: var(--masthead-nav-hover); text-decoration: underline; }
 
-h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 .35rem; }
+/* Keep an unbroken systematic name scrollable within its heading. */
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 .35rem; overflow-x: auto; }
 h2 { font-size: 1.15rem; margin: 2.2rem 0 .6rem; padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
 h3 { font-size: 1rem; margin: 1.4rem 0 .4rem; }
 p { margin: .6rem 0; }
@@ -198,8 +199,6 @@ code, .curie {
 }
 td.struct-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  overflow-wrap: anywhere;
-  word-break: break-all;
 }
 
 .table-scroll { max-width: 100%; overflow-x: auto; }
@@ -551,9 +550,6 @@ tr.subclass td:first-child { padding-left: 1.6rem; }
 #map-controls .legend.off { opacity: .4; text-decoration: line-through; }
 #corpus-map { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
 figure { margin: 0; }
-
-/* Preserve complete scientific names and prose on narrow screens. */
-main h1, main p, main li, main dd { overflow-wrap: anywhere; }
 
 /* Unified hero search, record search bar, and sticky left-hand facet sidebar */
 .hero-search {
