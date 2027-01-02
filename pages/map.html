@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corpus map · AntibioticMech</title>
+<title>Historical description map · AntibioticMech</title>
 <meta name="description" content="Individual chemical structures with antimicrobial activity, harmonized from ChEBI and CARD/ARO and grounded in chemistry and mechanism ontologies.">
 <link rel="stylesheet" href="style.css">
 <script src="theme-toggle.js"></script>
@@ -16,7 +16,8 @@
   <nav>
     <a href="index.html">Overview</a>
     <a href="browse.html">Browse</a>
-    <a href="map.html">Map</a>
+    <a href="text-map/">Text map</a>
+    <a href="map.html">Historical description map</a>
     <a href="chemical-map.html">Chemical map</a>
     <a href="sequence-map.html">Sequence map (pLM)</a>
     <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">Schema</a>
@@ -25,9 +26,11 @@
   </nav>
 </header>
 <main id="main-content" tabindex="-1">
-<h1>Corpus map</h1>
-<p class="lede">3125 compounds projected from their record text into two dimensions
-(PACMAP over BAAI/bge-large-en-v1.5).</p>
+<h1>Historical description map</h1>
+<p class="lede">This earlier projection shows 3125 compounds using the descriptions
+available when it was made (PACMAP over BAAI/bge-large-en-v1.5).
+Later edits and additions are not reflected in these positions.
+<a href="text-map/">Search the current catalogue on the text map</a>.</p>
 
 <p class="meta">Proximity means <strong>described similarly</strong> — same class, structural
 family, mechanism and asserted roles — not structurally similar. These are text embeddings of
@@ -35,7 +38,7 @@ what the corpus says about a compound; SMILES and InChI are deliberately exclude
 sentence model reads them as noise. A chemical-similarity map is a different artifact.</p>
 
 <div class="page-with-sidebar">
-  <aside class="facet-sidebar" aria-label="Text map filters">
+  <aside class="facet-sidebar" aria-label="Historical map filters">
     <div class="facet-form">
       <div class="facet-group">
         <label class="facet-title" for="map-search">Search compounds</label>
