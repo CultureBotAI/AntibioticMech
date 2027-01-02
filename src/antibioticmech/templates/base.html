@@ -16,7 +16,10 @@
   <nav>
     <a href="{{ root }}index.html">Overview</a>
     <a href="{{ root }}browse.html">Browse</a>
-    <a href="{{ root }}map.html">Map</a>
+    {% if text_map_enabled %}
+    <a href="{{ root }}text-map/">Text map</a>
+    {% endif %}
+    <a href="{{ root }}map.html">Historical description map</a>
     <a href="{{ root }}chemical-map.html">Chemical map</a>
     <a href="{{ root }}sequence-map.html">Sequence map (pLM)</a>
     <a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/src/antibioticmech/schema/antibioticmech.yaml">Schema</a>

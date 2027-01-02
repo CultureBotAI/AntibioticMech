@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Text-embed every AntibioticRecord into a dense vector with a LOCAL model.
+"""Build AntibioticMech documents for the pinned text map and preview their text.
 
 WHAT THIS EMBEDS, AND WHAT IT DOES NOT. These records are chemical structures,
 but this is a *text* embedding: it captures what the corpus SAYS about a
@@ -27,13 +27,7 @@ substance of a text embedding, so it is written down rather than implied:
   curation_status / grounding_status / source_version
       Facts about our process, not about the compound.
 
-Output (data/embeddings/, vectors gitignored — large and rebuildable):
-  vectors.f16.npy   float16 [N, dim], L2-normalized, row i <-> ids[i]
-  ids.json          the N record identifiers, in row order
-  meta.json         {model, dim, count, normalized, text_mode}
-
-  just embed                          # whole corpus (~2,900 records, seconds)
-  python3 scripts/embed_records.py --limit 20 --model BAAI/bge-large-en-v1.5
+Use just refresh-text-map for generation or just embed-dry to preview documents.
 """
 
 from __future__ import annotations
@@ -41,7 +35,6 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -50,7 +43,6 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CORPUS_DIR = REPO_ROOT / "data" / "antibiotics"
 ROLE_NAMES = REPO_ROOT / "data" / "raw" / "chebi_role_names.tsv"
-OUT = REPO_ROOT / "data" / "embeddings"
 
 # Fields whose presence in a document would be noise or leakage. Named here so
 # the audit is one list rather than an argument reconstructed from the code.
@@ -258,13 +250,18 @@ def load_corpus() -> tuple[list[str], list[str], list[dict]]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", default="BAAI/bge-large-en-v1.5")
-    ap.add_argument("--batch", type=int, default=64)
-    ap.add_argument("--limit", type=int, default=0, help="embed only the first N (canary)")
-    ap.add_argument("--device", default=None, help="mps|cpu|cuda (auto if unset)")
+    ap.add_argument("--model", help=argparse.SUPPRESS)
+    ap.add_argument("--batch", type=int, help=argparse.SUPPRESS)
+    ap.add_argument("--limit", type=int, default=0, help="preview only the first N records")
+    ap.add_argument("--device", help=argparse.SUPPRESS)
     ap.add_argument("--dry-run", action="store_true",
                     help="print the documents that WOULD be embedded and stop")
     args = ap.parse_args()
+
+    if not args.dry_run:
+        print("Legacy text generation is retired. Use just refresh-text-map. "
+              "See docs/TEXT_MAP_INPUTS.md and conf/embedding-runtime/README.md.", file=sys.stderr)
+        return 2
 
     ids, docs, meta = load_corpus()
     if not ids:
@@ -273,38 +270,13 @@ def main() -> int:
     if args.limit:
         ids, docs, meta = ids[:args.limit], docs[:args.limit], meta[:args.limit]
 
-    if args.dry_run:
-        print(f"{len(ids):,} records would be embedded with {args.model}\n")
-        for i, d in zip(ids[:3], docs[:3], strict=True):
-            print(f"--- {i} ---\n{d}\n")
-        lengths = [len(d) for d in docs]
-        print(f"document chars: min {min(lengths)}  median "
-              f"{sorted(lengths)[len(lengths) // 2]}  max {max(lengths)}")
-        print("\n--dry-run: nothing written.")
-        return 0
-
-    import numpy as np
-    import torch
-    from sentence_transformers import SentenceTransformer
-
-    device = args.device or ("mps" if torch.backends.mps.is_available()
-                             else "cuda" if torch.cuda.is_available() else "cpu")
-    print(f"{len(ids):,} records -> embedding with {args.model} on {device}")
-    model = SentenceTransformer(args.model, device=device)
-    vectors = model.encode(docs, batch_size=args.batch, convert_to_numpy=True,
-                           normalize_embeddings=True, show_progress_bar=True)
-
-    OUT.mkdir(parents=True, exist_ok=True)
-    np.save(OUT / "vectors.f16.npy", vectors.astype(np.float16))
-    (OUT / "ids.json").write_text(json.dumps(ids), encoding="utf-8")
-    (OUT / "records.json").write_text(json.dumps(meta), encoding="utf-8")
-    (OUT / "meta.json").write_text(json.dumps({
-        "model": args.model, "dim": int(vectors.shape[1]), "count": len(ids),
-        "normalized": True, "excluded_fields": list(EXCLUDED),
-        "corpus_fingerprint": corpus_fingerprint(docs),
-    }, indent=2), encoding="utf-8")
-    print(f"wrote {vectors.shape[0]:,} x {vectors.shape[1]} vectors to "
-          f"{OUT.relative_to(REPO_ROOT)}/")
+    print(f"{len(ids):,} current document previews\n")
+    for i, d in zip(ids[:3], docs[:3], strict=True):
+        print(f"--- {i} ---\n{d}\n")
+    lengths = [len(d) for d in docs]
+    print(f"document chars: min {min(lengths)}  median "
+          f"{sorted(lengths)[len(lengths) // 2]}  max {max(lengths)}")
+    print("\n--dry-run: nothing written.")
     return 0
 
 

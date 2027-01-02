@@ -101,6 +101,15 @@ just chemical-map-check           # verify the committed map without writing
 Nothing above touches the network. The inventories in `data/raw/` are committed,
 so seeding, validation, rendering and the whole test suite run offline.
 
+## Text map
+
+[Search by name or ID](https://culturebotai.github.io/AntibioticMech/pages/text-map/)
+and open a compound from a point or a result. Neighbours have similar descriptions.
+The page gives the projection date, coverage and changes since then. New records
+are searchable even before they have a point. The
+[historical description map](https://culturebotai.github.io/AntibioticMech/pages/map.html)
+keeps its original coordinates. See the [refresh guide](docs/TEXT_MAP_INPUTS.md).
+
 ## Chemical structure map
 
 The generated site includes a
@@ -175,7 +184,7 @@ mode-of-action and target vocabularies cover both kinds.
 
 **Generated** (never hand-edit): `data/antibiotics/**`, `data/raw/**`,
 `data/antibiotics/PATHS.tsv`,
-`data/embeddings/chemical-structure-map.json`, `pages/**`, and the
+`data/embeddings/chemical-structure-map.json`, `data/text_map/**`, `pages/**`, and the
 statistics block in this README. `just verify-corpus` rebuilds the corpus from
 `data/raw/` plus `curation/curator_antibiotics.tsv` and rejects
 drift **in the fields the seeder owns** — identity, label, definition, synonyms,
