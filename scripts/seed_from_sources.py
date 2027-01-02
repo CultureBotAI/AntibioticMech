@@ -3500,28 +3500,12 @@ _CONTEXT_PRODUCER = re.compile(
     r"|[A-Z]{2,}(?: [A-Z]*[0-9]+)?)"
 )
 
-# NCBI nodes that are containers rather than organisms. A label beside one is
-# asserting something the identifier cannot support. #94 required a taxon CURIE
-# to arrive WITH a label, which is co-presence; that a label is the one the CURIE
-# denotes is checked nowhere yet, and this is the narrow part of it that needs no
-# taxonomy source. MIBiG ships exactly one such row today,
-# BGC0001875, whose id is the unclassified-sequences bucket while its label
-# names a real strain. The two disagree about what is being claimed, and the
-# label alone cannot show it (#221).
-#
-# Only these nodes. Checking that any id denotes its label needs a taxonomy
-# names source this repository does not commit; that is #186, and this list is
-# the narrow part that does not need one.
-# Two kinds, and the list is necessarily partial. NCBI's containers hold no
-# organism at all, and its top-level clades hold every organism, which answers
-# the producer question no better: "a bacterium makes this" is the same empty
-# claim as "uncultured bacterium", already refused on its label.
-#
-# Partial because there is no end to the ranks above genus, and enumerating them
-# is the wrong shape of fix. The general answer is a lineage check against the
-# NCBI taxdump, which this repository already reads at extraction time in the
-# BindingDB evaluator; see #248. Until then, refusing the nodes a producer could
-# plausibly be grounded in beats refusing none of them.
+# Reject known containers and top-level clades even when the producer label
+# looks specific. For example, BGC0001875 names a strain but supplies the
+# unclassified-sequences ID (#221). This list catches only known cases.
+# A general ID, name and rank check could use the pinned NCBI taxdump at
+# extraction time, as BindingDB does for names and ancestry. The gate could
+# read the resulting inventory columns without loading the taxdump (#248).
 _NON_ORGANISM_TAXA = {
     "1": "the taxonomy root",
     "12908": "unclassified sequences",

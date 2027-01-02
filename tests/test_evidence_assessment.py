@@ -189,8 +189,14 @@ def test_causal_edge_spec_preserves_and_validates_optional_assessments():
     for bad_field, bad_val in (
         ("supports", "HIGH_CONFIDENCE"),
         ("supports", ""),
+        ("supports", None),
+        ("supports", 123),
+        ("supports", True),
         ("evidence_source", "abstract"),
         ("evidence_source", ""),
+        ("evidence_source", None),
+        ("evidence_source", 123),
+        ("evidence_source", True),
     ):
         bad_edge = {
             **base_edge,

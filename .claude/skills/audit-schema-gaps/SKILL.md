@@ -35,7 +35,7 @@ actions and assessment details.
 ```bash
 uv run python scripts/record_review.py inspect --targets /tmp/audit-targets.yaml
 uv run python scripts/record_review.py validate /tmp/completed-audit.yaml
-uv run python scripts/record_review.py save --content /tmp/completed-audit.yaml
+just review-save /tmp/completed-audit.yaml
 ```
 
 Use session-unique temporary paths. Audit-only work does not edit scientific

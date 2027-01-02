@@ -319,7 +319,7 @@ review-validate +paths:
 
 # Save authoritative YAML and derived Markdown without staging or committing.
 review-save content:
-    uv run python scripts/record_review.py save --content {{content}}
+    uv run python scripts/save_record_review.py "$1"
 
 # --- curation history: the schema is vendored from culturebotai-claw ---
 
