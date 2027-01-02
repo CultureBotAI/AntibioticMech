@@ -45,6 +45,7 @@ from seed_from_sources import (  # noqa: E402
     RAW_DIR,
     _claims_mode_of_action,
     build_concepts,
+    classify,
     curator_owns_mode_of_action,
     load_decisions,
     merge,
@@ -222,57 +223,30 @@ DEFINITION_GROUP_HINTS = {
 
 
 def aro_class_queue(records: list[dict], conf: dict | None = None) -> list[dict]:
-    """ARO-fallback records whose own definition names another target group.
+    """Surface other target groups in CARD for every ARO fallback.
 
-    A molecule in CARD's antibiotic subtree is there for a bacterial reason, so
-    the fallback files it ANTIBACTERIAL — right for 255 of the 276 records it
-    reaches. For the rest CARD's own definition says otherwise, and until this
-    queue existed nothing surfaced them: triflumizole sat under ANTIBACTERIAL
-    while its ChEBI-grounded twin sat under ANTIFUNGAL, one compound in two
-    classes, with every gate green.
-
-    Adjudicated records drop off, because `aro_definition_overrides` decides
-    them. What remains is a curator's question, and a record that CANNOT be
-    adjudicated from the definition still belongs here rather than nowhere.
+    A ChEBI definition may have displaced CARD's prose on the record.
+    Only the source inventory preserves both CARD's text and its hierarchy.
     """
     if conf is None:
         conf = yaml.safe_load(CONF_PATH.read_text(encoding="utf-8"))
-    overrides = conf.get("aro_definition_overrides", {})
-    group_terms = conf.get("aro_group_terms", {})
-
-    # aro_id -> the names of its parents, so the queue can see a group stated in
-    # the hierarchy rather than in prose.
-    aro_parent_labels: dict[str, str] = {}
-    aro_parent_ids: dict[str, tuple[str, ...]] = {}
-    aro_drug_class: dict[str, str] = {}
     with (RAW_DIR / "aro_antibiotics.tsv").open(encoding="utf-8") as fh:
-        aro_rows = list(csv.DictReader(fh, delimiter="\t"))
-    names = {r["aro_id"]: r["name"] for r in aro_rows}
-    for r in aro_rows:
-        parents = tuple(p for p in (r.get("parent_ids") or "").split("|") if p)
-        aro_parent_ids[r["aro_id"]] = parents
-        aro_drug_class[r["aro_id"]] = r.get("drug_class_id") or ""
-        aro_parent_labels[r["aro_id"]] = " ".join(names.get(p, "") for p in parents)
+        aro = {r["aro_id"]: r for r in csv.DictReader(fh, delimiter="\t")}
 
     rows = []
     for record in records:
-        if record.get("activity_roles"):
-            continue                                   # a ChEBI role decided it
-        concepts = record.get("source_concepts") or []
-        if {c.get("source") for c in concepts} != {"ARO"}:
-            continue                                   # not the fallback's doing
-        aro_ids = [c.get("source_id") for c in concepts]
-        if any(a in overrides for a in aro_ids):
-            continue                                   # a curator has decided
-        if any(t in group_terms for a in aro_ids
-               for t in (*aro_parent_ids.get(a, ()), aro_drug_class.get(a, ""))):
-            continue                                   # a mapped group term decided
-        # Definition AND the labels of the concept's ARO parents. Reading only
-        # the definition hid myxothiazole, whose definition is pure mechanism
-        # ("inhibitor of the mitochondrial cytochrome bc1 complex") while its
-        # parent is named "antifungal without defined classification".
-        text = str(record.get("definition") or "").lower()
-        text += " " + " ".join(aro_parent_labels.get(a, "") for a in aro_ids).lower()
+        ids = tuple(c["source_id"] for c in record.get("source_concepts") or []
+                    if c["source"] == "ARO")
+        if not ids:
+            continue
+        concepts = [aro[a] for a in ids]
+        parents = tuple(p for c in concepts for p in c["parent_ids"].split("|") if p)
+        classes = tuple(c["drug_class_id"] for c in concepts if c["drug_class_id"])
+        if classify(record.get("activity_roles") or [], conf, from_aro=True,
+                    aro_class_ids=classes, aro_ids=ids, aro_parent_ids=parents, aro_fallback=""):
+            continue
+        text = " ".join(c["definition"] for c in concepts).lower()
+        text += " " + " ".join(aro[p]["name"] for p in parents if p in aro).lower()
         named = sorted(group for group, pattern in DEFINITION_GROUP_HINTS.items()
                        if re.search(pattern, text))
         filed = record.get("antimicrobial_class")
@@ -291,8 +265,8 @@ def aro_class_queue(records: list[dict], conf: dict | None = None) -> list[dict]
             "key": record["identifier"],
             "label": record["label"],
             "source": "ARO",
-            "source_id": next((a for a in aro_ids if a), ""),
-            "hint": f"filed {filed}; CARD's definition names {', '.join(named)}",
+            "source_id": "|".join(ids),
+            "hint": f"filed {filed}; CARD definition or parent names {', '.join(named)}",
         })
     rows.sort(key=lambda r: r["label"].lower())
     return rows

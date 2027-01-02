@@ -695,7 +695,8 @@ def load_curator_concepts(path: Path = CURATOR_ANTIBIOTICS_PATH) -> list[Concept
 def classify(roles: list[str], conf: dict, from_aro: bool,
              aro_class_ids: tuple[str, ...] = (),
              aro_ids: tuple[str, ...] = (),
-             aro_parent_ids: tuple[str, ...] = ()) -> str:
+             aro_parent_ids: tuple[str, ...] = (), *,
+             aro_fallback: str = "ANTIBACTERIAL") -> str:
     """Assign the filesystem/reporting class.
 
     Order of evidence, strongest first:
@@ -721,7 +722,9 @@ def classify(roles: list[str], conf: dict, from_aro: bool,
        five compounds — reversing a priority conf/sources.yaml argues for
        explicitly. A default, never an override.
     5. **The ARO fallback**, ANTIBACTERIAL — for a CARD molecule with none of
-       the above. Right for 255 of the 276 records it reaches.
+       the above, including molecules with only unmapped roles. The
+       worklist supplies an empty fallback to distinguish this default from
+       an explicit ANTIBACTERIAL classification.
 
     Step 3 is a CURATED MAP, not a text rule, and the distinction is the whole
     point: a regex for "fungal" flags ophiobolin A, whose definition reads
@@ -732,7 +735,7 @@ def classify(roles: list[str], conf: dict, from_aro: bool,
     A fourth step, filing on a ChEBI structural class whose name states a target
     group, was tried and removed: a chemical class is not a target claim, and it
     filed chemotherapy drugs, an insecticide and bare ring scaffolds as
-    antibacterial. See conf/sources.yaml. Compounds whose only reviewed role is
+    antibacterial. See conf/sources.yaml. Outside CARD, compounds with only
     the generic `antimicrobial agent` keep ANTIMICROBIAL_UNSPECIFIED, which is
     what the sources say.
 
@@ -777,7 +780,7 @@ def classify(roles: list[str], conf: dict, from_aro: bool,
         for term in (*aro_class_ids, *aro_parent_ids):
             if term in group_terms:
                 return group_terms[term]
-        return "ANTIBACTERIAL"
+        return aro_fallback
     return "ANTIMICROBIAL_UNSPECIFIED"
 
 

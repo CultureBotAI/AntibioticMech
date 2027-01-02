@@ -606,11 +606,9 @@ aro_group_terms:
 # ARO concept -> AntimicrobialClassEnum, adjudicated from CARD's OWN definition
 # where the blanket ARO fallback would otherwise file the record ANTIBACTERIAL.
 #
-# WHY THIS IS A CURATED LIST AND NOT A TEXT RULE. The fallback exists because a
-# molecule in CARD's antibiotic subtree is there for a bacterial reason, and for
-# 255 of the 276 records with no ChEBI role that is right; the other 21 are
-# decided earlier by a drug class, an adjudication or a group term. CARD's
-# own definition says so. But a regex over definitions is exactly the inference
+# The ARO default applies even to mixed-source records when no mapped
+# role, class, group or override decides the class. A definition can name
+# another target. But a regex over definitions is exactly the inference
 # this repository removed in #47: scanning for "fungal" flags OPHIOBOLIN A,
 # whose definition reads "isolated as fungal phytotoxins" — produced BY a
 # fungus, no antimicrobial target claim at all. The pattern cannot tell a target
@@ -642,13 +640,8 @@ aro_definition_overrides:
   # DELIBERATELY ABSENT, because a structural term now decides them and a hand
   # override would be a second answer to the same question:
   #   acriflavine, thiacalixarene derivatives  -> BIOCIDE via ARO:3005386
-  #   phenamacril, diamide, tacrolimus,        -> ANTIFUNGAL via ARO:3009165
-  #     myxothiazole
-  # diamide and tacrolimus were briefly filed ANTIMICROBIAL_UNSPECIFIED here on
-  # the grounds that their definitions hedge ("some anti-fungal properties",
-  # "explored for"). CARD's hierarchy does not hedge: it places both under
-  # "antifungal without defined classification". Reading only the prose
-  # under-read the source.
+  #   phenamacril, myxothiazole -> ANTIFUNGAL via ARO:3009165
+  # The explicit overrides above take precedence for diamide and tacrolimus.
   #
   # nitazoxanide (ARO:3007178) is also absent: its definition states
   # "demonstrated antibacterial activity against Helicobacter pylori", so the
