@@ -244,3 +244,16 @@ def test_reseed_replaces_only_phibase_owned_resistance_slice(records):
     merged = merge_with_existing(fresh, existing)
     assert phibase_sourced_resistance_view(merged) == phibase_sourced_resistance_view(fresh)
     assert curator_item in merged["resistance_mechanisms"]
+
+
+def test_phibase_refuses_a_scientific_name_mismatch(tmp_path, monkeypatch):
+    row = phibase_row()
+    write_phibase_inventory(tmp_path / "phibase_amr.tsv", [row])
+    (tmp_path / "inventory_taxonomy.tsv").write_text(
+        "taxon_id\ttaxon_scientific_name\ttaxon_rank_check\n6029\tDifferent species\tgenus_or_below\n")
+    monkeypatch.setattr(seed_from_sources, "RAW_DIR", tmp_path)
+    records = {"CHEBI:1": {"identifier": "CHEBI:1", "curation_history": [],
+                           "chemical_structure": {"standard_inchi_key": row["standard_inchi_key"]}}}
+    counts = seed_from_sources.attach_phibase_resistance(records, grounding_review=None)
+    assert counts["refused_non_organism_taxon"] == 1
+    assert "resistance_mechanisms" not in records["CHEBI:1"]

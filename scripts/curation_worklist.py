@@ -741,11 +741,13 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from seed_from_sources import (
         eligible_mibig_producers,
+        inventory_taxonomy,
         is_mibig_sourced_producer,
         producer_refusal_reason,
     )
 
     by_id = {record["identifier"]: record for record in records}
+    taxonomy = inventory_taxonomy()
     grouped, _ = eligible_mibig_producers(by_id)
 
     # A curator who resolves the organism and writes the producer has finished
@@ -762,7 +764,7 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
     out: list[dict] = []
     for identifier, rows in grouped.items():
         for row in rows:
-            refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
+            refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"], taxonomy)
             if not refusal or (identifier, row["mibig_accession"]) in restored:
                 continue
             out.append({

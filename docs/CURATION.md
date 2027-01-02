@@ -272,13 +272,23 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   taxon ID always vetoes publication. The pattern cannot verify a name
   against its ID.
 
-  **Cost of checking taxon names.** The BindingDB extractor already uses
-  [the pinned NCBI taxdump reader](../scripts/evaluate_bindingdb_targets.py)
-  to resolve scientific names from `names.dmp` and follow parent IDs in
-  `nodes.dmp`. MIBiG could use the same archive during extraction and
-  store the results in its inventory. The quality gate could then check
-  those columns without loading a taxonomy database. The current MIBiG
-  inventory contains the supplied IDs and labels, with no such verdict.
+  **Check names and rank at extraction time.** After refreshing MIBiG or
+  PHI-base, run `uv run python scripts/inventory_taxonomy.py --taxdump downloads/taxdmp-2026-08-31.zip --dry-run`.
+  The reader shared with [BindingDB](../scripts/evaluate_bindingdb_targets.py)
+  reads scientific names from `names.dmp` and parent IDs and ranks from
+  `nodes.dmp`. Use the exact archive listed in the raw manifest. Check the
+  count, then omit `--dry-run` to write `data/raw/inventory_taxonomy.tsv`
+  and update its manifest entry. Review the resulting refusals and corpus
+  diff before accepting a refresh. The separate table keeps the reviewed
+  PHI-base rows and their checksums intact.
+
+  With the table present, seeding checks each supplied `taxon_id` for a
+  genus in its lineage, including the node itself. It requires a scientific
+  name match after folding case and whitespace. Missing IDs, synonyms and
+  extra strain text can require review. This check does not resolve the
+  separate PHI-base strain ID. Older snapshots without the table retain
+  the limited list of known invalid nodes. Neither path needs a network
+  connection during quality checks.
 - *Cluster evidence is not compound evidence.* Sources grade a gene cluster, not
   a molecule. When the source entry names one compound the two coincide; when it
   names several, the same evidence is recorded against all of them and cannot say
