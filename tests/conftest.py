@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from antibioticmech.activity_collections import load_record
+from scripts.source_queue_snapshot import historical_source_queue
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -387,12 +388,7 @@ def pre_uniprot_protein_examples_root(tmp_path_factory, pre_cycle2_stage5_remedi
                 writer.writeheader()
                 writer.writerows(curator_rows)
         elif path.name == "source_queue.tsv":
-            restored = path.read_text(encoding="utf-8").replace(
-                "the seeder's structure gate matches 189, of which it publishes 184: five",
-                "the seeder's structure gate matches the same 66, of which it publishes 64: two",
-                1,
-            )
-            (root / "curation" / path.name).write_text(restored, encoding="utf-8")
+            (root / "curation" / path.name).write_bytes(historical_source_queue(path))
         else:
             (root / "curation" / path.name).symlink_to(path, target_is_directory=path.is_dir())
     for delta in transition["record_deltas"]:

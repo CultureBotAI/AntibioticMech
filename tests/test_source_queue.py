@@ -12,7 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from check_source_queue import (  # noqa: E402
     OPTIONAL_ADOPTION_INVENTORIES,
+    REDISTRIBUTION,
     STATUS,
+    UNSEEDABLE,
     optional_inventory_problems,
     pipeline_use_problems,
     present_optional_inventories,
@@ -147,3 +149,15 @@ def test_ncbi_ast_current_deferral_precedes_historical_review():
     assert "NCBI AST / #1040 is deferred." in backlog
     assert "Do not contact NCBI, make new requests to NCBI endpoints" in backlog
     assert "or resume reuse-terms work without new explicit maintainer authorization" in backlog
+
+
+def test_noncommercial_sources_use_the_fleet_spelling_and_stay_unseedable():
+    queue = Path(__file__).resolve().parents[1] / "curation/source_queue.tsv"
+    with queue.open(encoding="utf-8") as stream:
+        rows = csv.DictReader(stream, delimiter="\t")
+        classes = {row["source_id"]: row["redistribution"] for row in rows}
+    for source in ("npatlas", "who-aware", "who-antibacterial-pipeline"):
+        assert classes[source] == "NONCOMMERCIAL"
+    assert "NONCOMMERCIAL" in REDISTRIBUTION
+    assert "NONCOMMERCIAL" in UNSEEDABLE
+    assert "NON_COMMERCIAL" not in REDISTRIBUTION
