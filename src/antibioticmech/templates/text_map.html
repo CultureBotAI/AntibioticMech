@@ -88,6 +88,9 @@ const left = Math.min(...xs), bottom = Math.min(...ys);
 const spanX = Math.max(...xs)-left || 1, spanY = Math.max(...ys)-bottom || 1;
 const perPage = 6;
 let hits = [], start = 0;
+function remember(row) {
+  history.replaceState({start, selectedId:row?.id}, "");
+}
 function showResults() {
   const list = byId("matches"), end = Math.min(start+perPage,hits.length);
   byId("match-count").textContent = hits.length
@@ -97,6 +100,7 @@ function showResults() {
     const li = document.createElement("li"), a = document.createElement("a");
     a.href = "../"+r.page;
     a.textContent = r.name;
+    a.addEventListener("click", () => remember(r));
     const meta = document.createElement("small");
     meta.textContent = r.id+" · "+className(r.category)+(r.x === undefined ? " · Not yet mapped" : "");
     a.append(meta); li.append(a); list.append(li);
@@ -123,14 +127,19 @@ function draw() {
     }
   }
 }
-function update() {
+function update(saved) {
   const q = normalize(search.value);
   detail.textContent = promptText;
   preview.hidden = true;
   hits = rows.filter(r => (r.hit = r.text.includes(q)));
   const exact = hits.find(r => normalize(r.id) === q) || hits.find(r => normalize(r.name) === q);
   if (exact) hits = [exact,...hits.filter(r => r !== exact)];
-  start = 0; showResults(); draw();
+  // A point may be outside the visible page, and the sort order can change.
+  const selected = saved?.selectedId ? hits.findIndex(r => r.id === saved.selectedId) : -1;
+  const offset = selected >= 0 ? selected : Math.min(saved?.start ?? 0, hits.length-1);
+  start = Math.floor(Math.max(0,offset)/perPage)*perPage;
+  showResults(); draw();
+  if (selected >= 0) return byId("matches").querySelectorAll("a")[selected-start];
 }
 function nearest(event) {
   const b = canvas.getBoundingClientRect(), x = event.clientX-b.left, y = event.clientY-b.top;
@@ -158,26 +167,35 @@ window.addEventListener("pagehide",hidePreview);
 document.addEventListener("keydown",event => { if (event.key === "Escape") hidePreview(); });
 canvas.addEventListener("click",event => {
   const row = nearest(event);
-  if (row) location.href = "../"+row.page;
+  if (!row) return;
+  remember(row);
+  location.href = "../"+row.page;
 });
-byId("prev").onclick = () => { start -= perPage; showResults(); };
-byId("next").onclick = () => { start += perPage; showResults(); };
+function changePage(event, step) {
+  start += step*perPage;
+  remember();
+  showResults();
+  if (event.detail === 0) byId("matches").querySelector("a").focus();
+}
+byId("prev").onclick = event => changePage(event, -1);
+byId("next").onclick = event => changePage(event, 1);
 search.addEventListener("input",() => {
   const url = new URL(location.href);
+  const sameQuery = normalize(url.searchParams.get("q") || "") === normalize(search.value);
   if (search.value) url.searchParams.set("q",search.value); else url.searchParams.delete("q");
-  history.replaceState(null,"",url);
-  update();
+  history.replaceState(sameQuery ? history.state : null,"",url);
+  if (!sameQuery) update();
 });
 function restore() {
   search.value = new URL(location.href).searchParams.get("q") || "";
-  update();
+  return update(history.state);
 }
 window.addEventListener("pageshow",event => requestAnimationFrame(() => {
-  restore();
-  // Keep the skip link first on arrival, even when opening a saved search.
-  // After Back, Tab should reach the matching record again.
+  const selected = restore();
+  // Keep the skip link first on a fresh visit, including a shared query.
   const returning = event.persisted || performance.getEntriesByType("navigation")[0]?.type === "back_forward";
-  if (returning && search.value) search.focus({preventScroll:true});
+  if (returning && selected) selected.focus();
+  else if (returning && search.value) search.focus({preventScroll:true});
 }));
 window.addEventListener("resize",() => { hidePreview(); draw(); });
 restore();
