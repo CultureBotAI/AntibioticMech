@@ -290,24 +290,40 @@ lint *args:
 lint-fix:
     uv run ruff check --fix .
 
-# Show the documents that WOULD be embedded, and their size distribution. Free.
+# Export document text and paths only. Use --limit or --record for a preview.
+text-map-inputs *args:
+    uv run python scripts/text_map_inputs.py "$@"
+
+# Recalculate the full projection with the pinned model and a reusable local cache.
+refresh-text-map device="cpu":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+    export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+    work=.temp/text-map
+    mkdir -p "$work"
+    pipeline=(uv run --project conf/embedding-runtime --frozen python scripts/embedding_pipeline.py)
+    inputs=(--input "$work/input.jsonl" --cache "$work/vectors.sqlite")
+    uv run --locked python scripts/text_map_inputs.py --output "$work/input.jsonl"
+    "${pipeline[@]}" embed "${inputs[@]}" --device "$1" --batch-size 16 --profile-output "$work/profile.json"
+    "${pipeline[@]}" project "${inputs[@]}" --profile "$work/profile.json" --output data/text_map
+    "${pipeline[@]}" check "${inputs[@]}" --output data/text_map
+
+# Preview the documents without loading a model.
 embed-dry:
-    python3 scripts/embed_records.py --dry-run
+    uv run --locked python scripts/embed_records.py --dry-run
 
-# Embed ONE small batch end to end — the canary before the full run.
+# Retired. Preview with just text-map-inputs --limit 20.
 embed-canary *args:
-    python3 scripts/embed_records.py --limit 20 {{args}}
+    uv run --locked python scripts/embed_records.py --limit 20 "$@"
 
-# Text-embed every record with a local model (needs the `embed` extra and runs
-# on system python, so torch stays out of the core install). ~2 min for the
-# corpus on Apple-Silicon MPS. Writes data/embeddings/ (vectors gitignored).
+# Retired. Use just refresh-text-map.
 embed *args:
-    python3 scripts/embed_records.py {{args}}
+    uv run --locked python scripts/embed_records.py "$@"
 
-# Project the embeddings to 2-D -> data/embeddings/corpus_map.json (committed).
-# Run `just render` afterwards to rebuild pages/map.html from it.
+# Retired. Use just refresh-text-map.
 embed-map *args:
-    python3 scripts/embed_map.py {{args}}
+    uv run --locked python scripts/embed_map.py "$@"
 
 # The authoritative quality gate used both locally and in CI.
 qc:

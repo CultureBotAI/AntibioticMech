@@ -146,8 +146,6 @@ After the canary is correct:
 ```bash
 just seed-apply
 just chemical-map
-just embed
-just embed-map
 just render
 just docs-stats
 just qc
@@ -161,9 +159,11 @@ just source-queue
 just provenance-check
 ```
 
-`pages/**`, `data/embeddings/chemical-structure-map.json`, and
-`data/embeddings/corpus_map.json` are generated. Rebuild them; do not edit them
-by hand.
+Regenerate pages and the chemical map with the commands above. New records
+appear in text search immediately. When many descriptions change or coverage
+approaches 95%, run `just refresh-text-map` before `just render` using the
+[locked runtime](../../../docs/TEXT_MAP_INPUTS.md). Leave the historical
+`data/embeddings/corpus_map.json` intact.
 
 ## Report
 

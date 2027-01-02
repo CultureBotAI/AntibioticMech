@@ -75,7 +75,9 @@ def test_dynamic_evidence_and_membership_resolvers_are_safe():
 def test_landing_and_shared_frame_skip_navigation():
     env = environment()
     for name in ("index.html", "catalogue-tree.html", "not_found.html"):
-        html = env.get_template(name).render(stats={"total": 1}, classes=[], groundings=[], mechanism=[], root="")
+        html = env.get_template(name).render(
+            stats={"total": 1}, classes=[], groundings=[], mechanism=[], root=""
+        )
         link = 'href="#main-content">Skip to main content</a>'
         assert html.count(link) == 1 and html.index(link) < html.index("<nav")
         assert html.count('<main id="main-content" tabindex="-1">') == 1

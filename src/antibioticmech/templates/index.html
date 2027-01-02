@@ -123,12 +123,19 @@
     <p>Antibacterial, antifungal, antiviral and the rest &mdash; the class a
        record&rsquo;s activity places it in, not its structural family.</p>
   </div>
+  {% if text_map_enabled %}
+  <div class="card">
+    <div class="actions"><a class="btn" href="text-map/">Open the text map</a></div>
+    <h2>Text map</h2>
+    <p>Find a compound by name or ID and explore records with similar descriptions.
+       Check the map date and see what has changed since then.</p>
+  </div>
+  {% endif %}
   <div class="card">
       <div class="actions">
         <a class="btn" href="chemical-map.html">Open the chemical map</a>
-        <a class="btn" href="map.html">Text map</a>
       </div>
-      <h2>Chemical &amp; text maps</h2>
+      <h2>Chemical structure map</h2>
       <p>All {{ stats.total }} records placed by chiral molecular fingerprint
          alone &mdash; no labels, mechanisms or prose in the coordinates. Search
          a compound and inspect its nearest structural neighbours.</p>

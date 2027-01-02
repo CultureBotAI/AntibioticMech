@@ -28,6 +28,7 @@ def _skill_docs() -> list[str]:
 
 
 DOC_FILES = ["README.md", "history/README.md", "CLAUDE.md", "pyproject.toml", "docs/HARMONIZATION.md",
+             "docs/TEXT_MAP_INPUTS.md", "conf/embedding-runtime/README.md",
              "docs/CURATION.md", "docs/NCBI_AST_INVENTORY.md", "NEXT_TASKS.md",
              # Skills are instructions an agent will follow literally, so a
              # command that does not exist is worse here than in prose.
@@ -68,10 +69,10 @@ def test_every_referenced_script_exists(repo_root):
     assert missing == set(), sorted(missing)
 
 
-# A recipe header: a name, optional parameters, then a colon at end of line.
+# Recipe parameters may have defaults such as device="cpu". Only the final colon ends the header.
 # `:=` (a variable assignment) and `set …` are excluded, or `just corpus` would
 # look like a valid target because `corpus := "data/antibiotics"` exists.
-RECIPE = re.compile(r"^([a-z][a-z0-9-]*)(?:\s+[^:=\n]*)?:(?!=)\s*$", re.MULTILINE)
+RECIPE = re.compile(r"^([a-z][a-z0-9-]*)(?:[ \t]+[^:\n]*)?:(?!=)[ \t]*$", re.MULTILINE)
 
 
 def test_every_referenced_just_target_exists(repo_root):
@@ -80,6 +81,7 @@ def test_every_referenced_just_target_exists(repo_root):
     install is a test that fails for the wrong reason."""
     justfile = (repo_root / "justfile").read_text(encoding="utf-8")
     targets = set(RECIPE.findall(justfile))
+    assert not ({"corpus", "schema", "set"} & targets)
     missing = set()
     for name in DOC_FILES:
         for ref in JUST_REF.findall((repo_root / name).read_text(encoding="utf-8")):
