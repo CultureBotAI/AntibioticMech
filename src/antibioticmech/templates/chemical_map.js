@@ -122,8 +122,9 @@
 
   function nearestPoint(event) {
     const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+    if (!rect.width || !rect.height) return null;
+    const x = (event.clientX - rect.left) * state.width / rect.width;
+    const y = (event.clientY - rect.top) * state.height / rect.height;
     let closest = null;
     let closestDistance = 144;
     state.visible.forEach((record) => {
@@ -146,6 +147,7 @@
   }
 
   function selectRecord(record, updateUrl = true) {
+    if (!record || !state.visible.includes(record)) return;
     state.selected = record;
     selection.replaceChildren();
     const heading = document.createElement("h2");
@@ -173,11 +175,12 @@
     neighborList.className = "map-neighbors";
     record.neighbors.forEach((neighbor) => {
       const target = state.byId.get(neighbor.identifier);
+      if (!target || (classFilter.value && target.antimicrobial_class !== classFilter.value)) return;
       const item = document.createElement("li");
       const button = document.createElement("button");
       button.type = "button";
       button.className = "map-neighbor-select";
-      button.textContent = target ? target.label : neighbor.identifier;
+      button.textContent = target.label;
       button.addEventListener("click", () => selectRecord(target));
       const distance = document.createElement("span");
       distance.textContent = `distance ${neighbor.distance.toFixed(3)}`;
@@ -206,7 +209,7 @@
       return;
     }
     const matches = state.visible.filter((record) => record.search.includes(query));
-    resultCount.textContent = `${matches.length} matching compounds; ${Math.min(matches.length, resultLimit)} shown.`;
+    resultCount.textContent = `${matches.length} matching compound${matches.length === 1 ? "" : "s"}; ${Math.min(matches.length, resultLimit)} shown.`;
     showMore.hidden = matches.length <= resultLimit;
     if (!matches.length) {
       const item = document.createElement("li");
@@ -247,7 +250,8 @@
     resultLimit = 20;
     rebuildLegend();
     updateResults();
-    draw();
+    if (state.selected) selectRecord(state.selected, false);
+    else draw();
   }
 
   function showTooltip(event, record) {

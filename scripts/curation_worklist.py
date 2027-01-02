@@ -57,7 +57,7 @@ CORPUS_DIR = REPO_ROOT / "data" / "antibiotics"
 def no_structure_queue() -> list[dict]:
     conf = yaml.safe_load(CONF_PATH.read_text(encoding="utf-8"))
     manifest = yaml.safe_load((RAW_DIR / "MANIFEST.yaml").read_text(encoding="utf-8"))
-    concepts, chebi_rows = build_concepts(conf)
+    concepts, chebi_rows = build_concepts(conf, manifest)
     _, skipped = merge(concepts, chebi_rows, conf, load_decisions(),
                        manifest.get("retrieved_on", ""))
     rows = []
@@ -141,7 +141,7 @@ def seeded_mechanism_view() -> dict[str, dict]:
     """
     conf = yaml.safe_load(CONF_PATH.read_text(encoding="utf-8"))
     manifest = yaml.safe_load((RAW_DIR / "MANIFEST.yaml").read_text(encoding="utf-8"))
-    concepts, chebi_rows = build_concepts(conf)
+    concepts, chebi_rows = build_concepts(conf, manifest)
     derived, _ = merge(concepts, chebi_rows, conf, load_decisions(),
                        manifest.get("retrieved_on", ""))
     return {ident: {"mode_of_action": rec.get("mode_of_action"),
@@ -746,12 +746,10 @@ def xref_name_conflict_queue(records: list[dict]) -> list[dict]:
 
 
 def unnamed_producer_queue(records: list[dict]) -> list[dict]:
-    """Producer claims the seeder refused because the taxon identifies no organism.
+    """Producer claims the seeder withheld for taxon review.
 
-    Two reasons reach here. The label may name nothing -- "uncultured bacterium"
-    says only that some microbe makes this -- or the identifier may be a
-    container rather than an organism while the label names one, which is the
-    harder case because the label reads perfectly well on its own.
+    The source label may be unnamed or ambiguous, or the identifier may be
+    a container even when the name is clear. Use the importer's decision.
 
     A refused claim needs a destination rather than a deletion (#136), and this
     is that destination: the compound, the cluster, the label the source gave,
@@ -767,13 +765,10 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
     """
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from seed_from_sources import RAW_DIR, load_tsv, producer_refusal_reason
+    from seed_from_sources import eligible_mibig_producers, producer_refusal_reason
 
-    by_key: dict[str, list[dict]] = {}
-    for record in records:
-        key = (record.get("chemical_structure") or {}).get("standard_inchi_key")
-        if key:
-            by_key.setdefault(key, []).append(record)
+    by_id = {record["identifier"]: record for record in records}
+    grouped, _ = eligible_mibig_producers(by_id)
 
     # A curator who resolves the organism and writes the producer has finished
     # the item, and the queue must stop asking. Reconstructing the refusal from
@@ -786,39 +781,19 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
     }
 
     out: list[dict] = []
-    seen: set[tuple[str, str, str]] = set()
-    for row in load_tsv(RAW_DIR / "mibig_producers.tsv"):
-        # The seeder's gate, in the seeder's order. Restating a subset of it let
-        # this queue report a refusal for a cluster the import had already
-        # excluded for want of link evidence, and report one row per compound
-        # where the seeder refuses once per cluster and taxon (#226).
-        if not row.get("link_evidence"):
-            continue
-        if row.get("stereo_complete") != "true":
-            continue
-        # The seeder's own rule, called rather than restated. Two copies drifted
-        # once already (#226), and the drift was undetectable because the only
-        # row exercising the newer reason matches no corpus record.
-        refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
-        if not refusal:
-            continue
-        matches = by_key.get(row.get("standard_inchi_key", ""), [])
-        if len(matches) != 1:
-            continue
-        key = (matches[0]["identifier"], row["mibig_accession"], row["taxon_id"])
-        if key in seen:
-            continue
-        seen.add(key)
-        if (matches[0]["identifier"], row["mibig_accession"]) in restored:
-            continue
-        out.append({
-            "queue": "unnamed-producer",
-            "key": matches[0]["identifier"],
-            "label": matches[0]["label"],
-            "source": "MIBIG",
-            "source_id": row["mibig_accession"],
-            "hint": f"{refusal} Cluster and citation {row['primary_reference']} stand.",
-        })
+    for identifier, rows in grouped.items():
+        for row in rows:
+            refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
+            if not refusal or (identifier, row["mibig_accession"]) in restored:
+                continue
+            out.append({
+                "queue": "unnamed-producer",
+                "key": identifier,
+                "label": by_id[identifier]["label"],
+                "source": "MIBIG",
+                "source_id": row["mibig_accession"],
+                "hint": f"{refusal} Cluster and citation {row['primary_reference']} stand.",
+            })
     out.sort(key=lambda r: r["label"].lower())
     return out
 
@@ -835,24 +810,18 @@ def xref_span_conflict_queue(records: list[dict]) -> list[dict]:
     never reaches the spanning test here either. Restating the gate listed
     CHEBI:8309 on polymyxin B2, which rule 2 refuses before spanning is asked.
     """
-    import sys
-    from types import SimpleNamespace
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from seed_from_sources import (
-        RAW_DIR,
+        concept_xrefs,
         contested_xrefs,
         gate_xrefs,
-        load_tsv,
-        normalize_xref,
         spanning_accessions,
         xref_names,
     )
 
-    chebi = {row["chebi_id"]: row for row in load_tsv(RAW_DIR / "chebi_antimicrobials.tsv")}
+    concepts, chebi = build_concepts(yaml.safe_load(CONF_PATH.read_text(encoding="utf-8")))
+    by_source = {(c.source, c.source_id): c for c in concepts}
     keys = {cid: row.get("standard_inchi_key") or "" for cid, row in chebi.items()}
     names = {cid: xref_names(row) for cid, row in chebi.items()}
-    rows = dict(chebi)
-    rows.update({row["aro_id"]: row for row in load_tsv(RAW_DIR / "aro_antibiotics.tsv")})
 
     carried: list[tuple[str, str, dict]] = []
     for record in records:
@@ -861,17 +830,9 @@ def xref_span_conflict_queue(records: list[dict]) -> list[dict]:
         own |= {" ".join((syn.get("name") or "").lower().split())
                 for syn in (record.get("synonyms") or [])}
         own -= {""}
-        group, raw_xrefs, seen = [], [], set()
-        for concept in record.get("source_concepts") or []:
-            row = rows.get(concept.get("source_id", ""))
-            if not row:
-                continue
-            xrefs = [x for x in (normalize_xref(v) for v in (row.get("xrefs") or "").split("|")) if x]
-            group.append(SimpleNamespace(source=concept.get("source"), xrefs=xrefs))
-            for x in xrefs:
-                if x not in seen:
-                    seen.add(x)
-                    raw_xrefs.append(x)
+        group = [concept for ref in record.get("source_concepts") or []
+                 if (concept := by_source.get((ref.get("source"), ref.get("source_id"))))]
+        raw_xrefs = concept_xrefs(record["identifier"], group)
         kept = gate_xrefs(raw_xrefs, own_key=key, own_names=own,
                           broader=set(record.get("parent_compounds") or []),
                           contested=contested_xrefs(group), chebi_keys=keys,

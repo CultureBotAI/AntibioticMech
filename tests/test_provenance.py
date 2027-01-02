@@ -62,7 +62,30 @@ def gzip_inventory(tmp_path, monkeypatch, repo_root):
     manifest.write_text(yaml.safe_dump({"inventories": {path.name: entry}}))
     monkeypatch.setattr(checker, "RAW_DIR", tmp_path)
     monkeypatch.setattr(checker, "MANIFEST_PATH", manifest)
+    monkeypatch.setattr(checker, "committed_manifest", lambda: {})
     return checker, path, manifest, entry
+
+
+@pytest.mark.parametrize("scope", ["manifest", "aro.obo"])
+@pytest.mark.parametrize("day, status", [("2024-08-31", 1), ("2024-09-01", 0), ("2025-09-01", 0)])
+def test_retrieval_date_cannot_walk_back_with_unchanged_bytes(
+    gzip_inventory, monkeypatch, capsys, scope, day, status,
+):
+    checker, _, path, _ = gzip_inventory
+    accepted = yaml.safe_load(path.read_text())
+    accepted["retrieved_on"] = "2024-09-01"
+    accepted["downloads"] = {"aro.obo": {
+        "url": "https://example.org/aro.obo", "sha256": "a" * 64, "bytes": 42, "retrieved_on": "2024-09-01",
+    }}
+    monkeypatch.setattr(checker, "committed_manifest", lambda: accepted)
+    current = yaml.safe_load(yaml.safe_dump(accepted))
+    entry = current if scope == "manifest" else current["downloads"][scope]
+    entry["retrieved_on"] = day
+    path.write_text(yaml.safe_dump(current))
+    assert checker.main() == status
+    if status:
+        error = capsys.readouterr().err
+        assert scope in error and "retrieved_on" in error and day in error and "2024-09-01" in error
 
 
 def test_provenance_detects_unmanifested_gzip_inventory(gzip_inventory, capsys):

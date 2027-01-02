@@ -165,6 +165,13 @@ committed inventory and its manifest entry; editing the row alone makes
 
 - **A record is a structure.** No InChIKey, no record — a name is not a
   structure. Concepts without one go to `just worklist`, not into the corpus.
+- **A producer must name an organism.** Refuse labels that name no genus
+  and queue them for review with `just worklist --queue unnamed-producer`.
+  A known container ID also prevents publication, even with a named label.
+- **Record the scope of cluster evidence.** Set `link_evidence_scope` to
+  `CLUSTER_INHERITED` when one entry names several compounds. Its grading
+  applies to the cluster as a whole. Reserve `COMPOUND_SPECIFIC` for an
+  entry naming a single compound.
 - **A drug class is never a record.** It is `structural_class` /
   `parent_compounds` on the records it covers.
 - **Merge on InChIKey, with two exceptions.** ChEBI-internal collisions (a

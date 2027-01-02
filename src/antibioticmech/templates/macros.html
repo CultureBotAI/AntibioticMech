@@ -18,6 +18,8 @@
 {%- set local = text if namespace else (parts[1] if parts|length == 2 else '') -%}
 {%- set bases = {'PMID': 'https://pubmed.ncbi.nlm.nih.gov/', 'DOI': 'https://doi.org/',
   'NCBITAXON': 'https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=',
+  'UNIPROTKB': 'https://www.uniprot.org/uniprotkb/',
+  'PDB': 'https://www.rcsb.org/structure/',
   'MIBIG': 'https://mibig.secondarymetabolites.org/go/',
   'CHEBI': 'https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:',
   'GO': 'https://amigo.geneontology.org/amigo/term/GO:',
@@ -47,4 +49,13 @@
 <div class="table-scroll" role="region" aria-label="{{ label }}" tabindex="0">
 {{ caller() }}
 </div>
+{% endmacro %}
+
+{% macro family_footer() %}
+  <p class="fam"><a href="https://culturebotai.github.io/CultureMech/">CultureMech</a> · <a href="https://culturebotai.github.io/MediaIngredientMech/">MediaIngredientMech</a> · <a href="https://culturebotai.github.io/CommunityMech/">CommunityMech</a> · <a href="https://culturebotai.github.io/TraitMech/">TraitMech</a> · <a href="https://culturebotai.github.io/proteintraitsmech/">ProteinTraitsMech</a> · <span class="self">AntibioticMech</span> · <a href="https://culturebotai.github.io/CellStructureMech/">CellStructureMech</a> · <a href="https://culturebotai.github.io/HabitatMech/">HabitatMech</a> · <a href="https://culturebotai.github.io/NaturalProductMech/">NaturalProductMech</a> · <a href="https://culturebotai.github.io/TaxonMech/">TaxonMech</a></p>
+  <p class="fam">
+    <a href="https://github.com/Knowledge-Graph-Hub/kg-microbe">kg-microbe</a> ·
+    <a href="https://bioportal.bioontology.org/ontologies/METPO">METPO</a>
+  </p>
+  <p class="fam"><a href="https://culturebotai.github.io/mechs/">All Mech projects</a></p>
 {% endmacro %}

@@ -127,7 +127,7 @@
   </div>
   <div class="card">
     <div class="actions">
-      {% for c in classes[:4] %}
+      {% for c in classes %}
       <a class="btn" href="class/{{ c.slug }}.html">{{ c.label }}</a>
       {% endfor %}
     </div>
@@ -247,12 +247,8 @@
     <span class="pill plain">SEEDED</span> as a starting point, not a fully
     reviewed claim.
   </p>
-  <p class="fam"><a href="https://culturebotai.github.io/CultureMech/">CultureMech</a> · <a href="https://culturebotai.github.io/MediaIngredientMech/">MediaIngredientMech</a> · <a href="https://culturebotai.github.io/CommunityMech/">CommunityMech</a> · <a href="https://culturebotai.github.io/TraitMech/">TraitMech</a> · <a href="https://culturebotai.github.io/proteintraitsmech/">ProteinTraitsMech</a> · <span class="self">AntibioticMech</span> · <a href="https://culturebotai.github.io/CellStructureMech/">CellStructureMech</a></p>
-  <p class="fam">
-    <a href="https://github.com/Knowledge-Graph-Hub/kg-microbe">kg-microbe</a> ·
-    <a href="https://bioportal.bioontology.org/ontologies/METPO">METPO</a>
-  </p>
-  <p class="fam"><a href="https://culturebotai.github.io/mechs/">All Mech projects</a></p>
+  {% from "macros.html" import family_footer %}
+  {{ family_footer() }}
 </footer>
 
 </div>

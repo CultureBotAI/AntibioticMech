@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import os
+import subprocess
 import sys
 import zlib
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -36,6 +39,29 @@ def row_count(path: Path) -> int:
         return sum(1 for _ in csv.DictReader(fh, delimiter="\t"))
 
 
+def committed_manifest() -> dict:
+    # The workflow supplies the accepted base for PRs, merge groups and pushes.
+    # Locally a refresh is compared with the committed tree, even when staged.
+    base = os.environ.get("RECORD_REVIEW_BASE") or "HEAD"
+    data = subprocess.check_output(
+        ["git", "cat-file", "blob", f"{base}:data/raw/MANIFEST.yaml"], cwd=REPO_ROOT,
+    )
+    return yaml.safe_load(data)
+
+
+def check_date(label: str, entry: dict, previous: dict, problems: list[str]) -> None:
+    if "retrieved_on" not in entry and "retrieved_on" not in previous:
+        return  # Older downloads have only the manifest-wide date.
+    current = entry.get("retrieved_on")
+    accepted = previous.get("retrieved_on")
+    try:
+        day = date.fromisoformat(str(current))
+        if accepted is not None and day < date.fromisoformat(str(accepted)):
+            problems.append(f"  {label}: retrieved_on {current} precedes committed {accepted}")
+    except ValueError:
+        problems.append(f"  {label}: invalid retrieved_on (current {current}, committed {accepted})")
+
+
 def main() -> int:
     if not MANIFEST_PATH.exists():
         print(f"missing {MANIFEST_PATH}; run `just extract-inventory`", file=sys.stderr)
@@ -44,7 +70,14 @@ def main() -> int:
     recorded = manifest.get("inventories", {})
     on_disk = {p.name for pattern in ("*.tsv", "*.tsv.gz") for p in RAW_DIR.glob(pattern)}
 
+    try:
+        accepted = committed_manifest()
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"cannot check retrieved_on against the committed manifest: {error}", file=sys.stderr)
+        return 1
     problems = []
+    check_date("manifest", manifest, accepted, problems)
+    previous_downloads = accepted.get("downloads", {})
     # pubchem_structures.tsv is produced by a separate network step whose own
     # per-row retrieved_on column is its provenance; it is manifested when the
     # extractor next runs, so its absence from the manifest is not an error.
@@ -76,6 +109,7 @@ def main() -> int:
             problems.append(f"  {name}: {actual_rows} rows != manifest {entry.get('rows')}")
 
     for name, entry in sorted(manifest.get("downloads", {}).items()):
+        check_date(f"download {name}", entry, previous_downloads.get(name, {}), problems)
         for key in ("url", "sha256", "bytes"):
             if not entry.get(key):
                 problems.append(f"  download {name}: missing {key}")

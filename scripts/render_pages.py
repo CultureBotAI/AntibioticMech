@@ -12,11 +12,8 @@ sibling Mech repos (HabitatMech, CultureMech, ...). Regenerate with
 `just render`; CI checks the output is in step with the corpus, the same way
 `verify-corpus` does for the records themselves.
 
-Ported from HabitatMech's scripts/render_pages.py with two deliberate
-differences: this corpus has no git history yet, so there is no retired-URL /
-redirect system and no ENVO-term-request page (both HabitatMech features);
-and record pages are NOT flattened into one directory: pages/ mirrors the
-corpus, data/antibiotics/<class>/<slug>.yaml -> pages/<class>/<slug>.html.
+Record pages mirror the corpus directories. MOVED.tsv holds old class/slug
+addresses. Only an identifier with a live page can receive a redirect.
 
 Slugs are corpus-wide unique — assign_slugs keeps a single `taken` set across
 every class — so a flat layout would work too. Mirroring is chosen because a
@@ -48,6 +45,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CORPUS_DIR = REPO_ROOT / "data" / "antibiotics"
 TEMPLATES_DIR = REPO_ROOT / "src" / "antibioticmech" / "templates"
 PAGES_DIR = REPO_ROOT / "pages"
+TAXONMECH_IDS_PATH = REPO_ROOT / "conf" / "taxonmech_published_ids.txt"
 SCHEMA_PATH = REPO_ROOT / "src" / "antibioticmech" / "schema" / "antibioticmech.yaml"
 CHEMICAL_MAP_ARTIFACT = REPO_ROOT / "data" / "embeddings" / "chemical-structure-map.json"
 
@@ -58,11 +56,25 @@ CHEMICAL_MAP_ARTIFACT = REPO_ROOT / "data" / "embeddings" / "chemical-structure-
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from activity_pages import render_activity_pages  # noqa: E402
 from mechanism_graph import graph_svg  # noqa: E402
-from seed_from_sources import CLASS_DIRS, class_parents, rollup_by_class  # noqa: E402
+from seed_from_sources import (  # noqa: E402
+    CLASS_DIRS,
+    CONF_PATH,
+    class_parents,
+    download_date,
+    rollup_by_class,
+)
 
 from antibioticmech.activity_collections import load_record  # noqa: E402
 from antibioticmech.record_content.facets import Facets, verify  # noqa: E402
 
+# Output names and their template sources. Each copy registers itself for pruning.
+TEMPLATE_ASSETS = {
+    "style.css": "style.css",
+    "theme-toggle.js": "theme-toggle.js",
+    "chemical-map.js": "chemical_map.js",
+    "activity-browser.js": "activity_browser.js",
+    "membership-browser.js": "membership_browser.js",
+}
 CONTENT_DIR = TEMPLATES_DIR.parent / "record_content"
 CONTENT_PROFILE = {"version": 1, "features": [
     {"key": "aliases", "short": "Alias", "label": "Alternative names"},
@@ -91,6 +103,7 @@ CLASS_LABEL = {
     "antimycobacterial": "Antimycobacterial",
     "antifungal": "Antifungal",
     "antiprotozoal": "Antiprotozoal",
+    "antiviral": "Antiviral",
     "biocide": "Biocide",
     "unspecified": "Unspecified",
 }
@@ -99,6 +112,7 @@ CLASS_BLURB = {
     "antimycobacterial": "Antitubercular, antimycobacterial and leprostatic agents.",
     "antifungal": "Antifungal agents, drugs and agrochemical fungicides.",
     "antiprotozoal": "Antimalarial, antileishmanial, trypanocidal, coccidiostat and antitrichomonal agents.",
+    "antiviral": "Active against viruses, including inhibitors of viral enzymes.",
     "biocide": "Disinfectants and antimicrobial food or cosmetic preservatives.",
     "unspecified": "Asserted as an antimicrobial agent without a named microbial target group, "
                    "or in scope by curation but fitting no other class.",
@@ -161,7 +175,8 @@ LINK_EVIDENCE_LABELS = {
 # 260 pages -- the corpus's own w3id namespace resolves nowhere -- and on 1,935
 # more for three print registries with no public resolver at all, which are
 # shown as bare CURIEs instead.
-NO_RESOLVER = {"reaxys", "beilstein", "gmelin"}
+# The LINCS host is unavailable and the GlyGen prefix points to GlyTouCan (#263).
+NO_RESOLVER = {"reaxys", "beilstein", "gmelin", "lincs.smallmolecule", "glygen"}
 # A base plus an id is not always a URL: these registries key their pages by
 # id but serve them under a file suffix, which a trailing placeholder cannot
 # express. Verified against each host.
@@ -221,7 +236,10 @@ def extracted_at() -> str:
     if MANIFEST_PATH.exists():
         manifest = yaml.safe_load(MANIFEST_PATH.read_text(encoding="utf-8"))
         if isinstance(manifest, dict) and manifest.get("retrieved_on"):
-            return str(manifest["retrieved_on"])[:10]
+            conf = yaml.safe_load(CONF_PATH.read_text(encoding="utf-8"))
+            dates = [download_date(manifest, name) for name in [*conf["chebi"]["files"], "aro.obo"]]
+            first, last = min(dates), max(dates)
+            return first if first == last else f"{first} to {last}"
     return "an unrecorded date"
 
 
@@ -445,6 +463,27 @@ def class_hierarchy() -> dict[str, list[str]]:
     return out
 
 
+def write_redirects(out_dir: Path, index: dict, env: Environment, written: set[Path]) -> None:
+    ledger = CORPUS_DIR / "MOVED.tsv"
+    if not ledger.exists():
+        return
+    template = env.get_template("redirect.html")
+    with ledger.open(newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh, delimiter="\t"):
+            target = index.get(row["identifier"])
+            if not target:
+                continue
+            if not re.fullmatch(r"[\w-]+", row["slug"]):
+                raise ValueError(f"invalid slug in MOVED.tsv: {row['slug']!r}")
+            old = out_dir / CLASS_DIRS[row["antimicrobial_class"]] / f"{row['slug']}.html"
+            if old in written:  # A record can return to its former class.
+                continue
+            href = f"../{target['class_dir']}/{target['slug']}.html"
+            old.parent.mkdir(exist_ok=True)
+            old.write_text(template.render(href=href), encoding="utf-8")
+            written.add(old)
+
+
 def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> None:
     verify(CONTENT_DIR)
     records = load_records() if records is None else records
@@ -460,7 +499,15 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     )
 
     env.filters["graph_svg"] = graph_svg
-    env.globals.update(content=CONTENT, content_profile=CONTENT_PROFILE)
+    env.globals.update(
+        content=CONTENT,
+        content_profile=CONTENT_PROFILE,
+        published_taxon_ids=frozenset(
+            line
+            for line in TAXONMECH_IDS_PATH.read_text(encoding="utf-8").splitlines()
+            if line.startswith("NCBITaxon:")
+        ),
+    )
 
     # A CURIE referenced by another record (parent_compounds, xrefs,
     # activity_roles, a molecular target, a resistance determinant) is
@@ -483,6 +530,13 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
             f"Render into an empty directory, or create the marker if this really is "
             f"a previously rendered site."
         )
+    written: set[Path] = set()
+
+    def copy_asset(source: Path, name: str) -> None:
+        destination = out_dir / name
+        shutil.copyfile(source, destination)
+        written.add(destination)
+
     out_dir.mkdir(parents=True, exist_ok=True)
     class_dirs = sorted({path.parent.name for path, _ in records})
     for class_dir in class_dirs:
@@ -765,7 +819,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
             ),
             encoding="utf-8",
         )
-        shutil.copyfile(seq_map_path, out_dir / "data" / "sequence_map.json")
+        copy_asset(seq_map_path, "data/sequence_map.json")
 
     (out_dir / "chemical-map.html").write_text(
         env.get_template("chemical_map.html").render(
@@ -780,19 +834,11 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         env.get_template("not_found.html").render(root=SITE_BASE, stats=stats),
         encoding="utf-8",
     )
-    shutil.copyfile(TEMPLATES_DIR / "style.css", out_dir / "style.css")
-    # Vendored byte-identical across all seven Mech sites: reads localStorage
-    # "mech-theme", sets data-theme before paint, injects the toggle button.
-    shutil.copyfile(TEMPLATES_DIR / "theme-toggle.js", out_dir / "theme-toggle.js")
+    for name, source in TEMPLATE_ASSETS.items():
+        copy_asset(TEMPLATES_DIR / source, name)
     for asset in ("record-facets.css", "record-facets.js"):
-        shutil.copyfile(CONTENT_DIR / asset, out_dir / asset)
-    shutil.copyfile(TEMPLATES_DIR / "chemical_map.js", out_dir / "chemical-map.js")
-    shutil.copyfile(TEMPLATES_DIR / "activity_browser.js", out_dir / "activity-browser.js")
-    shutil.copyfile(TEMPLATES_DIR / "membership_browser.js", out_dir / "membership-browser.js")
-    shutil.copyfile(
-        CHEMICAL_MAP_ARTIFACT,
-        out_dir / "data" / "chemical-structure-map.json",
-    )
+        copy_asset(CONTENT_DIR / asset, asset)
+    copy_asset(CHEMICAL_MAP_ARTIFACT, "data/chemical-structure-map.json")
     # Search metadata is a presentation sidecar: it cannot change scientific
     # distances, coordinates or the hash-bound structure-map artifact.
     search_ids = {
@@ -830,16 +876,12 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     # record's slug or move it to a different class, so the set of live pages
     # shrinks and shifts, not just grows; without this, pages/ keeps serving a
     # stale page forever and --check would have nothing to catch it with.
-    written = {
+    written |= {
         out_dir / "index.html", out_dir / "browse.html", out_dir / "browse-index.json",
         out_dir / "catalogue-tree.html",
         out_dir / "chemical-map.html",
-        out_dir / "chemical-map.js", out_dir / "data" / "chemical-structure-map.json",
         out_dir / "data" / "chemical-search.json",
-        out_dir / "404.html", out_dir / "style.css", out_dir / "theme-toggle.js",
-        out_dir / "activity-browser.js",
-        out_dir / "record-facets.css", out_dir / "record-facets.js",
-        out_dir / "membership-browser.js",
+        out_dir / "404.html",
         out_dir / ".nojekyll",
         out_dir / "sitemap.xml", out_dir / "robots.txt",
     }
@@ -847,11 +889,11 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         written.add(out_dir / "map.html")
     if seq_map_rendered:
         written.add(out_dir / "sequence-map.html")
-        written.add(out_dir / "data" / "sequence_map.json")
     written |= {out_dir / page for page in class_pages}
     written |= {out_dir / "class" / f"{d}.json" for d in class_dirs}
     written |= {out_dir / path.parent.name / f"{path.stem}.html" for path, _ in records}
     written |= activity_written
+    write_redirects(out_dir, index, env, written)
     marker = out_dir / ".antibioticmech-site"
     written.add(marker)
     marker.write_text("Generated by scripts/render_pages.py; safe to prune.\n", encoding="utf-8")
