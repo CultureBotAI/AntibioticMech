@@ -168,6 +168,8 @@ h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 .35rem; overflow-x: auto;
 h2 { font-size: 1.15rem; margin: 2.2rem 0 .6rem; padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
 h3 { font-size: 1rem; margin: 1.4rem 0 .4rem; }
 p { margin: .6rem 0; }
+/* Break an oversized alias or history key without shrinking table columns. */
+main p, main li, main dd { overflow-wrap: break-word; }
 a { color: var(--accent); }
 
 .lede { color: var(--muted); font-size: 1.02rem; }
@@ -240,6 +242,7 @@ dl.fields dd { margin: .1rem 0 0; }
 ol.events { list-style: none; padding: 0; margin: .5rem 0; }
 ol.events li { padding: .6rem 0; border-bottom: 1px solid var(--line); }
 ol.events li > p { margin: .4rem 0 0; }
+ol.events .pill { max-width: 100%; white-space: normal; }
 ol.events .meta { margin: 0 0 0 .4rem; display: inline; }
 
 /* Resistance mechanisms can run to the hundreds for one heavily studied
