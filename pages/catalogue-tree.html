@@ -126,6 +126,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 </head>
 <body>
 <div class="wrap">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="site">
   <a class="brand" href="index.html">AntibioticMech</a>
   <nav>
@@ -139,7 +140,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     <a href="https://culturebotai.github.io/mechs/">All Mech projects</a>
   </nav>
 </header>
-<main>
+<main id="main-content" tabindex="-1">
 <h1>Compound tree</h1>
 <p>Browse compounds by curation status and structural class. Compounds without a recorded structural class have a separate entry within each status.</p>
 <p><a href="browse.html">Browse the full catalogue</a></p>
@@ -485,6 +486,12 @@ function createPortableTree(data) {
 }</script>
 <script>
 (() => {
+  // The tree uses the URL fragment for the current category, page and record.
+  document.querySelector(".skip-link").addEventListener("click", event => {
+    event.preventDefault();
+    document.getElementById("main-content").focus();
+  });
+
   let catalogue;
   async function groups() {
     const response = await fetch("browse-index.json");
