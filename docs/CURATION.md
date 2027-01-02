@@ -545,6 +545,14 @@ silently was the error.
   page always takes precedence. An identifier with no current page gets no
   redirect.
 
+  **Check the mechanism when changing class.** The seeder applies
+  `role_to_mode_of_action_eukaryotic` only to records filed as `ANTIFUNGAL`
+  or `ANTIPROTOZOAL`. For example, myxothiazole’s role `CHEBI:25355`
+  supplies `ENERGY_METABOLISM_INHIBITION` with scope `HOST_SHARED_TARGET`
+  under `ANTIFUNGAL`. The same role supplies neither under `ANTIBACTERIAL`.
+  Compare the seeded value, notes and scope before accepting a move, even
+  when the roles are unchanged.
+
 - **`--prune` only on a full run.** The seeder refuses `--prune` together with
   `--only` or `--limit`, because pruning against a partial build deletes records
   the run never attempted.

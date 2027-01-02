@@ -794,3 +794,19 @@ def test_numeric_tripwire_covers_current_guides_and_formatted_totals():
     for phrase in ("**433** records", "2,999 antibiotics", "99 antimicrobials",
                    "12 classes", "5,000 molecules"):
         assert re.search(CLAIM_SHAPE, phrase).group(1) == phrase.replace("*", "").split()[0]
+
+
+def test_refiling_guide_explains_the_conditional_mechanism(repo_root):
+    import yaml
+
+    sys.path.insert(0, str(repo_root / "scripts"))
+    from seed_from_sources import mode_of_action_from_roles
+
+    conf = yaml.safe_load((repo_root / "conf/sources.yaml").read_text())
+    role = "CHEBI:25355"  # myxothiazole
+    assert mode_of_action_from_roles([role], conf, {}, "ANTIBACTERIAL") is None
+    value, _, scope = mode_of_action_from_roles([role], conf, {}, "ANTIFUNGAL")
+    guide = (repo_root / "docs/CURATION.md").read_text()
+    section = guide.split("**A moved record keeps its curation.**")[1].split("- **", 1)[0]
+    for term in ("role_to_mode_of_action_eukaryotic", role, value, scope, "ANTIPROTOZOAL"):
+        assert term in section
