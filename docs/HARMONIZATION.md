@@ -60,6 +60,14 @@ than merged; and an absence of collision is not proof of difference, so a
 tautomer pair can enter as two records with no signal at all. Macrocyclic
 peptides and glycopeptides are where this is most likely to bite.
 
+`just report` counts each record with the same stored formula and monoisotopic
+mass as another record with a different key. This includes genuine isomers.
+For example, dihydromocimycin and kirromycin have different keys but their
+drawings yield the same canonical tautomer in RDKit 2026.03.5. Check the
+source structures before considering a merge. The key also cannot convey
+the uncertainty in dapdiamide E, whose definition gives only relative
+stereochemistry.
+
 **ChEBI-internal collisions are not merged.** ChEBI keeps `tetracycline` and
 `tetracycline zwitterion` as separate entries with the same standard InChIKey,
 because they are different protonation states related by `is_conjugate_acid_of`.

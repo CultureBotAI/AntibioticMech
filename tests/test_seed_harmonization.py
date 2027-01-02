@@ -1883,3 +1883,15 @@ def test_mechanism_queue_distinguishes_an_open_note_from_a_veto():
     assert not pending("CURATOR: leave blank.")
     assert not pending("Checked the paper.", mode_of_action="MEMBRANE_DISRUPTION")
     assert not pending("Revisit later.", causal_graphs=[{}])
+
+
+def test_report_counts_records_with_same_formula_mass_and_different_keys():
+    from antibiotic_report import count_formula_mass_candidates
+
+    def structure(key, mass=42, formula="X"):
+        return {"standard_inchi_key": key, "monoisotopic_mass": mass, "molecular_formula": formula}
+
+    rows = [structure("A"), structure("A"), structure("A", 41), structure("B", formula="Y"),
+            structure("D", None), structure("E", None), structure("")]
+    assert count_formula_mass_candidates(rows) == 0
+    assert count_formula_mass_candidates(rows + [structure("B")]) == 3
