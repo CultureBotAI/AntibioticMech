@@ -44,6 +44,8 @@ import yaml
 from card_evidence_reviews import DEFAULT_REVIEW as CARD_EVIDENCE_REVIEW
 from card_evidence_reviews import apply_review as apply_card_evidence_review
 from card_evidence_reviews import load_reviews as load_card_evidence_reviews
+from inventory_taxonomy import INVENTORY as TAXONOMY_INVENTORY
+from inventory_taxonomy import taxon_refusal
 from ncbi_ast_assays import (
     DEFAULT_REVIEW_MAP,
     REVIEW_REFERENCE,
@@ -695,7 +697,8 @@ def load_curator_concepts(path: Path = CURATOR_ANTIBIOTICS_PATH) -> list[Concept
 def classify(roles: list[str], conf: dict, from_aro: bool,
              aro_class_ids: tuple[str, ...] = (),
              aro_ids: tuple[str, ...] = (),
-             aro_parent_ids: tuple[str, ...] = ()) -> str:
+             aro_parent_ids: tuple[str, ...] = (), *,
+             aro_fallback: str = "ANTIBACTERIAL") -> str:
     """Assign the filesystem/reporting class.
 
     Order of evidence, strongest first:
@@ -721,7 +724,9 @@ def classify(roles: list[str], conf: dict, from_aro: bool,
        five compounds — reversing a priority conf/sources.yaml argues for
        explicitly. A default, never an override.
     5. **The ARO fallback**, ANTIBACTERIAL — for a CARD molecule with none of
-       the above. Right for 255 of the 276 records it reaches.
+       the above, including molecules with only unmapped roles. The
+       worklist supplies an empty fallback to distinguish this default from
+       an explicit ANTIBACTERIAL classification.
 
     Step 3 is a CURATED MAP, not a text rule, and the distinction is the whole
     point: a regex for "fungal" flags ophiobolin A, whose definition reads
@@ -732,7 +737,7 @@ def classify(roles: list[str], conf: dict, from_aro: bool,
     A fourth step, filing on a ChEBI structural class whose name states a target
     group, was tried and removed: a chemical class is not a target claim, and it
     filed chemotherapy drugs, an insecticide and bare ring scaffolds as
-    antibacterial. See conf/sources.yaml. Compounds whose only reviewed role is
+    antibacterial. See conf/sources.yaml. Outside CARD, compounds with only
     the generic `antimicrobial agent` keep ANTIMICROBIAL_UNSPECIFIED, which is
     what the sources say.
 
@@ -777,7 +782,7 @@ def classify(roles: list[str], conf: dict, from_aro: bool,
         for term in (*aro_class_ids, *aro_parent_ids):
             if term in group_terms:
                 return group_terms[term]
-        return "ANTIBACTERIAL"
+        return aro_fallback
     return "ANTIMICROBIAL_UNSPECIFIED"
 
 
@@ -1916,6 +1921,7 @@ def attach_phibase_resistance(
     typed ``UNKNOWN`` and described as an association rather than promoted to
     target alteration, efflux, or another mechanism category.
     """
+    taxonomy = inventory_taxonomy()
     rows = load_tsv(RAW_DIR / "phibase_amr.tsv")
     reviews = load_phibase_grounding_reviews(RAW_DIR / "phibase_amr.tsv", rows, grounding_review)
     counts: Counter = Counter()
@@ -1933,7 +1939,7 @@ def attach_phibase_resistance(
         items = []
         seen = set()
         for row in matched_rows:
-            refusal = non_organism_taxon_reason(row["taxon_id"], row["taxon_label"])
+            refusal = non_organism_taxon_reason(row["taxon_id"], row["taxon_label"], taxonomy)
             if refusal:
                 counts["refused_non_organism_taxon"] += 1
                 continue
@@ -3503,9 +3509,7 @@ _CONTEXT_PRODUCER = re.compile(
 # Reject known containers and top-level clades even when the producer label
 # looks specific. For example, BGC0001875 names a strain but supplies the
 # unclassified-sequences ID (#221). This list catches only known cases.
-# A general ID, name and rank check could use the pinned NCBI taxdump at
-# extraction time, as BindingDB does for names and ancestry. The gate could
-# read the resulting inventory columns without loading the taxdump (#248).
+# Retained for older inventories without an extracted NCBI lookup.
 _NON_ORGANISM_TAXA = {
     "1": "the taxonomy root",
     "12908": "unclassified sequences",
@@ -3597,7 +3601,16 @@ def _producer_name(label: str) -> tuple[str, str | None] | None:
     return " ".join(tokens[:name_end]), " ".join(remainder)
 
 
-def producer_refusal_reason(taxon_id: str, taxon_label: str) -> str | None:
+def inventory_taxonomy() -> dict[str, tuple[str, str]] | None:
+    path = RAW_DIR / TAXONOMY_INVENTORY
+    if not path.exists():
+        return None
+    return {row["taxon_id"]: (row["taxon_scientific_name"], row["taxon_rank_check"])
+            for row in load_tsv(path)}
+
+
+def producer_refusal_reason(taxon_id: str, taxon_label: str,
+                            taxonomy: dict[str, tuple[str, str]] | None = None) -> str | None:
     """Why this taxon cannot carry a producer claim, or None if it can.
 
     One copy, called by the seeder and by the worklist queue that reports what
@@ -3606,7 +3619,7 @@ def producer_refusal_reason(taxon_id: str, taxon_label: str) -> str | None:
     and the drift was undetectable, because the only row exercising it matches
     no corpus record, so both versions produced the same queue.
     """
-    reason = non_organism_taxon_reason(taxon_id, taxon_label)
+    reason = non_organism_taxon_reason(taxon_id, taxon_label, taxonomy)
     if reason:
         return reason
     if not names_an_organism(taxon_label):
@@ -3614,7 +3627,10 @@ def producer_refusal_reason(taxon_id: str, taxon_label: str) -> str | None:
     return None
 
 
-def non_organism_taxon_reason(taxon_id: str, taxon_label: str) -> str | None:
+def non_organism_taxon_reason(taxon_id: str, taxon_label: str,
+                              taxonomy: dict[str, tuple[str, str]] | None = None) -> str | None:
+    if taxonomy is not None:
+        return taxon_refusal(taxon_id, taxon_label, taxonomy)
     bucket = _NON_ORGANISM_TAXA.get(taxon_id)
     if not bucket:
         return None
@@ -3738,11 +3754,12 @@ def attach_mibig_producers(records: dict[str, dict], release_version: str) -> Co
     # make correctness depend on the order the caller happens to use, and would
     # leak state into any test calling this function directly (#227).
     REFUSED_UNNAMED_PRODUCERS.clear()
+    taxonomy = inventory_taxonomy()
     grouped, counts = eligible_mibig_producers(records)
     for identifier, matched_rows in grouped.items():
         items = []
         for row in matched_rows:
-            refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
+            refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"], taxonomy)
             if refusal:
                 REFUSED_UNNAMED_PRODUCERS.append((
                     identifier, row["mibig_accession"],

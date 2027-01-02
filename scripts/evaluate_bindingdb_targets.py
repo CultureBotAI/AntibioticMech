@@ -20,6 +20,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import yaml
+from inventory_taxonomy import normalized_taxon_name, read_taxonomy
 from rdkit import Chem, RDLogger
 from rdkit.Chem import inchi
 
@@ -165,16 +166,11 @@ def collect_candidates(archive_path: Path) -> tuple[list[dict], Counter]:
     return candidates, counts
 
 
-def normalized_taxon_name(value: str) -> str:
-    return " ".join(value.casefold().split())
-
-
 def resolve_taxa(
     taxdump: Path, names: set[str]
 ) -> tuple[dict[str, set[int]], dict[int, str], array]:
     wanted = {normalized_taxon_name(name) for name in names if name}
     resolved: dict[str, set[int]] = defaultdict(set)
-    parents = array("I", [0])
     with zipfile.ZipFile(taxdump) as archive, archive.open("names.dmp") as binary:
         for raw in binary:
             parts = raw.decode("utf-8", errors="replace").split("\t|\t")
@@ -186,24 +182,7 @@ def resolve_taxa(
             if name in wanted and name_class in {"scientific name", "synonym", "equivalent name"}:
                 resolved[name].add(taxid)
     selected_taxids = {taxid for taxids in resolved.values() for taxid in taxids}
-    scientific_names = {}
-    with zipfile.ZipFile(taxdump) as archive, archive.open("names.dmp") as binary:
-        for raw in binary:
-            parts = raw.decode("utf-8", errors="replace").split("\t|\t")
-            if len(parts) < 4:
-                continue
-            taxid = int(parts[0].strip())
-            name_class = parts[3].replace("\t|\n", "").strip()
-            if taxid in selected_taxids and name_class == "scientific name":
-                scientific_names[taxid] = parts[1].strip()
-    with zipfile.ZipFile(taxdump) as archive, archive.open("nodes.dmp") as binary:
-        for raw in binary:
-            parts = raw.split(b"\t|\t", 2)
-            taxid = int(parts[0].strip())
-            parent = int(parts[1].strip())
-            if taxid >= len(parents):
-                parents.extend([0] * (taxid + 1 - len(parents)))
-            parents[taxid] = parent
+    scientific_names, parents, _ = read_taxonomy(taxdump, selected_taxids)
     return resolved, scientific_names, parents
 
 

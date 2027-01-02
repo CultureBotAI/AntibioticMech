@@ -43,7 +43,9 @@ from seed_from_sources import (  # noqa: E402
     CONF_PATH,
     DECISIONS_PATH,
     RAW_DIR,
+    _claims_mode_of_action,
     build_concepts,
+    classify,
     curator_owns_mode_of_action,
     load_decisions,
     merge,
@@ -91,12 +93,11 @@ def mechanism_queue(records: list[dict]) -> list[dict]:
         # 68 of them carrying the CARD evidence that puts them at the top. Both
         # figures are HISTORICAL — the count on the day it happened, not a live
         # one; the role map has narrowed since.
-        # A curator who has claimed the field has decided, whether they set a
-        # value or vetoed one. Requiring a value here left a documented veto in
-        # the queue forever with no way out — and re-introduced the divergence
-        # the single ownership predicate exists to prevent.
-        curator_set_moa = curator_owns_mode_of_action(record)
-        if record.get("causal_graphs") or curator_set_moa:
+        # Free prose protects the note from reseeding. With no value it
+        # still needs review unless the curator explicitly claimed the field.
+        decided = (_claims_mode_of_action(record.get("mode_of_action_notes") or "")
+                   or (record.get("mode_of_action") and curator_owns_mode_of_action(record)))
+        if record.get("causal_graphs") or decided:
             continue
         targets = len(record.get("molecular_targets") or [])
         resistance = len(record.get("resistance_mechanisms") or [])
@@ -222,57 +223,30 @@ DEFINITION_GROUP_HINTS = {
 
 
 def aro_class_queue(records: list[dict], conf: dict | None = None) -> list[dict]:
-    """ARO-fallback records whose own definition names another target group.
+    """Surface other target groups in CARD for every ARO fallback.
 
-    A molecule in CARD's antibiotic subtree is there for a bacterial reason, so
-    the fallback files it ANTIBACTERIAL — right for 255 of the 276 records it
-    reaches. For the rest CARD's own definition says otherwise, and until this
-    queue existed nothing surfaced them: triflumizole sat under ANTIBACTERIAL
-    while its ChEBI-grounded twin sat under ANTIFUNGAL, one compound in two
-    classes, with every gate green.
-
-    Adjudicated records drop off, because `aro_definition_overrides` decides
-    them. What remains is a curator's question, and a record that CANNOT be
-    adjudicated from the definition still belongs here rather than nowhere.
+    A ChEBI definition may have displaced CARD's prose on the record.
+    Only the source inventory preserves both CARD's text and its hierarchy.
     """
     if conf is None:
         conf = yaml.safe_load(CONF_PATH.read_text(encoding="utf-8"))
-    overrides = conf.get("aro_definition_overrides", {})
-    group_terms = conf.get("aro_group_terms", {})
-
-    # aro_id -> the names of its parents, so the queue can see a group stated in
-    # the hierarchy rather than in prose.
-    aro_parent_labels: dict[str, str] = {}
-    aro_parent_ids: dict[str, tuple[str, ...]] = {}
-    aro_drug_class: dict[str, str] = {}
     with (RAW_DIR / "aro_antibiotics.tsv").open(encoding="utf-8") as fh:
-        aro_rows = list(csv.DictReader(fh, delimiter="\t"))
-    names = {r["aro_id"]: r["name"] for r in aro_rows}
-    for r in aro_rows:
-        parents = tuple(p for p in (r.get("parent_ids") or "").split("|") if p)
-        aro_parent_ids[r["aro_id"]] = parents
-        aro_drug_class[r["aro_id"]] = r.get("drug_class_id") or ""
-        aro_parent_labels[r["aro_id"]] = " ".join(names.get(p, "") for p in parents)
+        aro = {r["aro_id"]: r for r in csv.DictReader(fh, delimiter="\t")}
 
     rows = []
     for record in records:
-        if record.get("activity_roles"):
-            continue                                   # a ChEBI role decided it
-        concepts = record.get("source_concepts") or []
-        if {c.get("source") for c in concepts} != {"ARO"}:
-            continue                                   # not the fallback's doing
-        aro_ids = [c.get("source_id") for c in concepts]
-        if any(a in overrides for a in aro_ids):
-            continue                                   # a curator has decided
-        if any(t in group_terms for a in aro_ids
-               for t in (*aro_parent_ids.get(a, ()), aro_drug_class.get(a, ""))):
-            continue                                   # a mapped group term decided
-        # Definition AND the labels of the concept's ARO parents. Reading only
-        # the definition hid myxothiazole, whose definition is pure mechanism
-        # ("inhibitor of the mitochondrial cytochrome bc1 complex") while its
-        # parent is named "antifungal without defined classification".
-        text = str(record.get("definition") or "").lower()
-        text += " " + " ".join(aro_parent_labels.get(a, "") for a in aro_ids).lower()
+        ids = tuple(c["source_id"] for c in record.get("source_concepts") or []
+                    if c["source"] == "ARO")
+        if not ids:
+            continue
+        concepts = [aro[a] for a in ids]
+        parents = tuple(p for c in concepts for p in c["parent_ids"].split("|") if p)
+        classes = tuple(c["drug_class_id"] for c in concepts if c["drug_class_id"])
+        if classify(record.get("activity_roles") or [], conf, from_aro=True,
+                    aro_class_ids=classes, aro_ids=ids, aro_parent_ids=parents, aro_fallback=""):
+            continue
+        text = " ".join(c["definition"] for c in concepts).lower()
+        text += " " + " ".join(aro[p]["name"] for p in parents if p in aro).lower()
         named = sorted(group for group, pattern in DEFINITION_GROUP_HINTS.items()
                        if re.search(pattern, text))
         filed = record.get("antimicrobial_class")
@@ -291,8 +265,8 @@ def aro_class_queue(records: list[dict], conf: dict | None = None) -> list[dict]
             "key": record["identifier"],
             "label": record["label"],
             "source": "ARO",
-            "source_id": next((a for a in aro_ids if a), ""),
-            "hint": f"filed {filed}; CARD's definition names {', '.join(named)}",
+            "source_id": "|".join(ids),
+            "hint": f"filed {filed}; CARD definition or parent names {', '.join(named)}",
         })
     rows.sort(key=lambda r: r["label"].lower())
     return rows
@@ -767,11 +741,13 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from seed_from_sources import (
         eligible_mibig_producers,
+        inventory_taxonomy,
         is_mibig_sourced_producer,
         producer_refusal_reason,
     )
 
     by_id = {record["identifier"]: record for record in records}
+    taxonomy = inventory_taxonomy()
     grouped, _ = eligible_mibig_producers(by_id)
 
     # A curator who resolves the organism and writes the producer has finished
@@ -788,7 +764,7 @@ def unnamed_producer_queue(records: list[dict]) -> list[dict]:
     out: list[dict] = []
     for identifier, rows in grouped.items():
         for row in rows:
-            refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"])
+            refusal = producer_refusal_reason(row["taxon_id"], row["taxon_label"], taxonomy)
             if not refusal or (identifier, row["mibig_accession"]) in restored:
                 continue
             out.append({

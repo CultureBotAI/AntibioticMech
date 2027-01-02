@@ -1866,3 +1866,32 @@ def test_seed_and_worklist_send_the_same_concept_references_to_the_gate(monkeypa
     worklist.xref_span_conflict_queue([mixed, proposed])
     assert calls[:2] == [["ARO:2", "cas:123", "chembl:CHEMBL3"], ["pubchem.compound:123"]]
     assert [set(values) for values in calls[2:]] == [set(values) for values in calls[:2]]
+
+
+def test_mechanism_queue_distinguishes_an_open_note_from_a_veto():
+    from curation_worklist import mechanism_queue
+    from seed_from_sources import MOA_NOTE_MARKER
+
+    def pending(note, **fields):
+        return bool(mechanism_queue([{
+            "identifier": "EX:1", "label": "Example", "mode_of_action_notes": note, **fields,
+        }]))
+
+    assert pending("Mechanism unclear, revisit after literature.")
+    assert pending("Ask a CURATOR: about this later.")
+    assert pending(MOA_NOTE_MARKER, mode_of_action="MEMBRANE_DISRUPTION")
+    assert not pending("CURATOR: leave blank.")
+    assert not pending("Checked the paper.", mode_of_action="MEMBRANE_DISRUPTION")
+    assert not pending("Revisit later.", causal_graphs=[{}])
+
+
+def test_report_counts_records_with_same_formula_mass_and_different_keys():
+    from antibiotic_report import count_formula_mass_candidates
+
+    def structure(key, mass=42, formula="X"):
+        return {"standard_inchi_key": key, "monoisotopic_mass": mass, "molecular_formula": formula}
+
+    rows = [structure("A"), structure("A"), structure("A", 41), structure("B", formula="Y"),
+            structure("D", None), structure("E", None), structure("")]
+    assert count_formula_mass_candidates(rows) == 0
+    assert count_formula_mass_candidates(rows + [structure("B")]) == 3

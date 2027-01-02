@@ -38,6 +38,18 @@ def load_corpus() -> list[tuple[Path, dict]]:
     return out
 
 
+def count_formula_mass_candidates(structures: list[dict]) -> int:
+    """Count each record once if an exact formula/mass peer has a different key."""
+    groups = defaultdict(Counter)
+    for structure in structures:
+        formula = structure.get("molecular_formula")
+        mass = structure.get("monoisotopic_mass")
+        key = structure.get("standard_inchi_key")
+        if formula and mass and key:
+            groups[formula, mass][key] += 1
+    return sum(keys.total() for keys in groups.values() if len(keys) > 1)
+
+
 def summarize(records: list[tuple[Path, dict]]) -> dict:
     by_class = Counter()
     by_status = Counter()
@@ -125,6 +137,8 @@ def summarize(records: list[tuple[Path, dict]]) -> dict:
         "sources": sources,
         "source_combo": source_combo,
         "structure_fields": structure_fields,
+        "formula_mass_candidates": count_formula_mass_candidates(
+            [r.get("chemical_structure") or {} for r in docs]),
         "mechanism": mechanism,
         "class_status": class_status,
     }
@@ -190,6 +204,9 @@ def print_report(stats: dict) -> None:
                   "monoisotopic_mass"):
         count = stats["structure_fields"][field]
         print(f"  {field:26s} {count:>6d}   {count / total:6.1%}")
+
+    print(f"  {stats['formula_mass_candidates']} records share formula and monoisotopic mass "
+          "with a different InChIKey (includes isomers)")
 
     print("\nMechanism layer — what curation still owes")
     for field in ("molecular_targets", "resistance_mechanisms", "mode_of_action",
