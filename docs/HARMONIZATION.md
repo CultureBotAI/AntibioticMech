@@ -61,7 +61,9 @@ tautomer pair can enter as two records with no signal at all. Macrocyclic
 peptides and glycopeptides are where this is most likely to bite.
 
 `just report` counts each record with the same stored formula and monoisotopic
-mass as another record with a different key. This includes genuine isomers.
+mass as another record with a different key. Run `just report --list-formula-mass`
+to print a tab-separated list of their identifiers, names, formulas, masses
+and InChIKeys. Matching records appear together. This includes genuine isomers.
 For example, dihydromocimycin and kirromycin have different keys but their
 drawings yield the same canonical tautomer in RDKit 2026.03.5. Check the
 source structures before considering a merge. The key also cannot convey

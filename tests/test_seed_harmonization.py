@@ -1895,3 +1895,29 @@ def test_report_counts_records_with_same_formula_mass_and_different_keys():
             structure("D", None), structure("E", None), structure("")]
     assert count_formula_mass_candidates(rows) == 0
     assert count_formula_mass_candidates(rows + [structure("B")]) == 3
+
+
+def test_report_lists_formula_mass_peers_together_once(monkeypatch, capsys):
+    import antibiotic_report as report
+
+    def record(number, key, mass=42):
+        return Path(f"{number}.yaml"), {
+            "identifier": f"EX:{number}", "label": f"Name {number}",
+            "chemical_structure": {
+                "molecular_formula": "X", "monoisotopic_mass": mass, "standard_inchi_key": key,
+            },
+        }
+
+    records = [record(1, "A"), record(2, "C", 41), record(3, "A"), record(4, "B"),
+               record(5, "D", 41), record(6, "A", 43), record(7, "A", 43), record(8, "")]
+    monkeypatch.setattr(report, "load_corpus", lambda: records)
+    monkeypatch.setattr(sys, "argv", ["antibiotic_report.py", "--list-formula-mass"])
+    assert report.main() == 0
+    assert list(csv.reader(capsys.readouterr().out.splitlines(), delimiter="\t")) == [
+        ["identifier", "label", "molecular_formula", "monoisotopic_mass", "standard_inchi_key"],
+        ["EX:1", "Name 1", "X", "42", "A"],
+        ["EX:3", "Name 3", "X", "42", "A"],
+        ["EX:4", "Name 4", "X", "42", "B"],
+        ["EX:2", "Name 2", "X", "41", "C"],
+        ["EX:5", "Name 5", "X", "41", "D"],
+    ]
