@@ -484,18 +484,24 @@ def test_a_subclass_row_is_placed_and_labelled_under_its_own_parent(repo_root):
 # above is six ENTRIES across two distinct files — so the hole was wider than
 # "six markdown files" suggested, and included the file a curator reads to
 # choose the next data source.
-CLAIM_FILES = ["README.md", "NEXT_TASKS.md", "CLAUDE.md", "docs/HARMONIZATION.md",
-               "docs/CURATION.md", "ATTRIBUTION.md", "curation/source_queue.tsv"]
+# The dated corpus audit records an earlier snapshot. Scan current guides
+# automatically, including new ones, without exempting individual old counts.
+CLAIM_FILES = [
+    "README.md", "NEXT_TASKS.md", "CLAUDE.md", "ATTRIBUTION.md",
+    "curation/source_queue.tsv", "history/README.md",
+    *(f"docs/{p.name}" for p in sorted((REPO_ROOT / "docs").glob("*.md"))
+      if p.name != "YAML_CORPUS_AUDIT_2026-08-30.md"),
+]
 
 # A number followed by a corpus noun. Deliberately narrow: this is a tripwire for
 # claims about how much the corpus holds, not a general numeral checker.
 CLAIM_SHAPE = (
-    r"(?<![\d,.])(\d[\d,]{1,6})\s+"
+    r"(?<![\d,.])(\d[\d,]{1,6})(?:\*\*)?\s+"
     # "32 of them", "265 of the 286 records" — the original stale figure had no
     # noun after the number at all, so requiring one let half the defect this
     # test was written for re-land undetected.
     r"(?:of\s+(?:them\b|the\s+\d[\d,]*\s+)|"
-    r"(?:records?|roles?|compounds?|structures?|concepts?)\b)"
+    r"(?:records?|roles?|compounds?|structures?|concepts?|antibiotics|antimicrobials|molecules|classes)\b)"
 )
 
 # Claims that are NOT statements about the corpus as it stands, each with the
@@ -546,6 +552,9 @@ def test_no_unregistered_numeric_claim_about_the_corpus(repo_root, records):
                      for r in records if r.get("mode_of_action"))
 
     derivable = {len(records), len(classes)}
+    # The bold corroboration count in README groups records by their sources.
+    derivable.update(Counter(frozenset(c["source"] for c in r["source_concepts"])
+                             for r in records).values())
     derivable |= set(classes.values()) | set(scopes.values())
     derivable.add(sum(1 for r in records if r.get("mode_of_action")))
     from curation_worklist import seeded_mechanism_view
@@ -773,3 +782,13 @@ def test_history_guide_checks_both_kinds_of_reference(repo_root, monkeypatch):
             patch.setattr(Path, "read_text", inject)
             with pytest.raises(AssertionError, match=re.escape(f"{guide}: {broken}")):
                 check(repo_root)
+
+
+def test_numeric_tripwire_covers_current_guides_and_formatted_totals():
+    for guide in ("docs/ACTIVITY_COLLECTIONS.md", "docs/NCBI_AST_INVENTORY.md", "history/README.md"):
+        assert guide in CLAIM_FILES
+    assert "docs/YAML_CORPUS_AUDIT_2026-08-30.md" not in CLAIM_FILES
+    assert not re.search(CLAIM_SHAPE, "144 antibiotic labels")
+    for phrase in ("**433** records", "2,999 antibiotics", "99 antimicrobials",
+                   "12 classes", "5,000 molecules"):
+        assert re.search(CLAIM_SHAPE, phrase).group(1) == phrase.replace("*", "").split()[0]
