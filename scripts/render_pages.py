@@ -53,6 +53,7 @@ CHEMICAL_MAP_ARTIFACT = REPO_ROOT / "data" / "embeddings" / "chemical-structure-
 # the seeder owns the corpus layout, and a second copy here would drift the
 # first time a class is added — which is exactly what happened when ANTIVIRAL
 # had to be threaded through four separate enumerations by hand.
+sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from activity_pages import render_activity_pages  # noqa: E402
 from mechanism_graph import graph_svg  # noqa: E402
@@ -66,6 +67,7 @@ from seed_from_sources import (  # noqa: E402
 
 from antibioticmech.activity_collections import load_record  # noqa: E402
 from antibioticmech.record_content.facets import Facets, verify  # noqa: E402
+from antibioticmech.text_map_site import prepare_text_map  # noqa: E402
 
 # Output names and their template sources. Each copy registers itself for pruning.
 TEMPLATE_ASSETS = {
@@ -486,6 +488,9 @@ def write_redirects(out_dir: Path, index: dict, env: Environment, written: set[P
 
 def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> None:
     verify(CONTENT_DIR)
+    # Explicit record lists are partial previews. Only full builds advertise the map.
+    # Verify the saved generation before writing to the site.
+    text_map = prepare_text_map(REPO_ROOT) if records is None else None
     records = load_records() if records is None else records
     chemical_map = load_chemical_map({doc["identifier"] for _, doc in records})
     if not records:
@@ -500,6 +505,7 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
 
     env.filters["graph_svg"] = graph_svg
     env.globals.update(
+        text_map_enabled=text_map is not None,
         content=CONTENT,
         content_profile=CONTENT_PROFILE,
         published_taxon_ids=frozenset(
@@ -782,17 +788,25 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
         json.dumps(browse_rows, separators=(",", ":"), ensure_ascii=False),
         encoding="utf-8",
     )
-    # The corpus map, when its JSON has been built. Committed and small, so the
-    # page renders identically for anyone; absent only in a checkout where
-    # `just embed-map` has never run, and skipped rather than half-drawn.
+    if text_map is not None:
+        target = out_dir / "text-map" / "index.html"
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(
+            env.get_template("text_map.html").render(root="../", stats=stats, view=text_map),
+            encoding="utf-8",
+        )
+        written.add(target)
+
+    # Keep the historical projection and its address. Never link a retired compound.
     map_path = REPO_ROOT / "data" / "embeddings" / "corpus_map.json"
     map_rendered = map_path.exists()
     if map_rendered:
         corpus_map = json.loads(map_path.read_text(encoding="utf-8"))
+        corpus_map["points"] = [p for p in corpus_map["points"] if p[3] in href_by_identifier]
+        corpus_map["n"] = len(corpus_map["points"])
         # The browser needs record URLs; it must not have to guess a slug.
         corpus_map["hrefs"] = {p[3]: href_by_identifier[p[3]]
-                               for p in corpus_map["points"]
-                               if p[3] in href_by_identifier}
+                               for p in corpus_map["points"]}
         (out_dir / "map.html").write_text(
             env.get_template("map.html").render(
                 stats=stats, map=corpus_map,
@@ -858,6 +872,8 @@ def build(out_dir: Path, *, records: list[tuple[Path, dict]] | None = None) -> N
     listed = [
         "index.html", "browse.html", "chemical-map.html", "catalogue-tree.html", "404.html", *class_pages,
     ]
+    if text_map is not None:
+        listed.append("text-map/")
     if seq_map_rendered:
         listed.insert(listed.index("chemical-map.html") + 1, "sequence-map.html")
     listed += [f"{path.parent.name}/{path.stem}.html" for path, _ in records] + activity_pages

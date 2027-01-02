@@ -28,6 +28,7 @@ def _skill_docs() -> list[str]:
 
 
 DOC_FILES = ["README.md", "history/README.md", "CLAUDE.md", "pyproject.toml", "docs/HARMONIZATION.md",
+             "docs/TEXT_MAP_INPUTS.md", "conf/embedding-runtime/README.md",
              "docs/CURATION.md", "docs/NCBI_AST_INVENTORY.md", "NEXT_TASKS.md",
              # Skills are instructions an agent will follow literally, so a
              # command that does not exist is worse here than in prose.
@@ -68,10 +69,10 @@ def test_every_referenced_script_exists(repo_root):
     assert missing == set(), sorted(missing)
 
 
-# A recipe header: a name, optional parameters, then a colon at end of line.
+# Recipe parameters may have defaults such as device="cpu". Only the final colon ends the header.
 # `:=` (a variable assignment) and `set …` are excluded, or `just corpus` would
 # look like a valid target because `corpus := "data/antibiotics"` exists.
-RECIPE = re.compile(r"^([a-z][a-z0-9-]*)(?:\s+[^:=\n]*)?:(?!=)\s*$", re.MULTILINE)
+RECIPE = re.compile(r"^([a-z][a-z0-9-]*)(?:[ \t]+[^:\n]*)?:(?!=)[ \t]*$", re.MULTILINE)
 
 
 def test_every_referenced_just_target_exists(repo_root):
@@ -80,6 +81,7 @@ def test_every_referenced_just_target_exists(repo_root):
     install is a test that fails for the wrong reason."""
     justfile = (repo_root / "justfile").read_text(encoding="utf-8")
     targets = set(RECIPE.findall(justfile))
+    assert not ({"corpus", "schema", "set"} & targets)
     missing = set()
     for name in DOC_FILES:
         for ref in JUST_REF.findall((repo_root / name).read_text(encoding="utf-8")):
@@ -484,18 +486,24 @@ def test_a_subclass_row_is_placed_and_labelled_under_its_own_parent(repo_root):
 # above is six ENTRIES across two distinct files — so the hole was wider than
 # "six markdown files" suggested, and included the file a curator reads to
 # choose the next data source.
-CLAIM_FILES = ["README.md", "NEXT_TASKS.md", "CLAUDE.md", "docs/HARMONIZATION.md",
-               "docs/CURATION.md", "ATTRIBUTION.md", "curation/source_queue.tsv"]
+# The dated corpus audit records an earlier snapshot. Scan current guides
+# automatically, including new ones, without exempting individual old counts.
+CLAIM_FILES = [
+    "README.md", "NEXT_TASKS.md", "CLAUDE.md", "ATTRIBUTION.md",
+    "curation/source_queue.tsv", "history/README.md",
+    *(f"docs/{p.name}" for p in sorted((REPO_ROOT / "docs").glob("*.md"))
+      if p.name != "YAML_CORPUS_AUDIT_2026-08-30.md"),
+]
 
 # A number followed by a corpus noun. Deliberately narrow: this is a tripwire for
 # claims about how much the corpus holds, not a general numeral checker.
 CLAIM_SHAPE = (
-    r"(?<![\d,.])(\d[\d,]{1,6})\s+"
+    r"(?<![\d,.])(\d[\d,]{1,6})(?:\*\*)?\s+"
     # "32 of them", "265 of the 286 records" — the original stale figure had no
     # noun after the number at all, so requiring one let half the defect this
     # test was written for re-land undetected.
     r"(?:of\s+(?:them\b|the\s+\d[\d,]*\s+)|"
-    r"(?:records?|roles?|compounds?|structures?|concepts?)\b)"
+    r"(?:records?|roles?|compounds?|structures?|concepts?|antibiotics|antimicrobials|molecules|classes)\b)"
 )
 
 # Claims that are NOT statements about the corpus as it stands, each with the
@@ -546,6 +554,9 @@ def test_no_unregistered_numeric_claim_about_the_corpus(repo_root, records):
                      for r in records if r.get("mode_of_action"))
 
     derivable = {len(records), len(classes)}
+    # The bold corroboration count in README groups records by their sources.
+    derivable.update(Counter(frozenset(c["source"] for c in r["source_concepts"])
+                             for r in records).values())
     derivable |= set(classes.values()) | set(scopes.values())
     derivable.add(sum(1 for r in records if r.get("mode_of_action")))
     from curation_worklist import seeded_mechanism_view
@@ -773,3 +784,29 @@ def test_history_guide_checks_both_kinds_of_reference(repo_root, monkeypatch):
             patch.setattr(Path, "read_text", inject)
             with pytest.raises(AssertionError, match=re.escape(f"{guide}: {broken}")):
                 check(repo_root)
+
+
+def test_numeric_tripwire_covers_current_guides_and_formatted_totals():
+    for guide in ("docs/ACTIVITY_COLLECTIONS.md", "docs/NCBI_AST_INVENTORY.md", "history/README.md"):
+        assert guide in CLAIM_FILES
+    assert "docs/YAML_CORPUS_AUDIT_2026-08-30.md" not in CLAIM_FILES
+    assert not re.search(CLAIM_SHAPE, "144 antibiotic labels")
+    for phrase in ("**433** records", "2,999 antibiotics", "99 antimicrobials",
+                   "12 classes", "5,000 molecules"):
+        assert re.search(CLAIM_SHAPE, phrase).group(1) == phrase.replace("*", "").split()[0]
+
+
+def test_refiling_guide_explains_the_conditional_mechanism(repo_root):
+    import yaml
+
+    sys.path.insert(0, str(repo_root / "scripts"))
+    from seed_from_sources import mode_of_action_from_roles
+
+    conf = yaml.safe_load((repo_root / "conf/sources.yaml").read_text())
+    role = "CHEBI:25355"  # myxothiazole
+    assert mode_of_action_from_roles([role], conf, {}, "ANTIBACTERIAL") is None
+    value, _, scope = mode_of_action_from_roles([role], conf, {}, "ANTIFUNGAL")
+    guide = (repo_root / "docs/CURATION.md").read_text()
+    section = guide.split("**A moved record keeps its curation.**")[1].split("- **", 1)[0]
+    for term in ("role_to_mode_of_action_eukaryotic", role, value, scope, "ANTIPROTOZOAL"):
+        assert term in section

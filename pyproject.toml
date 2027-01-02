@@ -55,9 +55,8 @@ dependencies = [
 antibioticinventory = "antibioticmech.validation.inventory_labels:AntibioticInventoryImplementation"
 
 [project.optional-dependencies]
-# Local text-embedding stack (scripts/embed_*.py). Heavy (torch), deliberately
-# out of the core install: the recipes run on system python, and neither `just
-# qc` nor the site build needs it. Declared so the versions are recorded.
+# Historical optional dependencies. Use the separate frozen project in
+# conf/embedding-runtime for text map generation. Publication needs neither.
 embed = [
     "sentence-transformers>=3.0",
     "numpy>=1.26",

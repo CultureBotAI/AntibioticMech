@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% block wrapclass %} wide{% endblock %}
-{% block title %}Corpus map · AntibioticMech{% endblock %}
+{% block title %}Historical description map · AntibioticMech{% endblock %}
 {% block content %}
-<h1>Corpus map</h1>
-<p class="lede">{{ map.n }} compounds projected from their record text into two dimensions
-({{ map.method|upper }} over {{ map.model }}).</p>
+<h1>Historical description map</h1>
+<p class="lede">This earlier projection shows {{ map.n }} compounds using the descriptions
+available when it was made ({{ map.method|upper }} over {{ map.model }}).
+Later edits and additions are not reflected in these positions.
+{% if text_map_enabled %}<a href="text-map/">Search the current catalogue on the text map</a>.{% endif %}</p>
 
 <p class="meta">Proximity means <strong>described similarly</strong> — same class, structural
 family, mechanism and asserted roles — not structurally similar. These are text embeddings of
@@ -12,7 +14,7 @@ what the corpus says about a compound; SMILES and InChI are deliberately exclude
 sentence model reads them as noise. A chemical-similarity map is a different artifact.</p>
 
 <div class="page-with-sidebar">
-  <aside class="facet-sidebar" aria-label="Text map filters">
+  <aside class="facet-sidebar" aria-label="Historical map filters">
     <div class="facet-form">
       <div class="facet-group">
         <label class="facet-title" for="map-search">Search compounds</label>

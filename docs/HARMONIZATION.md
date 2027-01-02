@@ -60,6 +60,16 @@ than merged; and an absence of collision is not proof of difference, so a
 tautomer pair can enter as two records with no signal at all. Macrocyclic
 peptides and glycopeptides are where this is most likely to bite.
 
+`just report` counts each record with the same stored formula and monoisotopic
+mass as another record with a different key. Run `just report --list-formula-mass`
+to print a tab-separated list of their identifiers, names, formulas, masses
+and InChIKeys. Matching records appear together. This includes genuine isomers.
+For example, dihydromocimycin and kirromycin have different keys but their
+drawings yield the same canonical tautomer in RDKit 2026.03.5. Check the
+source structures before considering a merge. The key also cannot convey
+the uncertainty in dapdiamide E, whose definition gives only relative
+stereochemistry.
+
 **ChEBI-internal collisions are not merged.** ChEBI keeps `tetracycline` and
 `tetracycline zwitterion` as separate entries with the same standard InChIKey,
 because they are different protonation states related by `is_conjugate_acid_of`.
@@ -335,11 +345,13 @@ field requires. `strain` is separate from `taxon_label` because a producer claim
 is frequently strain-specific and a consumer asking "which species produce this?"
 should not have to parse a collection number out of a species name.
 
-## The corpus map
+## Text maps
 
-`just embed` turns each record into a 1024-d vector with a local model
-(BAAI/bge-large-en-v1.5, no API and no per-record cost), and `just embed-map`
-projects those to two dimensions for the site's [corpus map](../pages/map.html).
+`just refresh-text-map` encodes each record locally with the pinned
+BAAI/bge-large-en-v1.5 model. PaCMAP projects its 1,024-dimensional
+vectors for the [text map](../pages/text-map/index.html). See the
+[refresh guide](TEXT_MAP_INPUTS.md). The [historical description map](../pages/map.html)
+preserves the earlier projection.
 
 **It embeds the annotation, not the chemistry.** Proximity means "described
 similarly" — same class, structural family, mechanism, asserted roles,
@@ -365,6 +377,8 @@ forward as a claim about a refreshed map. Similarity between a class and its
 subclass may reflect the supplied annotation rather than a recovered biological
 relationship.
 
+### Historical description map measurements
+
 Field order and length both mattered. 94 documents once exceeded the model's
 512-token window, and the tail of those was silently dropped — with synonyms
 emitted early, vancomycin kept a list of trade names and lost its resistance
@@ -377,8 +391,5 @@ dominate every document" that excludes SMILES, readmitted through a different
 key. Ranking by type left the clustering unchanged (83.4% to 83.3%); it is done
 because `synonym_type` states the answer that a shape heuristic could only
 guess, and because vancomycin now carries "Vancocin" rather than a fragment of
-its IUPAC name. **No
-document now exceeds the window at all** (median 174 tokens, longest 503).
-
-A chemical-similarity map is a different artifact and would need molecular
-fingerprints or a chemical language model rather than a text encoder.
+its IUPAC name. In that earlier run the median document contained 174 tokens and the longest
+contained 503. These measurements apply only to that run.

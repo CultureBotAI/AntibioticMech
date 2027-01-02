@@ -1,11 +1,7 @@
 """The ARO fallback, and the curated adjudication that keeps it honest.
 
-A molecule in CARD's antibiotic subtree is there for a bacterial reason, so a
-CARD concept with no ChEBI role and no group-naming drug class is filed
-ANTIBACTERIAL. That is right for 265 of the 276 records the fallback reaches and
-wrong for the rest, where CARD's own definition says otherwise — and nothing
-caught it: triflumizole sat under ANTIBACTERIAL while its ChEBI-grounded twin
-sat under ANTIFUNGAL, one compound under two classes, every gate green (#91).
+A CARD concept without a mapped class, role, override or group term
+defaults to ANTIBACTERIAL. CARD can name other targets in its definition.
 """
 
 from __future__ import annotations
@@ -178,36 +174,17 @@ def test_pyrimethamine_is_still_an_antiprotozoal(records):
     assert filed == {"ANTIPROTOZOAL"}, filed
 
 
-def test_the_fallback_cohort_figure_in_the_comments_is_current(records):
-    """Derives BOTH halves of the "265 of the 276" split.
+def test_queue_considers_every_record_decided_by_the_fallback(records, monkeypatch):
+    import curation_worklist as worklist
 
-    An earlier version asserted the numerator and then grepped for the literal
-    string, so it could not see a wrong denominator — and there was one: at
-    8759b54b9 the real cohort was 274 while the comments said 276, and all eight
-    tests passed. A gate that pins half a figure is this repo's signature
-    failure, so both halves are computed here and the sentence is rebuilt from
-    them rather than matched loosely.
-    """
-    from pathlib import Path as _P
-
-    fallback = [r for _p, r in records
-                if not r.get("activity_roles")
-                and {c.get("source") for c in (r.get("source_concepts") or [])} == {"ARO"}]
-    still_antibacterial = [r for r in fallback if r["antimicrobial_class"] == "ANTIBACTERIAL"]
-    cohort, right = len(fallback), len(still_antibacterial)
-    # Not the ANTIBACTERIAL subset: the records the fallback REACHES. The rest
-    # are decided earlier — by a drug class, an adjudication or a group term.
-    assert (right, cohort) == (255, 276), (right, cohort)
-
-    sentence = f"{right} of the {cohort}"
-    root = _P(__file__).resolve().parent.parent
-    for name in ("conf/sources.yaml", "scripts/seed_from_sources.py",
-                 "scripts/curation_worklist.py"):
-        text = (root / name).read_text(encoding="utf-8")
-        assert sentence in text, f"{name} does not carry the derived {sentence!r}"
-    # And the complement, so the other half cannot drift on its own.
-    assert f"the other {cohort - right} are" in (root / "conf/sources.yaml").read_text(
-        encoding="utf-8")
+    # Make the text filter accept everything to measure just the classifier.
+    monkeypatch.setattr(worklist, "DEFINITION_GROUP_HINTS", {"ANY": ".*"})
+    docs = [r for _, r in records]
+    considered = {row["key"] for row in worklist.aro_class_queue(docs, _conf())}
+    cohort = [r for r in docs if r["identifier"] in considered]
+    assert len(cohort) == 324
+    assert sum(bool(r.get("activity_roles")) for r in cohort) == 69
+    assert sum(not r.get("activity_roles") for r in cohort) == 255
 
 
 def test_the_aro_class_queue_is_not_silently_empty(records):
@@ -229,4 +206,33 @@ def test_the_aro_class_queue_is_not_silently_empty(records):
     from curation_worklist import aro_class_queue
 
     queued = {row["label"] for row in aro_class_queue([r for _p, r in records], _conf())}
-    assert queued == {"nitazoxanide"}, queued
+    assert queued == {"brefeldin A", "clindamycin", "nitazoxanide"}, queued
+
+
+def test_aro_queue_uses_card_and_only_roles_that_decide_the_class(records):
+    from curation_worklist import aro_class_queue
+
+    conf = _conf()
+    drug = next(r for _, r in records if r["identifier"] == "CHEBI:48080")
+    assert "antifungal" not in drug["definition"].lower()
+    assert drug["activity_roles"] == ["CHEBI:33281"]
+    row, = aro_class_queue([drug], conf)
+    assert row["source_id"] == "ARO:3009176" and "ANTIFUNGAL" in row["hint"]
+    assert aro_class_queue([dict(drug, activity_roles=["CHEBI:33282"])], conf) == []
+    assert aro_class_queue([dict(drug, activity_roles=[])], conf) == [row]
+
+
+def test_build_record_uses_the_parent_override_and_mapped_role():
+    from seed_from_sources import build_concepts, build_record
+
+    conf = _conf()
+    concepts, _ = build_concepts(conf)
+    for ids, expected in [
+        (["ARO:3009170"], "ANTIFUNGAL"),  # myxothiazole, via a parent
+        (["ARO:3009159"], "ANTIFUNGAL"),  # bifonazole, via the definition override
+        (["CHEBI:8452", "ARO:3007532"], "ANTIBACTERIAL"),  # 3,6-diaminoacridine
+    ]:
+        group = [c for c in concepts if c.source_id in ids]
+        assert len(group) == len(ids)
+        record = build_record(ids[0], "EXACT" if len(group) > 1 else "MINTED", group, conf, "test")
+        assert record["antimicrobial_class"] == expected

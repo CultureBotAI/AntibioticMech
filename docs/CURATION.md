@@ -173,6 +173,10 @@ reverted on the next run and `verify-corpus` reports drift until it is. Replacin
 the note wholesale with your own prose does claim the field — but appending is
 the natural thing to do, and appending is the case that needs the token.
 
+A note such as “revisit later” with no mechanism stays on
+`just worklist --queue mechanism` until you supply a curator-owned value,
+record a causal graph or use `CURATOR:` to explicitly leave the value blank.
+
 ## Evidence rules
 
 - `AntibioticRecord.evidence` is **optional**: a seeded record inherits
@@ -268,13 +272,26 @@ citation or a characterized MIBiG BGC accession. Two distinctions carry weight:
   taxon ID always vetoes publication. The pattern cannot verify a name
   against its ID.
 
-  **Cost of checking taxon names.** The BindingDB extractor already uses
-  [the pinned NCBI taxdump reader](../scripts/evaluate_bindingdb_targets.py)
-  to resolve scientific names from `names.dmp` and follow parent IDs in
-  `nodes.dmp`. MIBiG could use the same archive during extraction and
-  store the results in its inventory. The quality gate could then check
-  those columns without loading a taxonomy database. The current MIBiG
-  inventory contains the supplied IDs and labels, with no such verdict.
+  **Check names and rank at extraction time.** After refreshing MIBiG or
+  PHI-base, run `uv run python scripts/inventory_taxonomy.py --taxdump downloads/taxdmp-2026-08-31.zip --dry-run`.
+  The reader shared with [BindingDB](../scripts/evaluate_bindingdb_targets.py)
+  reads scientific names from `names.dmp` and parent IDs and ranks from
+  `nodes.dmp`. The [NCBI download](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdmp.zip)
+  changes over time. Use a copy matching the SHA-256 in
+  [the raw manifest](../data/raw/MANIFEST.yaml). If the current download differs,
+  use the archived copy from the original extraction. Check the count, then
+  omit `--dry-run` to write `data/raw/inventory_taxonomy.tsv`
+  and update its manifest entry. Review the resulting refusals and corpus
+  diff before accepting a refresh. The separate table keeps the reviewed
+  PHI-base rows and their checksums intact.
+
+  With the table present, seeding checks each supplied `taxon_id` for a
+  genus in its lineage, including the node itself. It requires a scientific
+  name match after folding case and whitespace. Missing IDs, synonyms and
+  extra strain text can require review. This check does not resolve the
+  separate PHI-base strain ID. Older snapshots without the table retain
+  the limited list of known invalid nodes. Neither path needs a network
+  connection during quality checks.
 - *Cluster evidence is not compound evidence.* Sources grade a gene cluster, not
   a molecule. When the source entry names one compound the two coincide; when it
   names several, the same evidence is recorded against all of them and cannot say
@@ -530,6 +547,14 @@ silently was the error.
   redirects these addresses to the current page for that identifier. A live
   page always takes precedence. An identifier with no current page gets no
   redirect.
+
+  **Check the mechanism when changing class.** The seeder applies
+  `role_to_mode_of_action_eukaryotic` only to records filed as `ANTIFUNGAL`
+  or `ANTIPROTOZOAL`. For example, myxothiazole’s role `CHEBI:25355`
+  supplies `ENERGY_METABOLISM_INHIBITION` with scope `HOST_SHARED_TARGET`
+  under `ANTIFUNGAL`. The same role supplies neither under `ANTIBACTERIAL`.
+  Compare the seeded value, notes and scope before accepting a move, even
+  when the roles are unchanged.
 
 - **`--prune` only on a full run.** The seeder refuses `--prune` together with
   `--only` or `--limit`, because pruning against a partial build deletes records

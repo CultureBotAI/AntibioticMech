@@ -16,6 +16,12 @@
 <script>{% include "mech_tree/portable-adapter.js" %}</script>
 <script>
 (() => {
+  // The tree uses the URL fragment for the current category, page and record.
+  document.querySelector(".skip-link").addEventListener("click", event => {
+    event.preventDefault();
+    document.getElementById("main-content").focus();
+  });
+
   let catalogue;
   async function groups() {
     const response = await fetch("browse-index.json");

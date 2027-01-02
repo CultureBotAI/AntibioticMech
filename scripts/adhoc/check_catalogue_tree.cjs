@@ -5,6 +5,15 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
+async function checkSkip(page) {
+  const address = page.url();
+  const skip = page.getByRole("link", {name: "Skip to main content", exact: true});
+  assert.equal(await skip.count(), 1);
+  await skip.press("Enter");
+  assert.equal(page.url(), address, "Skipping navigation must preserve the tree selection");
+  assert.equal(await page.locator("main:focus").count(), 1);
+}
+
 async function check(browser, base, width, checkLocalFiles) {
   const page = await browser.newPage({viewport: {width, height: 850}});
   const errors = [];
@@ -39,6 +48,7 @@ async function check(browser, base, width, checkLocalFiles) {
     await full.waitFor();
     assert.equal(await page.locator(".mt-primary-id").textContent(), row.id);
     const selected = page.url();
+    await checkSkip(page);
     const target = new URL(row.page, base).href;
     assert.equal(await full.getAttribute("href"), target);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -62,6 +72,7 @@ async function check(browser, base, width, checkLocalFiles) {
     await page.getByRole("link", {name: "Return to category"}).click();
     await page.locator(".mt-record").first().waitFor();
     assert.equal(page.url(), route.href);
+    await checkSkip(page);
     assert.deepEqual(errors, []);
     console.log(width + "px: " + records.length + " indexed records, " + counts.size
       + " category counts and " + row.id + " HTTP navigation verified."

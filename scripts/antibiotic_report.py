@@ -3,6 +3,7 @@
 
     python scripts/antibiotic_report.py            # human-readable summary
     python scripts/antibiotic_report.py --tsv reports/corpus.tsv
+    python scripts/antibiotic_report.py --list-formula-mass
 
 Counts come from the records on disk, never from the inventories, so the report
 describes the corpus a consumer would actually download.
@@ -36,6 +37,36 @@ def load_corpus() -> list[tuple[Path, dict]]:
     for path in sorted(CORPUS_DIR.rglob("*.yaml")):
         out.append((path, load_record(path)))
     return out
+
+
+def formula_mass_candidate_indices(structures: list[dict]) -> list[int]:
+    """Keep exact formula/mass peers together when the group has different keys."""
+    groups = defaultdict(list)
+    for index, structure in enumerate(structures):
+        formula = structure.get("molecular_formula")
+        mass = structure.get("monoisotopic_mass")
+        key = structure.get("standard_inchi_key")
+        if formula and mass and key:
+            groups[formula, mass].append(index)
+    candidates = []
+    for group in groups.values():
+        if len({structures[i]["standard_inchi_key"] for i in group}) > 1:
+            candidates.extend(group)
+    return candidates
+
+
+def count_formula_mass_candidates(structures: list[dict]) -> int:
+    return len(formula_mass_candidate_indices(structures))
+
+
+def list_formula_mass(records: list[tuple[Path, dict]]) -> None:
+    structures = [record.get("chemical_structure") or {} for _, record in records]
+    writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
+    fields = ("molecular_formula", "monoisotopic_mass", "standard_inchi_key")
+    writer.writerow(["identifier", "label", *fields])
+    for i in formula_mass_candidate_indices(structures):
+        record = records[i][1]
+        writer.writerow([record["identifier"], record["label"], *(structures[i][f] for f in fields)])
 
 
 def summarize(records: list[tuple[Path, dict]]) -> dict:
@@ -125,6 +156,8 @@ def summarize(records: list[tuple[Path, dict]]) -> dict:
         "sources": sources,
         "source_combo": source_combo,
         "structure_fields": structure_fields,
+        "formula_mass_candidates": count_formula_mass_candidates(
+            [r.get("chemical_structure") or {} for r in docs]),
         "mechanism": mechanism,
         "class_status": class_status,
     }
@@ -190,6 +223,9 @@ def print_report(stats: dict) -> None:
                   "monoisotopic_mass"):
         count = stats["structure_fields"][field]
         print(f"  {field:26s} {count:>6d}   {count / total:6.1%}")
+
+    print(f"  {stats['formula_mass_candidates']} records share formula and monoisotopic mass "
+          "with a different InChIKey (includes isomers)")
 
     print("\nMechanism layer — what curation still owes")
     for field in ("molecular_targets", "resistance_mechanisms", "mode_of_action",
@@ -288,10 +324,16 @@ def write_class_tsv(stats: dict, path: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--tsv", type=Path, help="Also write per-class counts to this TSV.")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--tsv", type=Path, help="Also write per-class counts to this TSV.")
+    output.add_argument("--list-formula-mass", action="store_true",
+                        help="Print matching records as TSV, grouped by formula and mass.")
     args = parser.parse_args()
 
     records = load_corpus()
+    if args.list_formula_mass:
+        list_formula_mass(records)
+        return 0
     if not records:
         print("no records yet; run `just seed-apply`")
         return 0

@@ -977,3 +977,96 @@ def test_strain_abbreviation_does_not_hide_a_preceding_genus(monkeypatch):
     assert producer["biosynthetic_gene_cluster"] == row["mibig_accession"]
     assert (producer["taxon_label"], producer["strain"]) == (
         "Marine sediment bacterium [Example] species", "str. Amber")
+
+
+@pytest.mark.parametrize("wrong_file", [False, True], ids=["missing", "mismatch"])
+def test_taxdump_cli_refuses_before_writing(tmp_path, wrong_file):
+    import shutil
+    import subprocess
+
+    script = tmp_path / "scripts/inventory_taxonomy.py"
+    script.parent.mkdir()
+    shutil.copyfile(Path(__file__).resolve().parents[1] / "scripts" / script.name, script)
+    raw = tmp_path / "data/raw"
+    raw.mkdir(parents=True)
+    (tmp_path / "conf").mkdir()
+    (tmp_path / "conf/sources.yaml").write_text("bindingdb: {taxdump_archive_name: pinned.zip}")
+    digest = "ab" * 32
+    url = "https://example.org/taxdmp.zip"
+    manifest = raw / "MANIFEST.yaml"
+    manifest.write_text(f"downloads:\n  pinned.zip:\n    sha256: {digest}\n    url: {url}\n")
+    archive = tmp_path / "input.zip"
+    if wrong_file:
+        archive.write_bytes(b"not the pinned archive")
+    before = manifest.read_bytes()
+
+    result = subprocess.run([sys.executable, str(script), "--taxdump", str(archive)],
+                            capture_output=True, text=True, cwd=tmp_path)
+
+    assert result.returncode != 0
+    assert not result.stdout and "Traceback" not in result.stderr
+    assert "pinned.zip" in result.stderr and digest in result.stderr
+    assert url in result.stderr and "docs/CURATION.md" in result.stderr
+    assert list(raw.iterdir()) == [manifest] and manifest.read_bytes() == before
+
+
+def test_taxdump_checks_name_and_genus_ancestry_before_seeding(tmp_path, monkeypatch):
+    import hashlib
+    import zipfile
+
+    import inventory_taxonomy as taxonomy
+    import seed_from_sources as seed
+    import yaml
+    from curation_worklist import unnamed_producer_queue
+    from evaluate_bindingdb_targets import resolve_taxa
+
+    archive = tmp_path / "taxdump.zip"
+    with zipfile.ZipFile(archive, "w") as out:
+        out.writestr("names.dmp", "123\t|\tExample species\t|\t\t|\tscientific name\t|\n"
+                     "123\t|\tOther name\t|\t\t|\tsynonym\t|\n"
+                     "124\t|\tExample species\t|\t\t|\tscientific name\t|\n")
+        out.writestr("nodes.dmp", "123\t|\t10\t|\tspecies\t|\n10\t|\t124\t|\tgenus\t|\n"
+                     "124\t|\t1\t|\tfamily\t|\n1\t|\t1\t|\tno rank\t|\n")
+    # BindingDB still resolves synonyms, then reports the scientific name.
+    resolved, names, parents = resolve_taxa(archive, {"Other name"})
+    assert resolved["other name"] == {123}
+    assert names == {123: "Example species"} and parents[123] == 10
+
+    raw = tmp_path / "data/raw"
+    raw.mkdir(parents=True)
+    (tmp_path / "conf").mkdir()
+    (tmp_path / "conf/sources.yaml").write_text("bindingdb: {taxdump_archive_name: taxdump.zip}")
+    (raw / "mibig_producers.tsv").write_text("taxon_id\ttaxon_label\n123\tExample species\n"
+                                             "124\tExample species\n")
+    (raw / "phibase_amr.tsv").write_text("taxon_id\ttaxon_label\n999\tUnknown name\n")
+    manifest = raw / "MANIFEST.yaml"
+    manifest.write_text("downloads: {taxdump.zip: {sha256: wrong}}")
+    with pytest.raises(ValueError, match="SHA-256"):
+        taxonomy.extract(tmp_path, archive, dry_run=False)
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    manifest.write_text(f"downloads: {{taxdump.zip: {{sha256: {digest}}}}}")
+    output = raw / "inventory_taxonomy.tsv"
+    taxonomy.extract(tmp_path, archive, dry_run=True)
+    assert not output.exists()
+    taxonomy.extract(tmp_path, archive, dry_run=False)
+    entry = yaml.safe_load(manifest.read_text())["inventories"][output.name]
+    assert entry["sha256"] == hashlib.sha256(output.read_bytes()).hexdigest()
+    monkeypatch.setattr(seed, "RAW_DIR", raw)
+    assert seed.inventory_taxonomy() == {
+        "123": ("Example species", "genus_or_below"),
+        "124": ("Example species", "no_genus"),
+        "999": ("", "unknown"),
+    }
+    previous = seed.load_tsv
+    for taxid, label, allowed in [("123", "Example species", True), ("123", "Other name", False),
+                                  ("124", "Example species", False), ("999", "Unknown name", False),
+                                  ("567", "New species", False)]:
+        row = _producer_candidate(taxon_id=taxid, taxon_label=label)
+        with monkeypatch.context() as patch:
+            patch.setattr(seed, "load_tsv", lambda path, item=row: [item]
+                          if path.name == "mibig_producers.tsv" else previous(path))
+            record = {"identifier": "one", "label": "one",
+                      "chemical_structure": {"standard_inchi_key": "key"}}
+            assert bool(unnamed_producer_queue([record])) != allowed
+            counts = seed.attach_mibig_producers({"one": record}, "test")
+            assert counts["published"] == allowed

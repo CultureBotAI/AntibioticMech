@@ -1866,3 +1866,58 @@ def test_seed_and_worklist_send_the_same_concept_references_to_the_gate(monkeypa
     worklist.xref_span_conflict_queue([mixed, proposed])
     assert calls[:2] == [["ARO:2", "cas:123", "chembl:CHEMBL3"], ["pubchem.compound:123"]]
     assert [set(values) for values in calls[2:]] == [set(values) for values in calls[:2]]
+
+
+def test_mechanism_queue_distinguishes_an_open_note_from_a_veto():
+    from curation_worklist import mechanism_queue
+    from seed_from_sources import MOA_NOTE_MARKER
+
+    def pending(note, **fields):
+        return bool(mechanism_queue([{
+            "identifier": "EX:1", "label": "Example", "mode_of_action_notes": note, **fields,
+        }]))
+
+    assert pending("Mechanism unclear, revisit after literature.")
+    assert pending("Ask a CURATOR: about this later.")
+    assert pending(MOA_NOTE_MARKER, mode_of_action="MEMBRANE_DISRUPTION")
+    assert not pending("CURATOR: leave blank.")
+    assert not pending("Checked the paper.", mode_of_action="MEMBRANE_DISRUPTION")
+    assert not pending("Revisit later.", causal_graphs=[{}])
+
+
+def test_report_counts_records_with_same_formula_mass_and_different_keys():
+    from antibiotic_report import count_formula_mass_candidates
+
+    def structure(key, mass=42, formula="X"):
+        return {"standard_inchi_key": key, "monoisotopic_mass": mass, "molecular_formula": formula}
+
+    rows = [structure("A"), structure("A"), structure("A", 41), structure("B", formula="Y"),
+            structure("D", None), structure("E", None), structure("")]
+    assert count_formula_mass_candidates(rows) == 0
+    assert count_formula_mass_candidates(rows + [structure("B")]) == 3
+
+
+def test_report_lists_formula_mass_peers_together_once(monkeypatch, capsys):
+    import antibiotic_report as report
+
+    def record(number, key, mass=42):
+        return Path(f"{number}.yaml"), {
+            "identifier": f"EX:{number}", "label": f"Name {number}",
+            "chemical_structure": {
+                "molecular_formula": "X", "monoisotopic_mass": mass, "standard_inchi_key": key,
+            },
+        }
+
+    records = [record(1, "A"), record(2, "C", 41), record(3, "A"), record(4, "B"),
+               record(5, "D", 41), record(6, "A", 43), record(7, "A", 43), record(8, "")]
+    monkeypatch.setattr(report, "load_corpus", lambda: records)
+    monkeypatch.setattr(sys, "argv", ["antibiotic_report.py", "--list-formula-mass"])
+    assert report.main() == 0
+    assert list(csv.reader(capsys.readouterr().out.splitlines(), delimiter="\t")) == [
+        ["identifier", "label", "molecular_formula", "monoisotopic_mass", "standard_inchi_key"],
+        ["EX:1", "Name 1", "X", "42", "A"],
+        ["EX:3", "Name 3", "X", "42", "A"],
+        ["EX:4", "Name 4", "X", "42", "B"],
+        ["EX:2", "Name 2", "X", "41", "C"],
+        ["EX:5", "Name 5", "X", "41", "D"],
+    ]

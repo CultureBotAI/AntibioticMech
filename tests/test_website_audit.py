@@ -72,6 +72,17 @@ def test_dynamic_evidence_and_membership_resolvers_are_safe():
     subprocess.run(["node", "-e", program], check=True)
 
 
+def test_landing_and_shared_frame_skip_navigation():
+    env = environment()
+    for name in ("index.html", "catalogue-tree.html", "not_found.html"):
+        html = env.get_template(name).render(
+            stats={"total": 1}, classes=[], groundings=[], mechanism=[], root=""
+        )
+        link = 'href="#main-content">Skip to main content</a>'
+        assert html.count(link) == 1 and html.index(link) < html.index("<nav")
+        assert html.count('<main id="main-content" tabindex="-1">') == 1
+
+
 def test_not_found_uses_absolute_site_navigation_for_unknown_nested_routes():
     html = environment().get_template("not_found.html").render(root=site.SITE_BASE, stats={})
     assert f'href="{site.SITE_BASE}index.html"' in html

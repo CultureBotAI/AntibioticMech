@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block wrapclass %} wide{% endblock %}
+{% block title %}Text map · AntibioticMech{% endblock %}
+{% block head %}
+<style>
+  .map-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(18rem,1fr);
+    grid-template-areas:"plot find" "plot results"; grid-template-rows:auto 1fr;
+    gap:1rem 1.4rem; margin:1.3rem 0; }
+  .map-layout figure, .map-results { background:var(--bg); border:1px solid var(--line);
+    border-radius:12px; padding:1rem; margin:0; min-width:0; }
+  .map-layout figure { grid-area:plot; align-self:start; }
+  #map { width:100%; height:clamp(22rem,54vh,38rem); display:block; cursor:crosshair; }
+  .map-find { grid-area:find; font-weight:650; }
+  #search { margin:.35rem 0 0; min-height:44px; }
+  .map-results { grid-area:results; }
+  #matches { list-style:none; margin:.45rem 0 .7rem; padding:0; }
+  #matches a, #detail a { overflow-wrap:anywhere; display:block; line-height:1.3; }
+  #matches a { border-top:1px solid var(--line); padding:.55rem 0; font-weight:600; }
+  #matches small { display:block; color:var(--muted); font-weight:400; margin-top:.15rem; }
+  #detail { font-size:.9rem; min-height:1.6em; color:var(--muted); overflow-wrap:anywhere; }
+  .map-key, .map-pager { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .9rem; }
+  .map-key { font-size:.82rem; line-height:1.3; }
+  .map-key span::before { content:""; display:inline-block; width:.62rem; height:.62rem;
+    border-radius:50%; background:var(--dot); margin-right:.3rem; }
+  .map-pager button { color:var(--accent); background:var(--bg); border:1px solid var(--line);
+    padding:.4rem 1rem; border-radius:6px; min-height:44px; font:inherit; cursor:pointer; }
+  .map-pager button:disabled { color:var(--muted); border-style:dashed; cursor:default; }
+  .map-layout :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  #preview { position:fixed; pointer-events:none; background:var(--tooltip-bg); color:var(--tooltip-fg);
+    padding:.5rem; border-radius:.4rem; max-width:min(26rem,calc(100vw - 2rem)); overflow-wrap:anywhere; }
+  @media (max-width:760px) {
+    .map-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"find" "plot" "results";
+      gap:.8rem; margin-top:.9rem; }
+    .map-layout figure { padding:.8rem; }
+    #map { height:clamp(220px,32vh,320px); }
+  }
+</style>
+<noscript><style>.map-layout { display:none; }</style></noscript>
+{% endblock %}
+{% block content %}
+<h1>Text map</h1>
+<p>Nearby points represent similar descriptions. To compare structures, use the <a href="../chemical-map.html">chemical map</a>.</p>
+<p class="meta" id="coverage">Map made {{ view.date }} · {{ "{:,}".format(view.points|length) }}
+of {{ "{:,}".format(view.total) }} current records have a point.
+Since then, {{ "{:,}".format(view.added|length) }} added and {{ "{:,}".format(view.changed) }} changed in description or class.</p>
+<div class="map-layout">
+  <label class="map-find">Find a compound
+    <input id="search" class="searchbox" type="search" placeholder="Name or identifier" autocomplete="off">
+  </label>
+  <figure>
+    <div class="map-key" id="legend" aria-label="Antimicrobial classes"></div>
+    <canvas id="map" role="img" aria-label="Map of compound descriptions by class. The results list links to the same records."></canvas>
+    <div role="tooltip" id="preview" hidden></div>
+    <figcaption id="detail">Select a point to open its record, or choose a search result.</figcaption>
+  </figure>
+  <div class="map-results">
+    <strong id="match-count" role="status" aria-live="polite"></strong>
+    <ul id="matches" aria-label="Matching compounds"></ul>
+    <div class="map-pager"><button id="prev">Previous</button><button id="next">Next</button></div>
+  </div>
+</div>
+<noscript><p>This map needs JavaScript. <a href="../browse.html">Browse compounds by class</a>.</p></noscript>
+<p class="meta">Positions use BGE-large-en-v1.5 and PaCMAP. Class labels are part of the text.
+<a href="https://github.com/CultureBotAI/AntibioticMech/blob/main/docs/TEXT_MAP_INPUTS.md">How the map is made</a></p>
+<script type="application/json" id="points">{{ view.points|tojson }}</script>
+<script type="application/json" id="additions">{{ view.added|tojson }}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const normalize = s => s.toLowerCase().replace(/[_\s]+/g," ").trim();
+const rows = ["points","additions"].flatMap(key => JSON.parse(byId(key).textContent))
+  .map(([id,name,page,category,x,y]) => ({id,name,page,category,x,y,text:normalize(name+" "+id)}));
+rows.sort((a,b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+const points = rows.filter(r => r.x !== undefined);
+const search = byId("search"), canvas = byId("map"), ctx = canvas.getContext("2d");
+const detail = byId("detail"), promptText = detail.textContent, preview = byId("preview");
+const classes = [...new Set(points.map(r => r.category))].sort();
+const className = c => c.toLowerCase().replaceAll("_"," ");
+const colors = getComputedStyle(canvas);
+classes.forEach((category,i) => {
+  const item = document.createElement("span");
+  item.style.setProperty("--dot","var(--cls"+(i%8)+")");
+  item.textContent = className(category);
+  byId("legend").append(item);
+});
+const xs = points.map(r => r.x), ys = points.map(r => r.y);
+const left = Math.min(...xs), bottom = Math.min(...ys);
+const spanX = Math.max(...xs)-left || 1, spanY = Math.max(...ys)-bottom || 1;
+const perPage = 6;
+let hits = [], start = 0;
+function remember(row) {
+  history.replaceState({start, selectedId:row?.id}, "");
+}
+function showResults() {
+  const list = byId("matches"), end = Math.min(start+perPage,hits.length);
+  byId("match-count").textContent = hits.length
+    ? (start+1)+"–"+end+" of "+hits.length.toLocaleString()+" matches" : "No matches";
+  list.replaceChildren();
+  for (const r of hits.slice(start,end)) {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = "../"+r.page;
+    a.textContent = r.name;
+    a.addEventListener("click", () => remember(r));
+    const meta = document.createElement("small");
+    meta.textContent = r.id+" · "+className(r.category)+(r.x === undefined ? " · Not yet mapped" : "");
+    a.append(meta); li.append(a); list.append(li);
+  }
+  byId("prev").disabled = start === 0;
+  byId("next").disabled = end === hits.length;
+}
+function draw() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1;
+  canvas.width = w*ratio; canvas.height = h*ratio;
+  ctx.scale(ratio,ratio);
+  const palette = classes.map((_,i) => colors.getPropertyValue("--cls"+(i%8)).trim());
+  const scale = Math.min((w-32)/spanX,(h-24)/spanY);
+  for (const r of points) {
+    r.px = w/2+(r.x-left-spanX/2)*scale;
+    r.py = h/2-(r.y-bottom-spanY/2)*scale;
+  }
+  // Draw search hits last so even a single match remains visible in a dense cluster.
+  for (const hit of [false,true]) {
+    for (const r of points) {
+      if (r.hit !== hit) continue;
+      ctx.fillStyle = hit ? palette[classes.indexOf(r.category)] : colors.getPropertyValue("--line");
+      ctx.beginPath(); ctx.arc(r.px,r.py,hit ? (hits.length<50 ? 5 : 2.5) : 1.5,0,2*Math.PI); ctx.fill();
+    }
+  }
+}
+function update(saved) {
+  const q = normalize(search.value);
+  detail.textContent = promptText;
+  preview.hidden = true;
+  hits = rows.filter(r => (r.hit = r.text.includes(q)));
+  const exact = hits.find(r => normalize(r.id) === q) || hits.find(r => normalize(r.name) === q);
+  if (exact) hits = [exact,...hits.filter(r => r !== exact)];
+  // A point may be outside the visible page, and the sort order can change.
+  const selected = saved?.selectedId ? hits.findIndex(r => r.id === saved.selectedId) : -1;
+  const offset = selected >= 0 ? selected : Math.min(saved?.start ?? 0, hits.length-1);
+  start = Math.floor(Math.max(0,offset)/perPage)*perPage;
+  showResults(); draw();
+  if (selected >= 0) return byId("matches").querySelectorAll("a")[selected-start];
+}
+function nearest(event) {
+  const b = canvas.getBoundingClientRect(), x = event.clientX-b.left, y = event.clientY-b.top;
+  let closest = null, distance = 15**2;
+  for (const r of hits) {
+    if (r.x === undefined) continue;
+    const d = (x-r.px)**2+(y-r.py)**2;
+    if (d < distance) { distance = d; closest = r; }
+  }
+  return closest;
+}
+canvas.addEventListener("pointermove",event => {
+  const row = event.pointerType === "touch" || event.buttons ? null : nearest(event);
+  preview.hidden = !row;
+  if (!row) return;
+  preview.textContent = row.name+" ("+row.id+")";
+  preview.style.left = "0px"; preview.style.top = "0px";
+  preview.style.left = Math.max(6,Math.min(event.clientX+12,document.documentElement.clientWidth-preview.offsetWidth-6))+"px";
+  preview.style.top = Math.max(6,Math.min(event.clientY+12,innerHeight-preview.offsetHeight-6))+"px";
+});
+function hidePreview() { preview.hidden = true; }
+for (const event of ["pointerleave","pointerdown","pointercancel"]) canvas.addEventListener(event,hidePreview);
+window.addEventListener("scroll",hidePreview);
+window.addEventListener("pagehide",hidePreview);
+document.addEventListener("keydown",event => { if (event.key === "Escape") hidePreview(); });
+canvas.addEventListener("click",event => {
+  const row = nearest(event);
+  if (!row) return;
+  remember(row);
+  location.href = "../"+row.page;
+});
+function changePage(event, step) {
+  start += step*perPage;
+  remember();
+  showResults();
+  if (event.detail === 0) byId("matches").querySelector("a").focus();
+}
+byId("prev").onclick = event => changePage(event, -1);
+byId("next").onclick = event => changePage(event, 1);
+search.addEventListener("input",() => {
+  const url = new URL(location.href);
+  const sameQuery = normalize(url.searchParams.get("q") || "") === normalize(search.value);
+  if (search.value) url.searchParams.set("q",search.value); else url.searchParams.delete("q");
+  history.replaceState(sameQuery ? history.state : null,"",url);
+  if (!sameQuery) update();
+});
+function restore() {
+  search.value = new URL(location.href).searchParams.get("q") || "";
+  return update(history.state);
+}
+window.addEventListener("pageshow",event => requestAnimationFrame(() => {
+  const selected = restore();
+  // Keep the skip link first on a fresh visit, including a shared query.
+  const returning = event.persisted || performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+  if (returning && selected) selected.focus();
+  else if (returning && search.value) search.focus({preventScroll:true});
+}));
+window.addEventListener("resize",() => { hidePreview(); draw(); });
+restore();
+</script>
+{% endblock %}

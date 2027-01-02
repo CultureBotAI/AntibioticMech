@@ -112,6 +112,12 @@ body {
   font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+.skip-link {
+  position: absolute; top: -5rem; left: 1rem; z-index: 100;
+  background: var(--card); border: 2px solid currentColor; padding: .5rem .85rem;
+}
+.skip-link:focus { top: .5rem; }
+
 .wrap { max-width: 60rem; margin: 0 auto; }
 .wrap.wide { max-width: 76rem; }
 
@@ -160,7 +166,7 @@ header.site a.brand {
   font-weight: 700; font-size: 1.1rem; color: var(--fg); text-decoration: none;
 }
 header.site nav { margin-top: .4rem; font-size: .9rem; }
-header.site nav a { color: var(--masthead-nav); text-decoration: none; margin-right: 1rem; }
+header.site nav a { display: inline-block; color: var(--masthead-nav); text-decoration: none; margin-right: 1rem; }
 header.site nav a:hover, header.site nav a:focus { color: var(--masthead-nav-hover); text-decoration: underline; }
 
 /* Keep an unbroken systematic name scrollable within its heading. */
@@ -171,6 +177,7 @@ p { margin: .6rem 0; }
 /* Break an oversized alias or history key without shrinking table columns. */
 main p, main li, main dd { overflow-wrap: break-word; }
 a { color: var(--accent); }
+input::placeholder { color: var(--muted); opacity: 1; }
 
 .lede { color: var(--muted); font-size: 1.02rem; }
 
@@ -220,7 +227,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .pill.plain { background: var(--code-bg); color: var(--muted); }
 
 .meta { color: var(--muted); font-size: .9rem; margin: .3rem 0 1rem; }
-.meta .sep { margin: 0 .45rem; opacity: .5; }
+.meta .sep { margin: 0 .45rem; }
 
 /* A plain proportional bar. No chart library for one distribution. */
 .bar { background: var(--code-bg); border-radius: 3px; height: .55rem; overflow: hidden; min-width: 3rem; }
@@ -427,7 +434,7 @@ th { background: var(--pastel-a); }
 }
 .map-legend span,
 .map-legend button { align-items: center; display: inline-flex; gap: .3rem; cursor: pointer; }
-.map-legend button.off { opacity: .4; text-decoration: line-through; }
+.map-legend button.off { text-decoration: line-through; }
 .map-legend i {
   border: 1px solid var(--line);
   border-radius: 50%;
@@ -550,7 +557,7 @@ tr.subclass td:first-child { padding-left: 1.6rem; }
   content: ""; display: inline-block; width: .6rem; height: .6rem;
   border-radius: 50%; background: var(--dot); margin-right: .35rem;
 }
-#map-controls .legend.off { opacity: .4; text-decoration: line-through; }
+#map-controls .legend.off { text-decoration: line-through; }
 #corpus-map { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
 figure { margin: 0; }
 
